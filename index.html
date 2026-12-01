@@ -197,14 +197,6 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .exq .chips{display:flex;flex-wrap:wrap;gap:6px}
 .exq .chip,.qcard .chip{font-size:12.5px;text-decoration:none}
 .wrapseg{flex-wrap:wrap}
-@property --holo{syntax:'<angle>';inherits:false;initial-value:0deg}
-.hero{isolation:isolate}
-.hero::after{content:'';position:absolute;inset:0;z-index:4;border-radius:inherit;padding:3px;pointer-events:none;background:conic-gradient(from var(--holo),#7DF9FF,#B58CFF,#FF7AD9,#FFE27A,#8CFFC1,#7DF9FF);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.5;mix-blend-mode:screen}
-.hero::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;background:repeating-linear-gradient(0deg,rgba(125,249,255,.13) 0 2px,transparent 2px 5px),linear-gradient(100deg,transparent 30%,rgba(181,140,255,.35) 45%,rgba(125,249,255,.45) 50%,rgba(255,122,217,.3) 55%,transparent 70%);background-size:100% 100%,260% 100%;mix-blend-mode:screen}
-.enter .hero::after{animation:holoEdge 1.9s cubic-bezier(.45,0,.2,1) both}
-.enter .hero::before{animation:holoScan 1.5s .1s ease-out both}
-@keyframes holoEdge{0%{--holo:0deg;opacity:0;padding:7px}25%{opacity:1}100%{--holo:540deg;opacity:.5;padding:3px}}
-@keyframes holoScan{0%{opacity:0;background-position:0 0,130% 0}20%{opacity:1}100%{opacity:0;background-position:0 0,-130% 0}}
 .page .wrap > .block{content-visibility:auto;contain-intrinsic-size:auto 700px}
 .imp-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-weight:600}
 .nh{margin:12px 0 0;font:400 19px/1.2 var(--head);overflow-wrap:anywhere}
@@ -290,7 +282,7 @@ body.glass #app::before{content:'';position:fixed;inset:0;z-index:-1;background:
 .enter > .wrap > *{animation:openUp .5s cubic-bezier(.22,1,.36,1) both;animation-delay:.62s}
 .enter > .wrap > :nth-child(1){animation-delay:.3s}.enter > .wrap > :nth-child(2){animation-delay:.38s}.enter > .wrap > :nth-child(3){animation-delay:.46s}.enter > .wrap > :nth-child(4){animation-delay:.54s}
 @keyframes openUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.wl,.wl > *,.burst,.spark,.float,.blink,.idle,.enter *,.enter,.enter .hero::after,.enter .hero::before{animation:none!important}.swoosh{display:none}.world.smooth{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.wl,.wl > *,.burst,.spark,.float,.blink,.idle,.enter *,.enter{animation:none!important}.swoosh{display:none}.world.smooth{transition:none!important}}
 </style>
 <style>
 #map{position:fixed;inset:0;z-index:2;overflow:hidden;color:var(--cream)}
