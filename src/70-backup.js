@@ -29,7 +29,7 @@ function backupText() {
       const of = (k) => itemsOf(t.id, k);
       if (of('def').length) {
         line('#### Учить дословно', '');
-        of('def').forEach((d) => line('**' + str(d.term) + '**', str(d.text) || '(ещё не записано)', str(d.source) ? '(' + str(d.source) + ')' : '', ''));
+        of('def').forEach((d) => line('**' + str(d.term) + '**' + (d.red ? ' (выделено красным)' : ''), str(d.text) || '(ещё не записано)', str(d.sym) ? 'Символами: ' + str(d.sym) : '', str(d.source) ? '(' + str(d.source) + ')' : '', ''));
       }
       if (of('note').length) { line('#### Конспект', ''); of('note').forEach((n) => line('**' + str(n.title) + '**', str(n.text), '')); }
       if (of('breakdown').length) { line('#### Разборы', ''); of('breakdown').forEach((b) => line('**' + str(b.title) + '**', str(b.task) ? 'Условие: ' + str(b.task) : '', str(b.text), str(b.url), '')); }

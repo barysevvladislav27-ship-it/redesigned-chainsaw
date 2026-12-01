@@ -27,7 +27,8 @@ try:
         check('all math topics in math section', all(st['topics/'+k]['section']=='math' for k in ['m1func','m1seg']) and st['topics/mx28kgauzo7xot']['title']=='ОВР')
         sizes = {k: len(json.dumps(v, ensure_ascii=False).encode()) for k, v in st.items() if k.startswith('content/')}
         check('every topic content under 250 KB', max(sizes.values()) < 250000, max(sizes.items(), key=lambda kv: kv[1]))
-        check('no definitions block filled', all(i.get('kind') != 'def' for k, v in st.items() if k.startswith('content/') for i in v['items'].values()))
+        defs = [i for k, v in st.items() if k.startswith('content/') for i in v['items'].values() if i.get('kind') == 'def']
+        check('36 mandatory definitions, 6 red, all with symbols', len(defs) == 36 and sum(1 for d in defs if d.get('red')) == 6 and all(d.get('sym') for d in defs), (len(defs), sum(1 for d in defs if d.get('red'))))
         pg.get_by_role('button', name='Открыть химию').click(); pg.wait_for_timeout(1500)
         pg.screenshot(path=str(root / 'check/pack-section.png'))
         pg.evaluate("location.hash = 'map'"); pg.wait_for_timeout(1500)
@@ -50,6 +51,10 @@ try:
             want = len(idx[tid]['figs']) + len(st['content/' + tid]['items']['lec1'].get('art', {}))
             if miss or ok != n or n != want: bad.append((tid, n, want))
             if '[[' in pg.locator('#m-notes').inner_text(): bad.append((tid, 'raw'))
+            if tid == 'm1limit':
+                nd, nr, ns = pg.locator('#m-defs .def').count(), pg.locator('#m-defs .redtag').count(), pg.locator('#m-defs .def-sym').count()
+                check('m1limit shows 7 definitions, 2 red, 7 symbolic', (nd, nr, ns) == (7, 2, 7), (nd, nr, ns))
+                pg.locator('#m-defs').screenshot(path=str(root / 'check/pack-defs.png'))
             if tid == 'c1mo':
                 pg.locator('#m-notes').screenshot(path=str(root / 'check/pack-mo.png'))
         check('all figures in sampled topics decrypt and show', not bad, bad)

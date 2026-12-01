@@ -222,6 +222,7 @@ const FORMS = {
   def: { add: 'Новое определение', edit: 'Определение', photos: true, fields: [
     { key: 'term', label: 'Что определяем', type: 'text', required: true, placeholder: 'Термин или вопрос' },
     { key: 'text', label: 'Словами преподавателя', type: 'area', tall: true, hint: 'Переписывай слово в слово. Можно прикрепить фото тетради или доски.' },
+    { key: 'sym', label: 'Символами', type: 'area', hint: 'Запись через ∀, ∃, ⇒. На экзамене можно отвечать ей вместо слов.' },
     { key: 'source', label: 'Откуда', type: 'text', placeholder: 'Лекция, дата' }] },
   note: { add: 'Новый конспект', edit: 'Конспект', photos: true, fields: [
     { key: 'title', label: 'Заголовок', type: 'text', required: true },
@@ -266,7 +267,7 @@ function openItemForm(tid, kind, iid) {
       if (f.photos) data.photos = photos;
       if (!item) data.created = now;
       /* поменялся текст определения: учить придётся заново */
-      if (kind === 'def' && (!item || str(item.text) !== v.text)) data.learned = false;
+      if (kind === 'def' && (!item || str(item.text) !== v.text || str(item.sym) !== str(v.sym))) data.learned = false;
       const ok = await putItems(tid, { [key]: data });
       if (ok) markReal(tid);
       return ok;

@@ -1,4 +1,3 @@
-/* Связь сайта с твоей базой Supabase: вход, записи, фото. Настройки лежат в config.js. */
 (function () {
 'use strict';
 const LIBS = [
@@ -18,7 +17,6 @@ function limit(p, ms) {
     Promise.resolve(p).then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); });
   });
 }
-/* ответ Supabase с ошибкой -> код, который понимает сам сайт */
 function toError(res) {
   const e = (res && res.error) || {};
   const status = Number((res && res.status) || e.status || e.statusCode || 0);
@@ -34,7 +32,6 @@ function toError(res) {
   else if (!status || status >= 500 || /failed to fetch|networkerror|load failed|timeout/i.test(text)) code = 'unavailable';
   return { code: code, message: text };
 }
-/* секретный ключ даёт полный доступ ко всей базе: с ним сайт не запускается */
 function isSecret(k) {
   if (/^sb_secret_/i.test(k)) return true;
   const part = k.split('.')[1];
@@ -42,7 +39,6 @@ function isSecret(k) {
   try { return JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))).role === 'service_role'; } catch (e) { return false; }
 }
 
-/* ---------- экран входа ---------- */
 const CSS = '.cloud{position:fixed;inset:0;z-index:200;overflow-y:auto;display:flex;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(172deg,#FF8A0A 0%,#F25C00 26%,#A63700 46%,#481600 66%,#080402 88%)}' +
   '.cloud[hidden]{display:none}' +
   '.cloud form,.cloud .box{margin:auto;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;padding:22px 18px 24px;background:var(--page,#FBEFDC);color:var(--ink,#1F0C00);border:3px solid var(--ink,#1F0C00);border-radius:14px 30px 16px 34px;box-shadow:8px 9px 0 rgba(10,4,0,.55);font-family:var(--body,system-ui,sans-serif)}' +
@@ -77,8 +73,6 @@ function message(text, again) {
   show(box);
 }
 
-/* проверка связи в два шага: маленький запрос и большой (96 КБ).
-   Считает, сколько байт успело прийти: если соединение режут после первых килобайт, это будет видно */
 const sec = (ms) => (ms / 1000).toFixed(1).replace('.', ',');
 const kb = (n) => Math.round(n / 1000);
 async function probe(path, opts, need) {
@@ -155,12 +149,11 @@ function askPassword(client) {
   });
 }
 
-/* ---------- записи ---------- */
 function makeStore(client, userId) {
-  const cache = new Map();   /* путь -> { data, rev } */
+  const cache = new Map();
   const listeners = { topics: new Set(), content: new Set() };
-  const wrote = new Map();   /* путь -> номер нашей последней записи */
-  const signed = new Map();  /* фото -> временная ссылка */
+  const wrote = new Map();
+  const signed = new Map();
   let seq = 0, loaded = false, running = null, again = false, retry = 0;
   const table = () => client.from('docs');
   const groupOf = (path) => path.slice(0, path.indexOf('/'));
@@ -175,7 +168,6 @@ function makeStore(client, userId) {
     listeners[name].forEach((l) => { try { l.next(snapshot(name)); } catch (e) { setTimeout(() => { throw e; }, 0); } });
   }
 
-  /* фото лежат в закрытом хранилище: чтобы показать, нужна временная ссылка */
   async function sign(ids) {
     if (!ids.length) return;
     try {
@@ -203,7 +195,6 @@ function makeStore(client, userId) {
       if (res.data.length < 500) return rows;
     }
   }
-  /* сверка с базой: качаются только изменившиеся записи */
   async function syncOnce() {
     const mark = seq;
     const index = await readIndex();
@@ -218,7 +209,6 @@ function makeStore(client, userId) {
     const links = photosIn(all).filter(needsLink);
     await sign(links);
     const changed = new Set(links.length ? ['content'] : []);
-    /* то, что мы сами записали, пока шла сверка, старым ответом не затираем */
     const mine = (path) => (wrote.get(path) || 0) > mark;
     got.forEach((r) => {
       if (mine(r.path) || !listeners[groupOf(r.path)]) return;
@@ -316,7 +306,6 @@ function makeStore(client, userId) {
     }
   };
 
-  /* изменения с другого устройства: при возвращении на вкладку и раз в минуту */
   let last = 0;
   const refresh = () => {
     if (document.visibilityState !== 'visible' || !loaded || Date.now() - last < 4000) return;
@@ -343,7 +332,6 @@ const downloads = {
   }
 };
 
-/* ---------- запуск ---------- */
 function loadScript(src) {
   return new Promise((res, rej) => {
     const s = el('script', { src: src });

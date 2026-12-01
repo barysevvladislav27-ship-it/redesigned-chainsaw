@@ -158,6 +158,10 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .def-text{min-height:48px;font-size:15px;line-height:1.6}
 .def-text mark{background:var(--mark);color:var(--ink);padding:1px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .def-text.none{color:var(--muted);font-style:italic}
+.def-sym{display:flex;flex-direction:column;gap:2px}
+.def-sym>span{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.def.red{border-left:4px solid #C8102E;padding-left:10px}
+.redtag{align-self:flex-start;font-size:12px;font-weight:700;color:#fff;background:#C8102E;border-radius:6px;padding:2px 8px}
 .bars{min-height:48px;display:flex;flex-direction:column;gap:8px;justify-content:center}
 .bars i{height:16px;width:96%;border-radius:3px 9px 4px 8px;background:var(--ink)}
 .bars i+i{width:68%;border-radius:8px 3px 9px 4px}
@@ -1821,9 +1825,13 @@ function examQsFor(tid) {
   examList().forEach((x) => examQs(x).forEach((q) => { if (Array.isArray(q.topics) && q.topics.indexOf(tid) >= 0) out.push({ x: x, q: q }); }));
   return out;
 }
+function defAnswer(d) {
+  const w = str(d.text).trim(), s = str(d.sym).trim();
+  return w && s ? w + '\n\nСимволами:\n' + s : w || s;
+}
 function topicPool(t) {
   const pool = [];
-  itemsOf(t.id, 'def').filter((d) => str(d.text).trim()).forEach((d) => pool.push({ tid: t.id, id: d.id, label: '! Определение дословно', prompt: str(d.term) || 'Определение', answer: str(d.text), learned: d.learned === true }));
+  itemsOf(t.id, 'def').filter((d) => str(d.text).trim() || str(d.sym).trim()).forEach((d) => pool.push({ tid: t.id, id: d.id, label: '! Определение дословно' + (d.red ? ' · выделено красным' : ''), prompt: str(d.term) || 'Определение', answer: defAnswer(d), hint: str(d.sym).trim() ? 'Можно ответить словами или символами.' : '', learned: d.learned === true }));
   examQsFor(t.id).forEach((e) => pool.push({ tid: e.x.id, id: e.q.id, label: 'Вопрос к экзамену' + (e.q.n ? ' №' + e.q.n : ''), prompt: str(e.q.text), answer: str(e.q.answer), hint: 'Ответ ищи в «Главном» и в конспекте этой темы.', learned: e.q.learned === true }));
   itemsOf(t.id, 'question').forEach((q) => pool.push({ tid: t.id, id: q.id, label: 'Вопрос по теме', prompt: str(q.text), answer: str(q.answer), learned: q.learned === true }));
   return pool;
@@ -1926,12 +1934,14 @@ function topicDefs(t) {
       h('h3', null, 'Определения преподавателя'),
       h('p', { class: 'hand' }, 'только его словами, не из интернета'),
       defs.map((d) => {
-        const hidden = !!S.ui.shown['h:' + d.id], text = str(d.text).trim(), learned = d.learned === true;
-        return h('div', { class: 'def' },
+        const hidden = !!S.ui.shown['h:' + d.id], words = str(d.text).trim(), sym = str(d.sym).trim(), text = words || sym, learned = d.learned === true;
+        return h('div', { class: 'def' + (d.red ? ' red' : '') },
           h('b', null, str(d.term)),
+          d.red ? h('span', { class: 'redtag' }, 'выделено красным в тетради') : null,
           !text ? h('p', { class: 'def-text none' }, 'Ещё не записано. Нажми «Изменить» и впиши слова преподавателя.')
             : hidden ? h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i'))
-            : h('p', { class: 'def-text pre' }, h('mark', null, str(d.text))),
+            : [words ? h('p', { class: 'def-text pre' }, h('mark', null, words)) : null,
+               sym ? h('div', { class: 'def-sym' }, h('span', null, 'Символами:'), h('p', { class: 'def-text pre' }, h('mark', null, sym))) : null],
           str(d.source) ? h('span', { class: 'meta' }, 'Откуда: ' + str(d.source)) : null,
           hidden ? null : thumbs(photoIds(d)),
           h('div', { class: 'row' },
@@ -1940,7 +1950,7 @@ function topicDefs(t) {
             h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'def', d.id) }, 'Изменить')));
       }),
       h('button', { class: 'btn wide', onclick: () => openItemForm(t.id, 'def') }, '+ Определение'),
-      h('p', { class: 'meta' }, 'Этот блок заполняешь только ты. Приложение и ИИ сюда ничего не подставляют.')));
+      h('p', { class: 'meta' }, 'Сюда попадает только то, что нужно учить по твоим правилам: выделенное красным в тетради и символьные записи. Остальное добавляешь сам.')));
 }
 
 const FIG_RE = /\[\[(fig|art) ([A-Za-z0-9_-]{1,60})(?: *\| *(.*?))?\]\](?!\])/g;
@@ -2442,6 +2452,7 @@ const FORMS = {
   def: { add: 'Новое определение', edit: 'Определение', photos: true, fields: [
     { key: 'term', label: 'Что определяем', type: 'text', required: true, placeholder: 'Термин или вопрос' },
     { key: 'text', label: 'Словами преподавателя', type: 'area', tall: true, hint: 'Переписывай слово в слово. Можно прикрепить фото тетради или доски.' },
+    { key: 'sym', label: 'Символами', type: 'area', hint: 'Запись через ∀, ∃, ⇒. На экзамене можно отвечать ей вместо слов.' },
     { key: 'source', label: 'Откуда', type: 'text', placeholder: 'Лекция, дата' }] },
   note: { add: 'Новый конспект', edit: 'Конспект', photos: true, fields: [
     { key: 'title', label: 'Заголовок', type: 'text', required: true },
@@ -2485,7 +2496,7 @@ function openItemForm(tid, kind, iid) {
       const data = Object.assign({ kind: kind, updated: now }, v);
       if (f.photos) data.photos = photos;
       if (!item) data.created = now;
-      if (kind === 'def' && (!item || str(item.text) !== v.text)) data.learned = false;
+      if (kind === 'def' && (!item || str(item.text) !== v.text || str(item.sym) !== str(v.sym))) data.learned = false;
       const ok = await putItems(tid, { [key]: data });
       if (ok) markReal(tid);
       return ok;
@@ -2616,7 +2627,7 @@ function backupText() {
       const of = (k) => itemsOf(t.id, k);
       if (of('def').length) {
         line('#### Учить дословно', '');
-        of('def').forEach((d) => line('**' + str(d.term) + '**', str(d.text) || '(ещё не записано)', str(d.source) ? '(' + str(d.source) + ')' : '', ''));
+        of('def').forEach((d) => line('**' + str(d.term) + '**' + (d.red ? ' (выделено красным)' : ''), str(d.text) || '(ещё не записано)', str(d.sym) ? 'Символами: ' + str(d.sym) : '', str(d.source) ? '(' + str(d.source) + ')' : '', ''));
       }
       if (of('note').length) { line('#### Конспект', ''); of('note').forEach((n) => line('**' + str(n.title) + '**', str(n.text), '')); }
       if (of('breakdown').length) { line('#### Разборы', ''); of('breakdown').forEach((b) => line('**' + str(b.title) + '**', str(b.task) ? 'Условие: ' + str(b.task) : '', str(b.text), str(b.url), '')); }

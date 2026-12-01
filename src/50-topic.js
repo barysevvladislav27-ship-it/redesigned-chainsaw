@@ -75,9 +75,13 @@ function examQsFor(tid) {
   examList().forEach((x) => examQs(x).forEach((q) => { if (Array.isArray(q.topics) && q.topics.indexOf(tid) >= 0) out.push({ x: x, q: q }); }));
   return out;
 }
+function defAnswer(d) {
+  const w = str(d.text).trim(), s = str(d.sym).trim();
+  return w && s ? w + '\n\nСимволами:\n' + s : w || s;
+}
 function topicPool(t) {
   const pool = [];
-  itemsOf(t.id, 'def').filter((d) => str(d.text).trim()).forEach((d) => pool.push({ tid: t.id, id: d.id, label: '! Определение дословно', prompt: str(d.term) || 'Определение', answer: str(d.text), learned: d.learned === true }));
+  itemsOf(t.id, 'def').filter((d) => str(d.text).trim() || str(d.sym).trim()).forEach((d) => pool.push({ tid: t.id, id: d.id, label: '! Определение дословно' + (d.red ? ' · выделено красным' : ''), prompt: str(d.term) || 'Определение', answer: defAnswer(d), hint: str(d.sym).trim() ? 'Можно ответить словами или символами.' : '', learned: d.learned === true }));
   examQsFor(t.id).forEach((e) => pool.push({ tid: e.x.id, id: e.q.id, label: 'Вопрос к экзамену' + (e.q.n ? ' №' + e.q.n : ''), prompt: str(e.q.text), answer: str(e.q.answer), hint: 'Ответ ищи в «Главном» и в конспекте этой темы.', learned: e.q.learned === true }));
   itemsOf(t.id, 'question').forEach((q) => pool.push({ tid: t.id, id: q.id, label: 'Вопрос по теме', prompt: str(q.text), answer: str(q.answer), learned: q.learned === true }));
   return pool;
@@ -182,12 +186,14 @@ function topicDefs(t) {
       h('h3', null, 'Определения преподавателя'),
       h('p', { class: 'hand' }, 'только его словами, не из интернета'),
       defs.map((d) => {
-        const hidden = !!S.ui.shown['h:' + d.id], text = str(d.text).trim(), learned = d.learned === true;
-        return h('div', { class: 'def' },
+        const hidden = !!S.ui.shown['h:' + d.id], words = str(d.text).trim(), sym = str(d.sym).trim(), text = words || sym, learned = d.learned === true;
+        return h('div', { class: 'def' + (d.red ? ' red' : '') },
           h('b', null, str(d.term)),
+          d.red ? h('span', { class: 'redtag' }, 'выделено красным в тетради') : null,
           !text ? h('p', { class: 'def-text none' }, 'Ещё не записано. Нажми «Изменить» и впиши слова преподавателя.')
             : hidden ? h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i'))
-            : h('p', { class: 'def-text pre' }, h('mark', null, str(d.text))),
+            : [words ? h('p', { class: 'def-text pre' }, h('mark', null, words)) : null,
+               sym ? h('div', { class: 'def-sym' }, h('span', null, 'Символами:'), h('p', { class: 'def-text pre' }, h('mark', null, sym))) : null],
           str(d.source) ? h('span', { class: 'meta' }, 'Откуда: ' + str(d.source)) : null,
           hidden ? null : thumbs(photoIds(d)),
           h('div', { class: 'row' },
@@ -196,7 +202,7 @@ function topicDefs(t) {
             h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'def', d.id) }, 'Изменить')));
       }),
       h('button', { class: 'btn wide', onclick: () => openItemForm(t.id, 'def') }, '+ Определение'),
-      h('p', { class: 'meta' }, 'Этот блок заполняешь только ты. Приложение и ИИ сюда ничего не подставляют.')));
+      h('p', { class: 'meta' }, 'Сюда попадает только то, что нужно учить по твоим правилам: выделенное красным в тетради и символьные записи. Остальное добавляешь сам.')));
 }
 
 /* ---------- конспект ---------- */

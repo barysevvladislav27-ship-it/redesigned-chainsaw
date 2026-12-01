@@ -1,6 +1,10 @@
 # Собирает пакет тем для сайта: imports/m1.bin (зашифрованный JSON в формате копии) и figs/l1-*.bin (зашифрованные вырезки).
 # Ключ один на пакет; он попадает в ссылку для пользователя и в записи (figkey). Запуск: python3 build_import.py <папка-репозитория>
 import base64, io, json, os, pathlib, re, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from mandatory import DEFS as MAND
+# номера кандидатов из meta.defs, которые уже стали обязательными определениями
+COVERED = {'m1func': range(14), 'm1limit': range(5), 'm1seq': (0, 1, 4, 5), 'm1cont': (0, 1, 2), 'm1small': (0, 5, 7, 8, 9, 10, 11, 12, 15), 'm1disc': (0, 1, 5, 6)}
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from PIL import Image
 
@@ -58,8 +62,11 @@ for slot, (tid, info) in enumerate(index.items()):
     if info['figs']: lec['figkey'] = base64.b64encode(key).decode()
     if art: lec['art'] = art
     items['lec1'] = lec
-    if meta.get('defs'):
-        items['defs'] = {'kind': 'note', 'title': 'Похоже на определения (выбери, что учить дословно)', 'text': '\n'.join('- **%s** — %s (%s)' % (d['term'], d['text'], d.get('where', '')) for d in meta['defs']), 'created': t0 + slot * 10 + 4}
+    for k, dd in enumerate(MAND.get(tid, [])):
+        items['d%02d' % k] = dict(dd, kind='def', learned=False, created=t0 + 5000000 + slot * 100 + k)
+    rest = [d for i, d in enumerate(meta.get('defs', [])) if i not in COVERED.get(tid, ())]
+    if rest:
+        items['defs'] = {'kind': 'note', 'title': 'Остальное, похожее на определения и теоремы (выбери сам, что учить)', 'text': '\n'.join('- **%s** — %s (%s)' % (d['term'], d['text'], d.get('where', '')) for d in rest), 'created': t0 + slot * 10 + 4}
     if meta.get('check'):
         items['check'] = {'kind': 'note', 'title': 'Сверить с тетрадью', 'text': '\n'.join('- ' + c for c in meta['check']), 'created': t0 + slot * 10 + 3}
     links = {k: {'why': v} for k, v in LINKS.get(tid, {}).items()}
