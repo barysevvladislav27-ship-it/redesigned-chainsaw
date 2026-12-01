@@ -77,19 +77,38 @@ function message(text, again) {
   show(box);
 }
 
-/* проверка связи: скачивает заметный объём, потому что маленький ответ проходит и там, где большие обрываются */
-async function testLink(client) {
-  const from = Date.now();
+/* проверка связи в два шага: маленький запрос и большой (96 КБ).
+   Считает, сколько байт успело прийти: если соединение режут после первых килобайт, это будет видно */
+const sec = (ms) => (ms / 1000).toFixed(1).replace('.', ',');
+const kb = (n) => Math.round(n / 1000);
+async function probe(path, opts, need) {
+  const ctrl = new AbortController(), from = Date.now();
+  const timer = setTimeout(() => ctrl.abort(), 15000);
+  let got = 0, status = 0;
   try {
-    const res = await limit(client.rpc('connection_test'), 20000);
-    if (res.error) throw toError(res);
-    if (typeof res.data !== 'string' || res.data.length < 60000) return { ok: false, text: 'Supabase ответил, но пробные данные пришли не полностью.' };
-    return { ok: true, text: 'Связь есть: ' + Math.round(res.data.length / 1000) + ' КБ получены за ' + ((Date.now() - from) / 1000).toFixed(1).replace('.', ',') + ' с.' };
+    const r = await fetch(address + path, Object.assign({ signal: ctrl.signal, cache: 'no-store' }, opts));
+    status = r.status;
+    if (r.body && r.body.getReader) {
+      const reader = r.body.getReader();
+      for (;;) { const part = await reader.read(); if (part.done) break; got += part.value.length; }
+    } else got = (await r.text()).length;
+    return { ok: r.ok && got >= need, status: status, got: got, ms: Date.now() - from };
   } catch (e) {
-    if (e && e.code === 'setup') return { ok: false, text: 'До Supabase достучаться получается, но setup.sql ещё не запускали.' };
-    if (e && e.code === 'revoked') return { ok: false, text: 'Supabase не принял ключ. Проверь адрес и ключ в config.js.' };
-    return { ok: false, text: 'Пробные данные не дошли. Проверь интернет, config.js и не стоит ли проект на паузе. Если с VPN получается, а без него нет, значит Supabase режут по пути к тебе.' };
+    return { ok: false, status: status, got: got, ms: Date.now() - from, why: ctrl.signal.aborted ? 'timeout' : 'error' };
+  } finally { clearTimeout(timer); }
+}
+async function testLink() {
+  const auth = { apikey: key };
+  const now = new Date().toTimeString().slice(0, 5);
+  const small = await probe('/auth/v1/health', { headers: auth }, 2);
+  if (!small.ok) {
+    if (small.status === 401 || small.status === 403) return { ok: false, text: 'Supabase не принял ключ. Проверь адрес и ключ в config.js.' };
+    return { ok: false, text: now + '. Шаг 1 из 2: даже маленький запрос до Supabase не дошёл' + (small.why === 'timeout' ? ' за 15 с.' : ' (соединение сорвалось через ' + sec(small.ms) + ' с).') + ' Проверь интернет и не стоит ли проект на паузе.' };
   }
+  const big = await probe('/rest/v1/rpc/connection_test', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, auth), body: '{}' }, 90000);
+  if (big.ok) return { ok: true, text: now + '. Связь есть: ' + kb(big.got) + ' КБ получены за ' + sec(big.ms) + ' с.' };
+  if (big.status === 404) return { ok: false, text: 'До Supabase достучаться получается, но setup.sql ещё не запускали.' };
+  return { ok: false, text: now + '. Шаг 1 из 2 прошёл: маленький запрос за ' + sec(small.ms) + ' с. Шаг 2 оборвался: из 96 КБ пришло ' + kb(big.got) + ' КБ' + (big.why === 'timeout' ? ', дальше 15 с тишина.' : ' за ' + sec(big.ms) + ' с.') + ' Так выглядит ограничение, когда соединение режут после первых килобайт.' };
 }
 
 function askPassword(client) {
@@ -109,7 +128,7 @@ function askPassword(client) {
     const tell = (text, bad) => { say.textContent = text; say.className = bad ? 'say bad' : 'say'; };
     check.addEventListener('click', async () => {
       check.disabled = true; tell('Проверяю связь…');
-      const r = await testLink(client);
+      const r = await testLink();
       tell(r.text, !r.ok); check.disabled = false;
     });
     form.addEventListener('submit', async (ev) => {
