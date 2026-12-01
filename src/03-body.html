@@ -6,7 +6,7 @@
 .world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;--dot:22px;--lab:20px;--gap:4px;--r1:8px;--r2:14px;--title:40px;--hit:44px}
 .world.smooth{transition:transform .5s ease}
 .world.live{will-change:transform}
-body.panning .wl,body.panning .wl svg{animation-play-state:paused}
+body.panning .wl,body.panning .wl > *{animation-play-state:paused}
 .world svg{position:absolute;left:0;top:0;overflow:visible}
 .node{position:absolute;width:var(--hit);height:var(--hit);margin:calc(var(--hit) / -2) 0 0 calc(var(--hit) / -2);padding:0;border:0;background:transparent;overflow:visible;color:var(--cream)}
 .node i{position:absolute;left:50%;top:50%;width:var(--dot);height:var(--dot);transform:translate(-50%,-50%);border-radius:50%;background:var(--c);box-shadow:0 0 0 4px #140802}

@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FF8A0A">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
 <title>Моя учёба</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700&display=swap">
-<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:only light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
 <style>
-/* Макет: оранжево-чёрные волны на главной и карте, кремовые страницы разделов и тем, одна колонка под телефон. */
 :root{
 --orange:#FF8A0A;--wave1:#F25C00;--wave2:#A63700;--wave3:#481600;--wave4:#080402;
 --ink:#1F0C00;--card:#170B04;--card2:#2A1408;--edge:#5A3018;
@@ -37,20 +38,20 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .col{display:flex;flex-direction:column;gap:12px;min-width:0}
 
-/* волны */
+:root{color-scheme:only light}
 .waves{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #bg{position:fixed;z-index:0}
 .wl{position:absolute;left:-480px;top:0;width:3510px;height:116%;will-change:transform}
-.wl svg{display:block;width:100%;height:100%;filter:blur(18px);will-change:transform}
-.w1{animation:drift 22s linear infinite}.w1 svg{animation:swell 9s ease-in-out infinite alternate}
-.w2{animation:drift 31s linear infinite reverse}.w2 svg{animation:swell 12s ease-in-out -4s infinite alternate}
-.w3{animation:drift 26s linear infinite}.w3 svg{animation:swell 10s ease-in-out -7s infinite alternate}
-.w4{animation:drift 37s linear infinite reverse}.w4 svg{animation:swell 14s ease-in-out -2s infinite alternate}
+.wl > *{display:block;width:100%;height:100%;will-change:transform}
+.wl svg{filter:blur(18px)}
+.w1{animation:drift 22s linear infinite}.w1 > *{animation:swell 9s ease-in-out infinite alternate}
+.w2{animation:drift 31s linear infinite reverse}.w2 > *{animation:swell 12s ease-in-out -4s infinite alternate}
+.w3{animation:drift 26s linear infinite}.w3 > *{animation:swell 10s ease-in-out -7s infinite alternate}
+.w4{animation:drift 37s linear infinite reverse}.w4 > *{animation:swell 14s ease-in-out -2s infinite alternate}
 @keyframes drift{from{transform:translateX(0)}to{transform:translateX(390px)}}
 @keyframes swell{from{transform:translateY(-18px)}to{transform:translateY(22px)}}
 .dots{position:absolute;inset:0;opacity:.22;background:radial-gradient(var(--ink) 1px,transparent 1.5px) 0 0/6px 6px}
 
-/* кнопки */
 .btn{min-height:46px;padding:0 20px;border:0;border-radius:8px 18px 10px 20px;background:var(--card);color:var(--paper);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
 .btn.yellow{background:var(--yellow);color:var(--ink)}
 .btn.line{background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:23px;font-weight:600}
@@ -61,7 +62,6 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .btn.wide{width:100%}
 .round{width:48px;height:48px;flex:none;padding:0;border:0;border-radius:12px 24px 14px 26px;background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none}
 
-/* нижнее меню */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));pointer-events:none}
 .nav div{max-width:460px;margin:0 auto;display:flex;gap:6px;padding:7px;border-radius:14px 30px 16px 32px;background:#140A04;border:1px solid var(--edge);pointer-events:auto}
 .nav a{flex:1;height:46px;display:flex;align-items:center;justify-content:center;color:var(--cream);font-weight:500;text-decoration:none;white-space:nowrap}
@@ -71,7 +71,6 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .page{padding-bottom:110px}
 
-/* главная */
 .home{position:relative;overflow:hidden;min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding-top:36px;padding-bottom:200px}
 .home-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:56px}
 .home-top h1{font:400 34px/1.2 var(--head);flex:1}
@@ -91,7 +90,6 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .banner{position:relative;margin-bottom:24px;padding:14px 16px;border-radius:8px 20px 10px 22px;background:var(--cream);color:var(--ink);border:2px solid var(--ink);display:flex;flex-direction:column;gap:10px;font-size:14px}
 .page .banner{margin:20px 0 0}
 
-/* шапка внутренних страниц */
 .hero{position:relative;margin:8px max(8px,calc(50% - 360px)) 0;min-height:300px;border-radius:12px 28px 14px 30px;overflow:hidden;background:var(--orange);display:flex;flex-direction:column;padding:12px 12px 70px}
 .hero svg.art{position:absolute;right:0;top:40px;pointer-events:none}
 .pill{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:6px;border-radius:30px 14px 32px 16px;background:var(--page)}
@@ -121,7 +119,6 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .empty{padding:20px 18px;border:2px dashed var(--muted);border-radius:10px 24px 12px 26px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;color:var(--muted)}
 .empty b{color:var(--ink);font-size:16px}
 
-/* список тем */
 .tcard{display:flex;flex-direction:column;gap:7px;padding:16px 18px;border-radius:8px 22px 10px 24px;background:var(--card);color:var(--cream);border-left:0;box-shadow:5px 6px 0 var(--c);text-decoration:none}
 .tcard b{font-size:18px;line-height:1.3;overflow-wrap:anywhere}
 .tcard p{font-size:13.5px;color:var(--soft);overflow-wrap:anywhere}
@@ -130,7 +127,6 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .chip.hot{background:var(--tagred);border-color:var(--tagred);color:var(--ink);font-weight:600}
 </style>
 <style>
-/* маршрут */
 .route{padding:18px 0 16px;border-radius:14px 30px 16px 32px;background:var(--card);color:var(--paper)}
 .route > p{margin:0 18px 6px;font-size:14px}
 .route .progress{font-weight:700;color:var(--yellow)}
@@ -153,7 +149,6 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .route .btn{display:flex;width:calc(100% - 36px);margin:8px 18px 0;min-height:54px}
 .route .more{display:block;margin:6px auto 0;min-height:44px;padding:0 18px;background:transparent;border:0;color:var(--yellow);font-weight:600;text-decoration:underline}
 
-/* определения преподавателя */
 .defs{position:relative;padding:20px 16px 16px;border-radius:8px 22px 10px 24px;border:3px solid var(--red);background:#FFF9EE;box-shadow:6px 7px 0 var(--red);display:flex;flex-direction:column;gap:14px;margin-right:6px;scroll-margin-top:12px}
 .stamp{align-self:flex-start;padding:4px 12px;transform:rotate(-3deg);border:2.5px solid var(--red);border-radius:5px 9px 4px 10px;color:var(--red);font-size:13px;font-weight:700}
 .defs h3{font-size:20px;line-height:1.3}
@@ -168,7 +163,6 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .bars i+i{width:68%;border-radius:8px 3px 9px 4px}
 .meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 
-/* записи */
 .note{padding:15px 16px;border-radius:8px 20px 10px 22px;background:var(--beige);display:flex;flex-direction:column;gap:9px;min-width:0}
 .note b{font-size:16px;overflow-wrap:anywhere}
 .clamp{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
@@ -199,6 +193,15 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .exq .chips{display:flex;flex-wrap:wrap;gap:6px}
 .exq .chip,.qcard .chip{font-size:12.5px;text-decoration:none}
 .wrapseg{flex-wrap:wrap}
+@property --holo{syntax:'<angle>';inherits:false;initial-value:0deg}
+.hero{isolation:isolate}
+.hero::after{content:'';position:absolute;inset:0;z-index:4;border-radius:inherit;padding:3px;pointer-events:none;background:conic-gradient(from var(--holo),#7DF9FF,#B58CFF,#FF7AD9,#FFE27A,#8CFFC1,#7DF9FF);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.5;mix-blend-mode:screen}
+.hero::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;background:repeating-linear-gradient(0deg,rgba(125,249,255,.13) 0 2px,transparent 2px 5px),linear-gradient(100deg,transparent 30%,rgba(181,140,255,.35) 45%,rgba(125,249,255,.45) 50%,rgba(255,122,217,.3) 55%,transparent 70%);background-size:100% 100%,260% 100%;mix-blend-mode:screen}
+.enter .hero::after{animation:holoEdge 1.9s cubic-bezier(.45,0,.2,1) both}
+.enter .hero::before{animation:holoScan 1.5s .1s ease-out both}
+@keyframes holoEdge{0%{--holo:0deg;opacity:0;padding:7px}25%{opacity:1}100%{--holo:540deg;opacity:.5;padding:3px}}
+@keyframes holoScan{0%{opacity:0;background-position:0 0,130% 0}20%{opacity:1}100%{opacity:0;background-position:0 0,-130% 0}}
+.page .wrap > .block{content-visibility:auto;contain-intrinsic-size:auto 700px}
 .imp-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-weight:600}
 .nh{margin:12px 0 0;font:400 19px/1.2 var(--head);overflow-wrap:anywhere}
 .nfig{margin:4px 0;display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -246,7 +249,6 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .thumb .x{position:absolute;right:-8px;top:-8px;width:30px;height:30px;border-radius:15px;border:2px solid var(--paper);background:var(--red);color:#fff;font-size:16px;line-height:1}
 
-/* шторка с формой */
 .shade{position:fixed;inset:0;z-index:40;background:rgba(14,6,0,.66);display:flex;align-items:flex-end;justify-content:center;padding-top:calc(24px + env(safe-area-inset-top,0px))}
 @media (min-width:700px){.shade{align-items:center;padding-bottom:24px}}
 .sheet{width:100%;max-width:620px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--page);border-radius:18px 30px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
@@ -284,17 +286,16 @@ body.glass #app::before{content:'';position:fixed;inset:0;z-index:-1;background:
 .enter > .wrap > *{animation:openUp .5s cubic-bezier(.22,1,.36,1) both;animation-delay:.62s}
 .enter > .wrap > :nth-child(1){animation-delay:.3s}.enter > .wrap > :nth-child(2){animation-delay:.38s}.enter > .wrap > :nth-child(3){animation-delay:.46s}.enter > .wrap > :nth-child(4){animation-delay:.54s}
 @keyframes openUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.wl,.wl svg,.burst,.spark,.float,.blink,.idle,.enter *,.enter{animation:none!important}.swoosh{display:none}.world.smooth{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.wl,.wl > *,.burst,.spark,.float,.blink,.idle,.enter *,.enter,.enter .hero::after,.enter .hero::before{animation:none!important}.swoosh{display:none}.world.smooth{transition:none!important}}
 </style>
 <style>
-/* карта */
 #map{position:fixed;inset:0;z-index:2;overflow:hidden;color:var(--cream)}
 .stage{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 .stage.carrying,.stage.carrying .node{cursor:grabbing}
 .world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;--dot:22px;--lab:20px;--gap:4px;--r1:8px;--r2:14px;--title:40px;--hit:44px}
 .world.smooth{transition:transform .5s ease}
 .world.live{will-change:transform}
-body.panning .wl,body.panning .wl svg{animation-play-state:paused}
+body.panning .wl,body.panning .wl > *{animation-play-state:paused}
 .world svg{position:absolute;left:0;top:0;overflow:visible}
 .node{position:absolute;width:var(--hit);height:var(--hit);margin:calc(var(--hit) / -2) 0 0 calc(var(--hit) / -2);padding:0;border:0;background:transparent;overflow:visible;color:var(--cream)}
 .node i{position:absolute;left:50%;top:50%;width:var(--dot);height:var(--dot);transform:translate(-50%,-50%);border-radius:50%;background:var(--c);box-shadow:0 0 0 4px #140802}
@@ -303,10 +304,8 @@ body.panning .wl,body.panning .wl svg{animation-play-state:paused}
 .node.sel{z-index:2}
 .node.sel i{box-shadow:0 0 0 var(--r1) #140802,0 0 0 var(--r2) #FFF8C4}
 .node.sel span{visibility:visible;background:var(--yellow);color:var(--ink)}
-/* режим передвижения: вокруг каждой темы пунктирное кольцо */
 .world.moving .node{cursor:grab}
 .world.moving .node i::after{content:'';position:absolute;left:50%;top:50%;width:calc(var(--dot) + var(--r2) * 2.4);height:calc(var(--dot) + var(--r2) * 2.4);transform:translate(-50%,-50%);box-sizing:border-box;border:calc(var(--r1) * .75) dashed var(--cream);border-radius:50%}
-/* тема в руке: подпись сверху, чтобы палец её не закрывал */
 .node.lifted{z-index:3}
 .node.lifted i{transform:translate(-50%,-50%) scale(1.35);box-shadow:0 0 0 var(--r1) #140802,0 0 0 var(--r2) var(--yellow),0 calc(var(--r2) * 2.6) 0 var(--r1) rgba(10,4,0,.4)}
 .node.lifted span{visibility:visible;top:auto;bottom:calc(50% + var(--dot) + var(--r2) * 2.4);background:var(--yellow);color:var(--ink)}
@@ -434,7 +433,6 @@ const S = {
   urls: {}, pendingRender: false, renderedKey: ''
 };
 
-/* ---------- мелочи ---------- */
 const $ = (id) => document.getElementById(id);
 const str = (v) => (typeof v === 'string' ? v : '');
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
@@ -470,7 +468,6 @@ function dateRu(iso) {
 function lsGet(k) { try { return localStorage.getItem('study:' + k); } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v === null) localStorage.removeItem('study:' + k); else localStorage.setItem('study:' + k, v); } catch (e) { /* только удобство */ } }
 
-/* ---------- построение элементов (текст всегда вставляется как текст) ---------- */
 function h(tag, props) {
   const el = document.createElement(tag);
   for (const k in props || {}) {
@@ -491,7 +488,6 @@ function add(el, kid) {
   if (Array.isArray(kid)) kid.forEach((k) => add(el, k));
   else el.appendChild(typeof kid === 'object' ? kid : document.createTextNode(String(kid)));
 }
-/* только для постоянных рисунков из этого файла, без данных пользователя */
 function art(markup) {
   const t = document.createElement('template');
   t.innerHTML = markup.trim();
@@ -504,7 +500,6 @@ const ICON = {
   play: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>'
 };
 
-/* ---------- волны ---------- */
 function wavePath(y, amp, height) {
   let d = 'M0 ' + y;
   for (let x = 0; x < 3510; x += 390) {
@@ -512,15 +507,35 @@ function wavePath(y, amp, height) {
   }
   return d + ' L3510 ' + height + ' L0 ' + height + ' Z';
 }
+function waveCanvas(l, height) {
+  try {
+    const W = 3510, steps = [24, 12, 6];
+    let prev = null;
+    for (const k of steps) {
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(W / k); c.height = Math.ceil(height / k);
+      const g = c.getContext('2d');
+      if (!g) return null;
+      g.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
+      if (prev) g.drawImage(prev, 0, 0, c.width, c.height);
+      else { g.scale(1 / k, 1 / k); g.fillStyle = l[2]; g.fill(new Path2D(wavePath(l[0], l[1], height))); }
+      prev = c;
+    }
+    return prev;
+  } catch (e) { return null; }
+}
 function waves(host, height, layers) {
   layers.forEach((l, i) => {
-    host.appendChild(art('<div class="wl w' + (i + 1) + '"><svg viewBox="0 0 3510 ' + height + '" preserveAspectRatio="none"><path fill="' + l[2] + '" d="' + wavePath(l[0], l[1], height) + '"/></svg></div>'));
+    const c = waveCanvas(l, height);
+    const box = art('<div class="wl w' + (i + 1) + '">' + (c ? '' : '<svg viewBox="0 0 3510 ' + height + '" preserveAspectRatio="none"><path fill="' + l[2] + '" d="' + wavePath(l[0], l[1], height) + '"/></svg>') + '</div>');
+    if (c) box.appendChild(c);
+    host.appendChild(box);
   });
   host.appendChild(h('div', { class: 'dots' }));
   return host;
 }
 
-/* ---------- сообщения ---------- */
 let toastTimer = 0;
 function toast(text) {
   const el = $('toast');
@@ -544,7 +559,6 @@ function withTimeout(p, ms) {
     p.then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); });
   });
 }
-/* любая запись идёт через attempt: true — сохранено, false — нет (сообщение уже показано) */
 async function attempt(fn) {
   if (!S.db) { toast('Сохранение сейчас недоступно, поэтому ничего не записано.'); return false; }
   try { await withTimeout(fn(), 15000); return true; } catch (first) {
@@ -558,7 +572,6 @@ async function attempt(fn) {
   }
 }
 
-/* ---------- разбор того, что пришло из хранилища ---------- */
 const KINDS = ['def', 'note', 'breakdown', 'video', 'hw', 'question'];
 const TOO_BIG = 250000;
 
@@ -587,18 +600,15 @@ function normItems(raw) {
   return out;
 }
 
-/* ---------- выборки ---------- */
 const byAge = (a, b) => num(a.created) - num(b.created) || a.id.localeCompare(b.id);
 function topicList(section) {
   return Array.from(S.topics.values()).filter((t) => t.kind !== 'exam' && (!section || t.section === section)).sort(byAge);
 }
-/* экзамены живут рядом с темами (topics/…, kind: 'exam'), но на карте и в списках показываются отдельно */
 function examList(section) {
   return Array.from(S.topics.values()).filter((t) => t.kind === 'exam' && (!section || t.section === section)).sort(byAge);
 }
 const EXAM_AT = { chem: { x: 0, y: -1250 }, math: { x: -620, y: 1250 }, phys: { x: 620, y: 1250 } };
 const examPos = (x) => x.pos || EXAM_AT[x.section];
-/* вопросы экзамена по порядку; у каждого: n, text, topics (где учить), cover: full | part | none, gap (чего нет) */
 function examQs(x) {
   return itemsOf(x.id, 'question').sort((a, b) => (num(a.n) || 1e9) - (num(b.n) || 1e9) || byAge(a, b));
 }
@@ -653,8 +663,6 @@ function nextSlot(section) {
   return k;
 }
 
-/* ---------- где стоят темы на карте ---------- */
-/* отсчёт идёт от точки, где сходятся три раздела: химия выше, математика ниже слева, физика ниже справа */
 const HOME = { chem: { x: 0, y: -640 }, math: { x: -620, y: 640 }, phys: { x: 620, y: 640 } };
 const TITLE_AT = { chem: { x: 0, y: -1060 }, math: { x: -620, y: 1060 }, phys: { x: 620, y: 1060 } };
 const CELL_W = 260, CELL_H = 180, FAR = 6000, EDGE_GAP_X = 150, EDGE_GAP_Y = 130;
@@ -664,7 +672,6 @@ function normPos(v) {
   const fine = (n) => typeof n === 'number' && isFinite(n) && Math.abs(n) <= 20000;
   return fine(p.x) && fine(p.y) ? { x: p.x, y: p.y } : null;
 }
-/* тема не может уехать из своего раздела */
 function clampPos(sec, p) {
   const lim = (v, a, b) => Math.round(Math.min(b, Math.max(a, v)));
   if (sec === 'chem') return { x: lim(p.x, -FAR, FAR), y: lim(p.y, -FAR, -EDGE_GAP_Y) };
@@ -675,12 +682,10 @@ function idHash(id) {
   for (let i = 0; i < id.length; i++) n = (n * 31 + id.charCodeAt(i)) >>> 0;
   return n;
 }
-/* небольшой сдвиг, чтобы темы не стояли по линейке */
 function jitterOf(id) {
   const n = idHash(id);
   return { x: (n % 41) - 20, y: ((n >>> 8) % 37) - 18 };
 }
-/* клетки по квадратной спирали */
 function spiral(k) {
   let x = 0, y = 0, dx = 1, dy = 0, len = 1, step = 0, turns = 0;
   for (let i = 0; i < k; i++) {
@@ -694,7 +699,6 @@ function spiral(k) {
   }
   return [x, y];
 }
-/* ближайшая свободная клетка вокруг точки: внутри раздела, не под названием и не поверх другой темы */
 function findSpot(sec, center, taken, from, jitter) {
   const title = TITLE_AT[sec];
   for (let k = from; k < from + 1500; k++) {
@@ -708,7 +712,6 @@ function findSpot(sec, center, taken, from, jitter) {
   }
   return clampPos(sec, center);
 }
-/* места, которые уже перетащили, но хранилище ещё не подтвердило */
 const pendingPos = new Map();
 const savedPos = (t) => pendingPos.get(t.id) || t.pos;
 function placeTopics() {
@@ -718,7 +721,6 @@ function placeTopics() {
     const p = savedPos(t);
     if (p) put(t, clampPos(t.section, p)); else loose.push(t);
   });
-  /* темы без сохранённого места (созданные раньше) встают вокруг середины своего раздела */
   loose.forEach((t) => put(t, findSpot(t.section, HOME[t.section], taken[t.section], t.slot, jitterOf(t.id))));
   return out;
 }
@@ -728,8 +730,6 @@ function freeSpot(section, id, near) {
   return findSpot(section, near ? clampPos(section, near) : HOME[section], taken, 0, near ? { x: 0, y: 0 } : jitterOf(id));
 }
 
-/* ---------- запись ---------- */
-/* два быстрых нажатия не должны писать в один документ одновременно */
 const chains = new Map();
 function inTurn(path, fn) {
   const next = (chains.get(path) || Promise.resolve()).catch(() => {}).then(() => withTimeout(fn(), 15000));
@@ -757,7 +757,6 @@ async function createTopic(data) {
 function updateTopic(id, patch) {
   return attempt(() => ref('topics/' + id).update(Object.assign({ updated: Date.now() }, patch)));
 }
-/* новое место видно сразу; если сохранить не вышло, тема вернётся туда, где записана */
 async function moveTopic(id, pos) {
   pendingPos.set(id, pos);
   const ok = await updateTopic(id, { pos: pos });
@@ -768,7 +767,6 @@ async function moveTopic(id, pos) {
   }
   return ok;
 }
-/* map: ключ записи -> новые поля или null, если запись удаляется */
 async function putItems(tid, map) {
   const merged = Object.assign({}, S.content.get(tid) || {});
   for (const k in map) merged[k] = map[k] === null ? null : Object.assign({}, merged[k], map[k]);
@@ -822,11 +820,9 @@ function removeLink(a, b) {
   });
 }
 
-/* ---------- подключение ---------- */
 let slowTimer = 0;
 const fresh = {};
 function connect() {
-  /* на GitHub записи отдаёт cloud.js (Supabase), внутри Claude — само окно Claude */
   const host = window.studyCloud || window.claude;
   const use = (name) => (host && host.use ? host.use(name).catch(() => null) : Promise.resolve(null));
   use('db').then((db) => {
@@ -855,7 +851,6 @@ function listen(name) {
   }, () => { clearTimeout(slowTimer); S.slow = false; S.status = 'error'; render(); });
 }
 
-/* ---------- переходы между экранами ---------- */
 function parseHash(raw) {
   let m;
   if (raw === 'map' || raw === 'exam') return { view: raw, arg: '' };
@@ -883,7 +878,6 @@ function isTyping() {
   if (!a || !$('app').contains(a)) return false;
   return a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'file');
 }
-/* анимация открытия темы и зачёта: шапка раскрывается, по ней пролетает линия, блоки поднимаются по очереди */
 function opening(node) {
   node.classList.add('enter');
   const top = node.querySelector('.hero');
@@ -897,7 +891,6 @@ function opening(node) {
 function render() {
   const r = S.route;
   const wave = r.view === 'home' || r.view === 'map';
-  /* в теме и зачёте волны просвечивают сквозь полупрозрачную подложку */
   const glass = r.view === 'topic' || r.view === 'exam';
   document.body.classList.toggle('on-wave', wave);
   document.body.classList.toggle('glass', glass);
@@ -927,7 +920,6 @@ function render() {
   S.renderedKey = key;
 }
 
-/* ---------- общие кусочки экранов ---------- */
 function armed(label, again, cls, onYes) {
   let timer = 0;
   const b = h('button', { class: cls }, label);
@@ -982,7 +974,6 @@ function hero(o) {
   return box;
 }
 
-/* ---------- главная ---------- */
 function viewHome() {
   const root = h('div', { class: 'wrap home' });
   root.appendChild(h('div', { class: 'home-art', 'aria-hidden': 'true' }, art('<svg width="390" height="260" viewBox="0 0 390 260" style="display:block;margin:0 auto"><g fill="#1F0C00"><circle cx="206" cy="62" r="21"/><circle cx="236" cy="42" r="8"/><circle cx="180" cy="90" r="6"/><circle cx="236" cy="82" r="5"/><circle cx="184" cy="38" r="4"/><path d="M198 80 q-4 34 2 54 q6 9 10 -2 q-5 -24 1 -48 Z"/></g><g fill="none" stroke="#FFF4E0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M28 152 C70 116 62 182 112 156 C138 142 136 174 166 162"/><path d="M148 150 L170 161 L154 180"/></g><path d="M326 132 l22 22 M350 130 l-26 26" fill="none" stroke="#1F0C00" stroke-width="4" stroke-linecap="round"/></svg>')));
@@ -1016,7 +1007,6 @@ function viewHome() {
   return root;
 }
 
-/* ---------- раздел ---------- */
 function topicCard(t) {
   const s = stats(t.id);
   const chips = [];
@@ -1053,7 +1043,6 @@ function viewSection(sec) {
       ready() && !topics.length ? emptyBox('Здесь появятся твои темы', 'Нажми «Новая тема», дай ей название. Внутри будут определения, конспект, разборы, видео, домашка и вопросы.') : list));
 }
 
-/* ---------- вопрос к зачёту ---------- */
 const EXAM_NAME = { zachet: 'Зачёт', session: 'Сессия' };
 function questionRow(tid, q) {
   const open = !!S.ui.open[q.id];
@@ -1070,7 +1059,6 @@ function questionRow(tid, q) {
         h('button', { class: 'linkbtn', onclick: () => openItemForm(tid, 'question', q.id) }, str(q.answer) ? 'Изменить' : 'Добавить ответ'))));
 }
 
-/* ---------- зачёт по всем темам ---------- */
 function segmented(options, value, onPick, label, extra) {
   return h('div', { class: 'seg' + (extra ? ' ' + extra : ''), role: 'group', 'aria-label': label },
     options.map((o) => h('button', { 'aria-pressed': String(o[0] === value), onclick: () => onPick(o[0]) }, o[1])));
@@ -1143,11 +1131,10 @@ function examQuestions(topics, set) {
   ];
 }
 
-/* ---------- карта тем ---------- */
 const MapView = (function () {
   const NS = 'http://www.w3.org/2000/svg';
-  const NEAR = 0.42;   /* с этого масштаба видны названия тем */
-  const HOLD = 450;    /* сколько держать палец на теме, чтобы взять её */
+  const NEAR = 0.42;
+  const HOLD = 450;
   const TINT = { chem: '#3B0A1C', math: '#2D2305', phys: '#3F1702' };
   const FILL = [[0, 0.94], [0.5, 0.9], [0.74, 0.64], [1, 0]];
   const EDGE = [[0, 1], [0.62, 0.95], [1, 0]];
@@ -1157,19 +1144,16 @@ const MapView = (function () {
   let pos = new Map();
   let links = [];
   let sel = null, look = null, wanted = null, here = null, touched = false, fitted = false, smoothTimer = 0;
-  let exams = [];          /* экзамены на карте: { x, p } */
+  let exams = [];
   let pointers = new Map(), start = null, dragged = false;
-  let back = null; /* куда вернуться после подсказки, открытой на общем плане */
-  /* передвижение тем */
-  let moving = false;      /* включён режим «Двигать темы» */
-  let press = null;        /* палец лежит на теме, но она ещё не взята */
-  let carry = null;        /* тема «в руке» */
-  let trail = [];          /* откуда двигали: для кнопки отмены */
+  let back = null;
+  let moving = false;
+  let press = null;
+  let carry = null;
+  let trail = [];
   let quick = false, quickTimer = 0, noClick = false, stale = false;
-  /* плавность: пока карту тянут, двигается только слой целиком, линии перерисовываются после */
   let frame = 0, live = false, settleTimer = 0, eyeTop = null;
   let styled = {};
-  /* пока тянут двумя пальцами, размеры подправляются, только когда масштаб ушёл заметно (на четверть) */
   const drift = (was) => !was || (live ? Math.abs(Math.log(view.s / was)) > 0.22 : was !== view.s);
   const eyeY = () => (eyeTop === null || eyeTop === 0 ? (eyeTop = eye.offsetTop) : eyeTop);
 
@@ -1182,9 +1166,8 @@ const MapView = (function () {
   const size = () => ({ w: stage.clientWidth || window.innerWidth, h: stage.clientHeight || window.innerHeight });
   const toWorld = (p) => ({ x: (p.x - view.x) / view.s, y: (p.y - view.y) / view.s });
 
-  /* ---------- границы разделов: волнистые линии ---------- */
-  const edgeY = (x) => 24 * Math.sin(x / 190) + 12 * Math.sin(x / 71 + 1.3); /* между химией и низом */
-  const edgeX = (y) => 22 * Math.sin(y / 170 + 0.7) + 11 * Math.sin(y / 63);  /* между математикой и физикой */
+  const edgeY = (x) => 24 * Math.sin(x / 190) + 12 * Math.sin(x / 71 + 1.3);
+  const edgeX = (y) => 22 * Math.sin(y / 170 + 0.7) + 11 * Math.sin(y / 63);
   const joint = (function () {
     let x = 0, y = 0;
     for (let i = 0; i < 8; i++) { x = edgeX(y); y = edgeY(x); }
@@ -1203,13 +1186,11 @@ const MapView = (function () {
     return p.x < edgeX(p.y) ? 'math' : 'phys';
   }
 
-  /* цвет, который тает вдали: у разделов нет внешних краёв */
   function fade(id, color, radius, stops) {
     const g = sv('radialGradient', { id: id, gradientUnits: 'userSpaceOnUse', cx: 0, cy: 0, r: radius });
     stops.forEach((s) => g.appendChild(sv('stop', { offset: s[0], 'stop-color': color, 'stop-opacity': s[1] })));
     return g;
   }
-  /* граффити без слов: пятна, стрелки, росчерки */
   const DOODLE = {
     arrow: 'M0 0 C90 -140 260 -150 330 -10 M330 -10 L262 -42 M330 -10 L348 -84',
     zig: 'M0 0 L70 -90 L110 10 L180 -80 L215 20 L290 -60',
@@ -1220,7 +1201,6 @@ const MapView = (function () {
     ['chem', 'splat', -880, -420, 54], ['chem', 'arrow', 520, -1290, 1], ['chem', 'zig', -1250, -1180, 1], ['chem', 'loops', 880, -520, 1], ['ink', 'splat', 1500, -1180, 70], ['chem', 'cross', -1700, -520, 1],
     ['math', 'splat', -1230, 340, 42], ['math', 'cross', -1280, 1120, 1], ['math', 'loops', -420, 1420, 1.2], ['math', 'arrow', -1850, 760, 1], ['ink', 'splat', -900, 1750, 56],
     ['phys', 'zig', 960, 400, 1], ['phys', 'splat', 260, 1380, 46], ['phys', 'arrow', 1180, 1290, 1], ['phys', 'cross', 1720, 600, 1], ['ink', 'splat', 880, 1780, 50],
-    /* мелкие вблизи тем: видно, что карта движется, даже когда приблизился */
     ['chem', 'zig', -560, -740, 0.6], ['chem', 'splat', 420, -320, 24], ['chem', 'cross', 310, -880, 0.55],
     ['math', 'splat', -300, 330, 22], ['math', 'zig', -1080, 900, 0.6], ['math', 'cross', -390, 880, 0.55],
     ['phys', 'loops', 350, 870, 0.65], ['phys', 'splat', 1030, 820, 24], ['phys', 'arrow', 420, 300, 0.55]
@@ -1259,7 +1239,6 @@ const MapView = (function () {
     };
     SEC_IDS.forEach((k) => svg.appendChild(sv('path', { d: shape[k], fill: 'url(#mf-' + k + ')' })));
     drawDecor();
-    /* у каждого раздела своя цветная полоса вдоль границы */
     const band = {
       chem: pathOf(across(-R, R, -34)),
       math: pathOf(across(-R, joint.x - 34, 34).concat(down(joint.y + 34, R, -34))),
@@ -1272,7 +1251,6 @@ const MapView = (function () {
     });
   }
 
-  /* ---------- связи и темы ---------- */
   const endOf = (id) => ({ x: pos.get(id).x, y: pos.get(id).y, sec: S.topics.get(id).section });
   function linkPath(A, B) {
     if (A.sec === B.sec) {
@@ -1298,7 +1276,6 @@ const MapView = (function () {
     cross.forEach((l) => put(l, { stroke: '#140802', 'data-w': 7 }));
     cross.forEach((l) => put(l, { stroke: '#FFD23B', 'data-w': 3.4, 'data-dash': '6 9' }));
   }
-  /* перерисовка при изменении тем и связей */
   function draw() {
     pos = placeTopics();
     links = allLinks();
@@ -1320,7 +1297,6 @@ const MapView = (function () {
       b.dataset.id = t.id;
       nodes.appendChild(b);
     });
-    /* экзамен: яркая плашка над разделом, открывается сразу */
     exams = examList().map((x) => ({ x: x, p: examPos(x) }));
     exams.forEach((e) => {
       const c = examStats(e.x);
@@ -1330,12 +1306,10 @@ const MapView = (function () {
     });
   }
 
-  /* ---------- положение и масштаб ---------- */
   function boxOf(points) {
     const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
     return { l: Math.min.apply(null, xs), r: Math.max.apply(null, xs), t: Math.min.apply(null, ys), b: Math.max.apply(null, ys) };
   }
-  /* общий план: названия разделов и все темы */
   function fitView(under) {
     const sz = size(), top = 218, bottom = under || 142;
     const availH = Math.max(160, sz.h - top - bottom), availW = Math.max(200, sz.w - 20);
@@ -1350,7 +1324,6 @@ const MapView = (function () {
     view = { x: x, y: y, s: s };
     clearTimeout(smoothTimer);
     world.classList.toggle('smooth', !!smooth);
-    /* движения пальца собираются в один кадр экрана */
     if (later) { if (!frame) frame = requestAnimationFrame(() => { frame = 0; paint(); }); }
     else paint();
     if (smooth) smoothTimer = setTimeout(() => world.classList.remove('smooth'), 550);
@@ -1394,7 +1367,6 @@ const MapView = (function () {
     const sz = size();
     const px = view.x + p.x * view.s, py = view.y + p.y * view.s;
     drawInfo();
-    /* на общем плане уменьшаем карту так, чтобы темы помещались над подсказкой */
     if (view.s < NEAR) {
       if (!back) back = view;
       const v = fitView(info.offsetHeight + 98);
@@ -1408,7 +1380,6 @@ const MapView = (function () {
     } else paint();
   }
 
-  /* всё, что зависит от масштаба и выбора */
   function paint() {
     if (frame) { cancelAnimationFrame(frame); frame = 0; }
     const s = view.s, sz = size();
@@ -1416,8 +1387,6 @@ const MapView = (function () {
     const near = s >= NEAR;
     world.classList.toggle('labels', near || (moving && s >= 0.28));
     world.classList.toggle('moving', moving);
-    /* размеры тем и подписей зависят только от масштаба: при сдвиге не трогаем,
-       а пока меняют масштаб двумя пальцами, подправляем их реже (см. drift) */
     if (drift(styled.vars)) {
       styled.vars = s;
       const set = (k, v) => world.style.setProperty(k, v + 'px');
@@ -1431,7 +1400,6 @@ const MapView = (function () {
     }
     here = near ? sectionAt(toWorld({ x: sz.w / 2, y: sz.h * 0.55 })) : null;
 
-    /* толщина линий: перерисовка всей большой картинки, поэтому только когда карту отпустили */
     if (drift(styled.lines) || styled.sel !== sel) {
       styled.lines = s; styled.sel = sel;
       svg.querySelectorAll('[data-w]').forEach((p) => {
@@ -1455,7 +1423,6 @@ const MapView = (function () {
     nodes.querySelectorAll('.ztitle').forEach((n) => {
       const at = TITLE_AT[n.dataset.sec], tx = view.x + at.x * s, ty = view.y + at.y * s;
       n.classList.toggle('here', n.dataset.sec === here);
-      /* название, заехавшее под глаз и подпись, прячется, чтобы не наслаиваться */
       const half = Math.max(26, 14 / s) * s * 0.95;
       const v = ty > -60 && ty - half < top && Math.abs(tx - sz.w / 2) < 190 ? 'hidden' : '';
       if (n.style.visibility !== v) n.style.visibility = v;
@@ -1471,7 +1438,6 @@ const MapView = (function () {
     }
     status();
   }
-  /* подпись под глазом и сам глаз */
   function status() {
     const near = view.s >= NEAR;
     const id = carry ? carry.id : sel;
@@ -1488,7 +1454,6 @@ const MapView = (function () {
     drawEye(p ? { x: view.x + p.x * view.s, y: view.y + p.y * view.s } : null);
   }
 
-  /* ---------- глаз и луч ---------- */
   function drawEye(target) {
     const sz = size();
     const E = { x: sz.w / 2, y: eyeY() + 60 };
@@ -1516,7 +1481,6 @@ const MapView = (function () {
     beam.appendChild(sv('circle', { cx: target.x, cy: target.y, r: 34, fill: 'none', stroke: '#FFF08A', 'stroke-width': 1.5, 'stroke-dasharray': '3 9', opacity: 0.8 }));
   }
 
-  /* ---------- карточка выбранной темы и нижние кнопки ---------- */
   function drawInfo() {
     const t = sel ? S.topics.get(sel) : null;
     info.hidden = !t;
@@ -1548,7 +1512,6 @@ const MapView = (function () {
     moveBtn.hidden = !plain || !S.topics.size;
   }
 
-  /* ---------- передвижение тем ---------- */
   function refresh() {
     if (carry || press) { stale = true; return; }
     stale = false;
@@ -1557,7 +1520,6 @@ const MapView = (function () {
     drawInfo();
     paint();
   }
-  /* пока палец на теме, карту не перерисовываем: иначе тема «выскочит из руки» */
   function dropPress() {
     if (!press) return;
     clearTimeout(press.timer);
@@ -1600,7 +1562,6 @@ const MapView = (function () {
     });
     status();
   }
-  /* поднёс тему к краю экрана — карта едет сама */
   function edgeScroll() {
     if (!carry) return;
     const sz = size(), p = carry.at;
@@ -1657,7 +1618,6 @@ const MapView = (function () {
     paint();
   }
 
-  /* ---------- пальцы и мышь ---------- */
   const point = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   stage.addEventListener('pointerdown', (e) => {
     if (e.isPrimary) { pointers = new Map(); dragged = false; noClick = false; dropPress(); if (carry) release(false); }
@@ -1665,7 +1625,7 @@ const MapView = (function () {
     const p = point(e);
     pointers.set(e.pointerId, p);
     start = p;
-    if (pointers.size > 1) { dropPress(); if (carry) release(false); } /* два пальца — это масштаб */
+    if (pointers.size > 1) { dropPress(); if (carry) release(false); }
     else {
       const b = e.target.closest && e.target.closest('.node');
       if (b && S.topics.has(b.dataset.id)) startPress(b.dataset.id, p, e.pointerId);
@@ -1689,8 +1649,8 @@ const MapView = (function () {
         if (far < 5) return;
         pickUp();
         if (carry) { pointers.set(e.pointerId, p); carry.at = p; follow(); return; }
-      } else if (far <= 9) return; /* ждём, пока палец полежит на месте */
-      else dropPress();            /* палец поехал: двигают саму карту */
+      } else if (far <= 9) return;
+      else dropPress();
     }
     if (!sel && !carry) look = p;
     if (!pointers.has(e.pointerId)) { if (!sel && !carry) drawEye(null); return; }
@@ -1723,7 +1683,7 @@ const MapView = (function () {
   };
   stage.addEventListener('pointerup', lift);
   stage.addEventListener('pointercancel', lift);
-  stage.addEventListener('contextmenu', (e) => e.preventDefault()); /* долгое нажатие не должно открывать меню */
+  stage.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('blur', () => { dropPress(); if (carry) release(false); });
   stage.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -1732,7 +1692,6 @@ const MapView = (function () {
     zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y, false, !carry);
     if (carry) follow();
   }, { passive: false });
-  /* переход по карте с клавиатуры: узел в фокусе должен быть виден */
   nodes.addEventListener('focusin', (e) => {
     const b = e.target.closest('.node');
     if (!b || moving || carry || !b.matches(':focus-visible')) return;
@@ -1777,7 +1736,6 @@ const MapView = (function () {
       if (!fitted || !touched) { const v = fitView(); fitted = ready(); setView(v.x, v.y, v.s, false); } else paint();
     },
     focusZone: function (sec) { wanted = sec; sel = null; back = null; },
-    /* уходим с карты: всё незаконченное отменяется, режим выключается */
     leave: function () {
       if (press) { clearTimeout(press.timer); press = null; }
       if (carry) { cancelAnimationFrame(carry.frame); stage.classList.remove('carrying'); carry = null; }
@@ -1790,7 +1748,6 @@ const MapView = (function () {
   };
 })();
 
-/* ---------- страница темы ---------- */
 function scrollToId(id) {
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1835,7 +1792,6 @@ function viewTopic(id) {
         }))));
 }
 
-/* ---------- маршрут: светящаяся линия ---------- */
 function themeSteps(t) {
   const items = itemsOf(t.id);
   const count = (kinds) => items.filter((x) => kinds.indexOf(x.kind) >= 0).length;
@@ -1857,7 +1813,6 @@ function themeSteps(t) {
     };
   });
 }
-/* ---------- итоги темы и проверка знаний ---------- */
 function mainNote(tid) {
   return itemsOf(tid, 'note').find((n) => /^главное/i.test(str(n.title).trim())) || null;
 }
@@ -1873,7 +1828,6 @@ function topicPool(t) {
   itemsOf(t.id, 'question').forEach((q) => pool.push({ tid: t.id, id: q.id, label: 'Вопрос по теме', prompt: str(q.text), answer: str(q.answer), learned: q.learned === true }));
   return pool;
 }
-/* карточки по одной: сначала вспомнить самому, потом открыть ответ и честно отметить */
 function quizBox(key, pool, empty) {
   const st = S.ui.quiz[key] || (S.ui.quiz[key] = { skip: [], current: null, reveal: false });
   const known = pool.filter((p) => p.learned).length;
@@ -1963,7 +1917,6 @@ function topicRoute(t) {
     box);
 }
 
-/* ---------- определения преподавателя ---------- */
 function topicDefs(t) {
   const defs = itemsOf(t.id, 'def');
   return h('section', { class: 'block' },
@@ -1990,12 +1943,6 @@ function topicDefs(t) {
       h('p', { class: 'meta' }, 'Этот блок заполняешь только ты. Приложение и ИИ сюда ничего не подставляют.')));
 }
 
-/* ---------- конспект ---------- */
-/* ---------- конспект: текст со схемами ----------
-   В тексте схема стоит строкой [[fig id | подпись]] (вырезка из тетради) или [[art id | подпись]] (перерисованная).
-   Вырезки лежат рядом с сайтом зашифрованными (figs/id.bin), ключ хранится в самой записи (figkey),
-   поэтому без входа в аккаунт их не открыть. Перерисованные схемы хранятся в записи как SVG (art). */
-/* подпись может содержать скобки формул, например [PtCl₄]²⁻, поэтому конец метки — первые ]] без ] следом */
 const FIG_RE = /\[\[(fig|art) ([A-Za-z0-9_-]{1,60})(?: *\| *(.*?))?\]\](?!\])/g;
 const figCache = new Map();
 function b64bytes(s) {
@@ -2015,6 +1962,22 @@ function figUrl(id, key) {
     })());
   }
   return figCache.get(id);
+}
+let nearObs = null;
+const nearJobs = new WeakMap();
+function whenNear(el, job) {
+  if (!('IntersectionObserver' in window)) { job(); return; }
+  if (!nearObs) {
+    nearObs = new IntersectionObserver((list) => list.forEach((e) => {
+      if (!e.isIntersecting) return;
+      nearObs.unobserve(e.target);
+      const f = nearJobs.get(e.target);
+      nearJobs.delete(e.target);
+      if (f) f();
+    }), { rootMargin: '700px 0px' });
+  }
+  nearJobs.set(el, job);
+  nearObs.observe(el);
 }
 function inlineText(s) {
   return s.split(/\*\*([^*\n]+)\*\*/).map((p, i) => (i % 2 ? h('b', null, p) : p)).filter((p) => p !== '');
@@ -2050,7 +2013,7 @@ function noteFigure(n, kind, id, caption) {
   const img = h('img', { alt: caption || 'Схема из конспекта' });
   const btn = h('button', { 'aria-label': 'Открыть схему крупно', disabled: true }, img);
   const box = h('figure', { class: 'nfig wait' }, btn, cap);
-  figUrl(id, n.figkey).then((u) => {
+  whenNear(box, () => figUrl(id, n.figkey).then((u) => {
     img.src = u;
     btn.disabled = false;
     btn.addEventListener('click', () => openPhoto(u));
@@ -2060,7 +2023,7 @@ function noteFigure(n, kind, id, caption) {
     box.classList.remove('wait');
     box.classList.add('missing');
     btn.replaceWith(h('span', null, 'Схема не загрузилась. Проверь интернет и открой тему ещё раз.'));
-  });
+  }));
   return box;
 }
 function noteBody(n) {
@@ -2093,7 +2056,6 @@ function topicNotes(t) {
     h('button', { class: 'btn', onclick: () => openItemForm(t.id, 'note') }, '+ Конспект'));
 }
 
-/* ---------- разборы и видео ---------- */
 function topicMedia(t) {
   const cards = itemsOf(t.id).filter((x) => x.kind === 'breakdown' || x.kind === 'video');
   const track = h('div', { class: 'track' }, cards.map((c) => {
@@ -2120,7 +2082,6 @@ function topicMedia(t) {
       h('button', { class: 'btn grow', onclick: () => openItemForm(t.id, 'video') }, '+ Видео')));
 }
 
-/* ---------- домашка ---------- */
 function today() {
   const d = new Date(), p = (n) => String(n).padStart(2, '0');
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
@@ -2178,7 +2139,6 @@ function topicHomework(t) {
     }));
 }
 
-/* ---------- вопросы и связи ---------- */
 function topicQuestions(t) {
   return h('section', { class: 'block', id: 'm-q' },
     h('div', null, h('h2', { class: 'h2' }, 'ВОПРОСЫ'), h('p', { class: 'sub' }, 'Свои вопросы по теме')),
@@ -2203,7 +2163,6 @@ function topicLinks(t) {
       h('button', { class: 'btn line', onclick: () => { MapView.focusZone(t.section); go('map'); } }, 'На карте')));
 }
 
-/* ---------- экзамен: вопросы, где их учить и что уже есть в конспектах ---------- */
 const COVER_NAME = { full: 'конспект есть', part: 'есть частично', none: 'конспекта нет' };
 function coverBar(c) {
   return h('div', { class: 'cbar', role: 'img', 'aria-label': 'Конспект есть: ' + c.full + ', частично: ' + c.part + ', нет: ' + c.none },
@@ -2265,7 +2224,6 @@ function viewExamPage(x) {
         armed('Удалить экзамен', 'Удалить вместе с вопросами?', 'btn danger', async () => { if (await deleteTopic(x.id)) go('map'); }))));
 }
 
-/* ---------- шторки поверх экрана ---------- */
 const layers = [];
 function pushLayer(el, extra) {
   const layer = Object.assign({
@@ -2305,7 +2263,6 @@ function openPhoto(url) {
   layer = pushLayer(box);
 }
 
-/* ---------- фото ---------- */
 async function shrinkPhoto(file) {
   const src = URL.createObjectURL(file);
   try {
@@ -2340,7 +2297,6 @@ async function uploadPhotos(files, onEach) {
   }
 }
 
-/* ---------- одна форма на все случаи ---------- */
 function openForm(o) {
   const layer = openSheet(o.title);
   const draftName = 'draft:' + o.draftKey;
@@ -2451,13 +2407,11 @@ function openForm(o) {
   return layer;
 }
 
-/* ---------- формы тем и записей ---------- */
 const SEC_OPTIONS = SEC_IDS.map((k) => [k, SEC[k].name]);
 function markReal(tid) {
   const t = S.topics.get(tid);
   if (t && t.example) updateTopic(tid, { example: false });
 }
-/* near — место на карте, куда смотрит пользователь: там и появится новая тема */
 function openTopicForm(t, section, near) {
   if (!ready()) { toast('Записи ещё не загрузились.'); return; }
   openForm({
@@ -2531,7 +2485,6 @@ function openItemForm(tid, kind, iid) {
       const data = Object.assign({ kind: kind, updated: now }, v);
       if (f.photos) data.photos = photos;
       if (!item) data.created = now;
-      /* поменялся текст определения: учить придётся заново */
       if (kind === 'def' && (!item || str(item.text) !== v.text)) data.learned = false;
       const ok = await putItems(tid, { [key]: data });
       if (ok) markReal(tid);
@@ -2608,7 +2561,6 @@ function openReader(tid, iid) {
   ]);
 }
 
-/* ---------- поиск ---------- */
 const KIND_NAME = { def: 'определение', note: 'конспект', breakdown: 'разбор', video: 'видео', hw: 'домашка', question: 'вопрос' };
 function findAll(query) {
   const q = query.trim().toLowerCase(), out = [];
@@ -2636,14 +2588,12 @@ function openSearch() {
   input.focus();
 }
 
-/* ---------- примеры ---------- */
 async function removeExamples() {
   for (const t of topicList().filter((x) => x.example)) {
     if (!(await deleteTopic(t.id))) return;
   }
 }
 
-/* ---------- копия записей ---------- */
 function backupData() {
   const content = {}, all = topicList().concat(examList());
   all.forEach((t) => { content[t.id] = S.content.get(t.id) || {}; });
@@ -2690,7 +2640,6 @@ async function saveFile(filename, data) {
     toast(e && e.code === 'host_unavailable' ? 'Это приложение не умеет сохранять файлы. Открой сайт в браузере или на компьютере.' : 'Не получилось скачать файл. Попробуй ещё раз.');
   }
 }
-/* проверяет файл копии и приводит его к тому виду, в котором записи лежат на сайте */
 function readBackup(textValue) {
   let data;
   try { data = JSON.parse(textValue); } catch (e) { return null; }
@@ -2755,9 +2704,6 @@ function openData() {
   ]);
 }
 
-/* ---------- темы из лекций: пакет, который готовит Claude ----------
-   Ссылка вида #import=имя:ключ. Файл imports/имя.bin лежит рядом с сайтом зашифрованным,
-   ключ есть только в ссылке, поэтому без неё пакет не прочитать. Добавляет темы только после нажатия «Добавить». */
 function takeImport() {
   const m = /^#import=([A-Za-z0-9_-]{1,40}):([A-Za-z0-9_-]{40,60})$/.exec(location.hash);
   if (!m) return;
@@ -2799,7 +2745,6 @@ function maybeImport() {
   });
 }
 
-/* ---------- запуск ---------- */
 waves($('bg'), 960, [[270, 65, '#F25C00'], [410, -75, '#A63700'], [540, 70, '#481600'], [650, -60, '#080402']]);
 document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href^="#"]');

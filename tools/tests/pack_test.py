@@ -42,6 +42,7 @@ try:
                 more = pg.get_by_role('button', name='Читать целиком')
                 if not more.count(): break
                 more.first.click(); pg.wait_for_timeout(300)
+            pg.evaluate("async () => { for (const f of document.querySelectorAll('#m-notes figure.nfig')) { f.scrollIntoView(); await new Promise(r => setTimeout(r, 60)); } }")
             pg.wait_for_timeout(2500)
             n = pg.locator('#m-notes figure.nfig').count()
             ok = pg.evaluate("[...document.querySelectorAll('#m-notes figure.nfig img')].filter(i => i.complete && i.naturalWidth > 0).length")

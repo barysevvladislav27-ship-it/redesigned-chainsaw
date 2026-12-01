@@ -104,9 +104,32 @@ function wavePath(y, amp, height) {
   }
   return d + ' L3510 ' + height + ' L0 ' + height + ' Z';
 }
+/* волна рисуется один раз маленькой картинкой и размывается уменьшением-увеличением:
+   на экране её растягивает видеокарта, поэтому не нужен дорогой фильтр размытия на огромном слое */
+function waveCanvas(l, height) {
+  try {
+    const W = 3510, steps = [24, 12, 6];
+    let prev = null;
+    for (const k of steps) {
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(W / k); c.height = Math.ceil(height / k);
+      const g = c.getContext('2d');
+      if (!g) return null;
+      g.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
+      if (prev) g.drawImage(prev, 0, 0, c.width, c.height);
+      else { g.scale(1 / k, 1 / k); g.fillStyle = l[2]; g.fill(new Path2D(wavePath(l[0], l[1], height))); }
+      prev = c;
+    }
+    return prev;
+  } catch (e) { return null; }
+}
 function waves(host, height, layers) {
   layers.forEach((l, i) => {
-    host.appendChild(art('<div class="wl w' + (i + 1) + '"><svg viewBox="0 0 3510 ' + height + '" preserveAspectRatio="none"><path fill="' + l[2] + '" d="' + wavePath(l[0], l[1], height) + '"/></svg></div>'));
+    const c = waveCanvas(l, height);
+    const box = art('<div class="wl w' + (i + 1) + '">' + (c ? '' : '<svg viewBox="0 0 3510 ' + height + '" preserveAspectRatio="none"><path fill="' + l[2] + '" d="' + wavePath(l[0], l[1], height) + '"/></svg>') + '</div>');
+    if (c) box.appendChild(c);
+    host.appendChild(box);
   });
   host.appendChild(h('div', { class: 'dots' }));
   return host;

@@ -225,6 +225,23 @@ function figUrl(id, key) {
   }
   return figCache.get(id);
 }
+/* схему расшифровываем, только когда до неё почти доскроллили */
+let nearObs = null;
+const nearJobs = new WeakMap();
+function whenNear(el, job) {
+  if (!('IntersectionObserver' in window)) { job(); return; }
+  if (!nearObs) {
+    nearObs = new IntersectionObserver((list) => list.forEach((e) => {
+      if (!e.isIntersecting) return;
+      nearObs.unobserve(e.target);
+      const f = nearJobs.get(e.target);
+      nearJobs.delete(e.target);
+      if (f) f();
+    }), { rootMargin: '700px 0px' });
+  }
+  nearJobs.set(el, job);
+  nearObs.observe(el);
+}
 function inlineText(s) {
   return s.split(/\*\*([^*\n]+)\*\*/).map((p, i) => (i % 2 ? h('b', null, p) : p)).filter((p) => p !== '');
 }
@@ -259,7 +276,7 @@ function noteFigure(n, kind, id, caption) {
   const img = h('img', { alt: caption || 'Схема из конспекта' });
   const btn = h('button', { 'aria-label': 'Открыть схему крупно', disabled: true }, img);
   const box = h('figure', { class: 'nfig wait' }, btn, cap);
-  figUrl(id, n.figkey).then((u) => {
+  whenNear(box, () => figUrl(id, n.figkey).then((u) => {
     img.src = u;
     btn.disabled = false;
     btn.addEventListener('click', () => openPhoto(u));
@@ -269,7 +286,7 @@ function noteFigure(n, kind, id, caption) {
     box.classList.remove('wait');
     box.classList.add('missing');
     btn.replaceWith(h('span', null, 'Схема не загрузилась. Проверь интернет и открой тему ещё раз.'));
-  });
+  }));
   return box;
 }
 function noteBody(n) {
