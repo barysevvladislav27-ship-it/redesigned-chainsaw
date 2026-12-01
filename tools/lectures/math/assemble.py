@@ -13,7 +13,7 @@ TOPICS = [
 ]
 pages = {}
 doubts = {}
-SKIP = {3, 8, 14, 18}
+SKIP = {14}
 for n in range(1, 33):
     raw = '' if n in SKIP else (base / 'tr' / ('p%02d.md' % n)).read_text()
     parts = re.split(r'\n---\n(?=Сомнения:)', raw, maxsplit=1)
