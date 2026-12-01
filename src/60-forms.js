@@ -244,7 +244,6 @@ const FORMS = {
   question: { add: 'Новый вопрос', edit: 'Вопрос', photos: false, fields: [
     { key: 'text', label: 'Вопрос', type: 'area', required: true, max: 2000 },
     { key: 'answer', label: 'Мой ответ', type: 'area', tall: true },
-    { key: 'exam', label: 'К чему вопрос', type: 'select', options: [['zachet', 'Зачёт'], ['session', 'Сессия']] },
     { key: 'verbatim', label: 'Нужно определение преподавателя дословно', type: 'check' },
     { key: 'learned', label: 'Выучил', type: 'check' }] }
 };
@@ -287,8 +286,7 @@ function openBulk(tid) {
     draftKey: tid + ':bulk',
     values: {},
     fields: [
-      { key: 'list', label: 'Каждый вопрос с новой строки', type: 'area', tall: true, required: true, hint: 'Номера в начале строк уберутся сами' },
-      { key: 'exam', label: 'К чему вопросы', type: 'select', options: [['zachet', 'Зачёт'], ['session', 'Сессия']] }
+      { key: 'list', label: 'Каждый вопрос с новой строки', type: 'area', tall: true, required: true, hint: 'Номера в начале строк уберутся сами' }
     ],
     submit: 'Добавить вопросы',
     onChange: count,

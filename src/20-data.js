@@ -15,6 +15,7 @@ function normTopic(id, raw) {
     links: obj(d.links),
     steps: obj(d.steps),
     example: d.example === true,
+    kind: d.kind === 'exam' ? 'exam' : 'topic',
     created: num(d.created)
   };
 }
@@ -30,7 +31,29 @@ function normItems(raw) {
 /* ---------- выборки ---------- */
 const byAge = (a, b) => num(a.created) - num(b.created) || a.id.localeCompare(b.id);
 function topicList(section) {
-  return Array.from(S.topics.values()).filter((t) => !section || t.section === section).sort(byAge);
+  return Array.from(S.topics.values()).filter((t) => t.kind !== 'exam' && (!section || t.section === section)).sort(byAge);
+}
+/* экзамены живут рядом с темами (topics/…, kind: 'exam'), но на карте и в списках показываются отдельно */
+function examList(section) {
+  return Array.from(S.topics.values()).filter((t) => t.kind === 'exam' && (!section || t.section === section)).sort(byAge);
+}
+const EXAM_AT = { chem: { x: 0, y: -1250 }, math: { x: -620, y: 1250 }, phys: { x: 620, y: 1250 } };
+const examPos = (x) => x.pos || EXAM_AT[x.section];
+/* вопросы экзамена по порядку; у каждого: n, text, topics (где учить), cover: full | part | none, gap (чего нет) */
+function examQs(x) {
+  return itemsOf(x.id, 'question').sort((a, b) => (num(a.n) || 1e9) - (num(b.n) || 1e9) || byAge(a, b));
+}
+function qTopics(q) {
+  return (Array.isArray(q.topics) ? q.topics : []).map((id) => S.topics.get(id)).filter((t) => t && t.kind !== 'exam');
+}
+function qCover(q) {
+  if (!qTopics(q).length) return 'none';
+  return q.cover === 'part' ? 'part' : 'full';
+}
+function examStats(x) {
+  const qs = examQs(x), c = { q: qs.length, full: 0, part: 0, none: 0, learned: 0 };
+  qs.forEach((q) => { c[qCover(q)]++; if (q.learned === true) c.learned++; });
+  return c;
 }
 function itemsOf(tid, kind) {
   const m = S.content.get(tid) || {};

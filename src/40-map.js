@@ -13,6 +13,7 @@ const MapView = (function () {
   let pos = new Map();
   let links = [];
   let sel = null, look = null, wanted = null, here = null, touched = false, fitted = false, smoothTimer = 0;
+  let exams = [];          /* экзамены на карте: { x, p } */
   let pointers = new Map(), start = null, dragged = false;
   let back = null; /* куда вернуться после подсказки, открытой на общем плане */
   /* передвижение тем */
@@ -175,6 +176,14 @@ const MapView = (function () {
       b.dataset.id = t.id;
       nodes.appendChild(b);
     });
+    /* экзамен: яркая плашка над разделом, открывается сразу */
+    exams = examList().map((x) => ({ x: x, p: examPos(x) }));
+    exams.forEach((e) => {
+      const c = examStats(e.x);
+      nodes.appendChild(h('button', { class: 'exnode', style: 'left:' + e.p.x + 'px;top:' + e.p.y + 'px', 'aria-label': e.x.title + '. Открыть экзамен',
+        onclick: () => { if (!dragged && !noClick && !moving) go('topic-' + e.x.id); } },
+        h('b', null, '★ ЭКЗАМЕН ★'), h('span', null, e.x.title), c.q ? h('small', null, 'конспект есть: ' + c.full + ' из ' + c.q) : null));
+    });
   }
 
   /* ---------- положение и масштаб ---------- */
@@ -188,6 +197,7 @@ const MapView = (function () {
     const availH = Math.max(160, sz.h - top - bottom), availW = Math.max(200, sz.w - 20);
     const c = { l: -900, r: 900, t: -1140, b: 1140 };
     pos.forEach((p) => { c.l = Math.min(c.l, p.x - 150); c.r = Math.max(c.r, p.x + 150); c.t = Math.min(c.t, p.y - 110); c.b = Math.max(c.b, p.y + 110); });
+    exams.forEach((e) => { c.t = Math.min(c.t, e.p.y - 150); c.b = Math.max(c.b, e.p.y + 150); });
     const s = Math.min(1, availW / (c.r - c.l), availH / (c.b - c.t));
     return { s: s, x: sz.w / 2 - (c.l + c.r) / 2 * s, y: top + availH / 2 - (c.t + c.b) / 2 * s };
   }

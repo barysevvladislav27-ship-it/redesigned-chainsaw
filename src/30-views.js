@@ -114,14 +114,15 @@ function viewSection(sec) {
   fill();
   return h('div', { class: 'page' },
     hero({ back: 'home', label: 'Раздел', title: SEC[sec].name, about: ready() ? topicsWord(topics.length) : '',
-      right: h('button', { class: 'btn line small', onclick: () => { S.ui.exam.sec = sec; go('exam'); } }, 'К зачёту') }),
+      right: h('button', { class: 'btn line small', onclick: () => { const ex = examList(sec)[0]; if (ex) go('topic-' + ex.id); else { S.ui.exam.sec = sec; go('exam'); } } }, 'Экзамен') }),
     h('div', { class: 'wrap col', style: 'gap:18px' },
       statusBanner(),
+      examList(sec).map((x) => h('div', { style: 'margin-top:24px' }, examCard(x))),
       h('div', { class: 'row', style: 'margin-top:24px' },
         h('button', { class: 'btn grow', disabled: !ready(), onclick: () => openTopicForm(null, sec) }, '+ Новая тема'),
         h('button', { class: 'btn line', onclick: () => { MapView.focusZone(sec); go('map'); } }, 'На карте')),
       topics.length > 6 ? h('label', { class: 'line-field' }, 'Найти тему в разделе', h('input', { id: 'sec-filter', type: 'search', value: S.ui.filter, oninput: (e) => { S.ui.filter = e.target.value; fill(); } })) : null,
-      ready() && !topics.length ? emptyBox('Здесь появятся твои темы', 'Нажми «Новая тема», дай ей название. Внутри будут определения, конспект, разборы, видео, домашка и вопросы к зачёту.') : list));
+      ready() && !topics.length ? emptyBox('Здесь появятся твои темы', 'Нажми «Новая тема», дай ей название. Внутри будут определения, конспект, разборы, видео, домашка и вопросы.') : list));
 }
 
 /* ---------- вопрос к зачёту ---------- */
@@ -134,7 +135,6 @@ function questionRow(tid, q) {
     h('div', { class: 'grow col', style: 'gap:4px' },
       h('p', { class: 'item-title pre' }, str(q.text)),
       h('p', { class: 'row', style: 'gap:8px' },
-        h('span', { class: 'meta' }, EXAM_NAME[q.exam] || 'Зачёт'),
         q.verbatim === true ? h('span', { class: 'tag' }, '! дословно') : null),
       open ? h('p', { class: 'pre' }, str(q.answer)) : null,
       h('div', { class: 'row', style: 'gap:16px' },
@@ -153,11 +153,13 @@ function viewExam() {
   const set = (patch) => { Object.assign(e, patch); render(); };
   const body = h('div', { class: 'wrap col', style: 'gap:16px' },
     statusBanner(),
-    h('div', { style: 'margin-top:24px' }, segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], e.sec, (v) => set({ sec: v, current: null, reveal: false, skip: [] }), 'Раздел')),
+    examList(e.sec === 'all' ? null : e.sec).map((x) => h('div', { style: 'margin-top:20px' }, examCard(x))),
+    h('h2', { class: 'h2', style: 'margin-top:26px' }, 'ПОВТОРЕНИЕ ПО ВСЕМ ТЕМАМ'),
+    h('div', null, segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], e.sec, (v) => set({ sec: v, current: null, reveal: false, skip: [] }), 'Раздел')),
     segmented([['defs', 'Определения'], ['questions', 'Вопросы']], e.mode, (v) => set({ mode: v }), 'Что повторять'));
   if (ready()) add(body, e.mode === 'defs' ? examDefs(topics) : examQuestions(topics, set));
   return h('div', { class: 'page' },
-    hero({ back: 'home', label: 'Подготовка', title: 'ЗАЧЁТ', about: 'Определения слово в слово и вопросы из всех твоих тем' }),
+    hero({ back: 'home', label: 'Подготовка', title: 'ЭКЗАМЕН', about: 'Вопросы к экзаменам и повторение по всем темам' }),
     body);
 }
 function examDefs(topics) {
@@ -174,7 +176,7 @@ function examDefs(topics) {
   const queue = usable.filter((x) => x.d.learned !== true).sort((a, b) => e.skip.indexOf(a.d.id) - e.skip.indexOf(b.d.id));
   const head = h('p', { 'aria-live': 'polite', style: 'font-weight:700' }, 'Помню ' + learned + ' из ' + usable.length);
   if (!queue.length) {
-    return [head, emptyBox('Все определения отмечены', 'Перед зачётом пройди их ещё раз.',
+    return [head, emptyBox('Все определения отмечены', 'Перед экзаменом пройди их ещё раз.',
       armed('Пройти заново', 'Снять все отметки?', 'btn', async () => { for (const x of usable) await patchItem(x.t.id, x.d.id, { learned: false }); })), note];
   }
   const cur = queue.find((x) => x.d.id === e.current) || queue[0];
@@ -202,11 +204,10 @@ function examDefs(topics) {
 }
 function examQuestions(topics, set) {
   const e = S.ui.exam;
-  const groups = topics.map((t) => ({ t: t, qs: itemsOf(t.id, 'question').filter((q) => e.type === 'all' || (q.exam || 'zachet') === e.type) })).filter((g) => g.qs.length);
+  const groups = topics.map((t) => ({ t: t, qs: itemsOf(t.id, 'question') })).filter((g) => g.qs.length);
   const total = groups.reduce((n, g) => n + g.qs.length, 0);
   const learned = groups.reduce((n, g) => n + g.qs.filter((q) => q.learned === true).length, 0);
   return [
-    segmented([['all', 'Все'], ['zachet', 'Зачёт'], ['session', 'Сессия']], e.type, (v) => set({ type: v }), 'К чему вопросы'),
     total ? h('p', { 'aria-live': 'polite', style: 'font-weight:700' }, 'Выучено ' + learned + ' из ' + total) : emptyBox('Вопросов здесь пока нет', 'Открой тему и добавь вопросы. Список от преподавателя можно вставить целиком.'),
     groups.map((g) => h('section', { class: 'col', style: 'gap:10px' },
       h('a', { href: '#topic-' + g.t.id, style: 'font-weight:700;overflow-wrap:anywhere' }, SEC[g.t.section].name + ' → ' + g.t.title),

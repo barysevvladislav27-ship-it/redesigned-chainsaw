@@ -8,11 +8,11 @@ async function removeExamples() {
 
 /* ---------- копия записей ---------- */
 function backupData() {
-  const content = {};
-  topicList().forEach((t) => { content[t.id] = S.content.get(t.id) || {}; });
+  const content = {}, all = topicList().concat(examList());
+  all.forEach((t) => { content[t.id] = S.content.get(t.id) || {}; });
   return {
     app: 'moya-ucheba', version: 1, saved: new Date().toISOString(),
-    topics: topicList().map((t) => ({ id: t.id, section: t.section, title: t.title, about: t.about, slot: t.slot, pos: savedPos(t) || undefined, links: t.links, steps: t.steps, created: t.created })),
+    topics: all.map((t) => ({ id: t.id, kind: t.kind === 'exam' ? 'exam' : undefined, section: t.section, title: t.title, about: t.about, slot: t.slot, pos: (t.kind === 'exam' ? t.pos : savedPos(t)) || undefined, links: t.links, steps: t.steps, created: t.created })),
     content: content
   };
 }
@@ -38,6 +38,11 @@ function backupText() {
       if (of('question').length) { line('#### Вопросы', ''); of('question').forEach((q, i) => line((i + 1) + '. ' + str(q.text) + (q.verbatim === true ? ' (нужно определение дословно)' : ''), str(q.answer) ? 'Ответ: ' + str(q.answer) : '')); line(''); }
     });
   });
+  examList().forEach((x) => {
+    line('## Экзамен: ' + x.title, '');
+    examQs(x).forEach((q) => line((q.n ? q.n + '. ' : '- ') + str(q.text) + (qTopics(q).length ? ' (где учить: ' + qTopics(q).map((t) => t.title).join('; ') + ')' : ' (конспекта нет)')));
+    line('');
+  });
   return out.join('\n').replace(/\n{3,}/g, '\n\n');
 }
 async function saveFile(filename, data) {
@@ -59,6 +64,7 @@ function readBackup(textValue) {
     STEPS.forEach((st) => { steps[st.key] = t.steps[st.key] === true; });
     const topic = { section: t.section, title: t.title, about: t.about, slot: t.slot, links: links, steps: steps, example: false, created: t.created, updated: Date.now() };
     if (t.pos) topic.pos = t.pos;
+    if (t.kind === 'exam') topic.kind = 'exam';
     return {
       id: r.id,
       topic: topic,

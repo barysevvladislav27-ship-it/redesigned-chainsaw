@@ -178,6 +178,27 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .li{position:relative;padding-left:calc(18px + var(--l) * 18px);overflow-wrap:anywhere;white-space:pre-wrap}
 .li::before{content:'•';position:absolute;left:calc(var(--l) * 18px + 2px);font-weight:700;color:var(--red)}
 .li[style*="--l:1"]::before,.li[style*="--l:2"]::before,.li[style*="--l:3"]::before{content:'–';color:var(--muted)}
+.sumcard{display:flex;flex-direction:column;gap:10px;padding:16px;border:2.5px solid var(--ink);border-radius:10px 20px 12px 22px;background:#FFF8EA;box-shadow:5px 6px 0 var(--ink)}
+.sumcard h3,.qh{margin:0;font:400 20px/1.2 var(--head)}
+.quiz{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.qcard{display:flex;flex-direction:column;gap:12px;padding:16px;border:2.5px solid var(--ink);border-radius:12px 22px 10px 20px;background:var(--cream);box-shadow:5px 6px 0 var(--ink)}
+.qcard h3{margin:0;font-size:18px;line-height:1.35;overflow-wrap:anywhere}
+.excard{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border:3px solid var(--ink);border-radius:12px 24px 12px 26px;background:linear-gradient(135deg,#FFF1A8,#FFD23B 45%,#FF9A1F);color:var(--ink);text-decoration:none;box-shadow:6px 7px 0 var(--ink)}
+.excard b{font:400 22px/1.15 var(--head);overflow-wrap:anywhere}
+.excard small{font-weight:700;font-size:13px}
+.exbadge{align-self:flex-start;padding:2px 8px;border-radius:6px;background:var(--ink);color:var(--yellow);font:400 12px/1.4 var(--head);letter-spacing:.06em}
+.cbar{display:flex;height:14px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}
+.cbar i{display:block;height:100%}
+.cbar .full,.cov.full{background:#3FA34D}.cbar .part,.cov.part{background:#FFC21A}.cbar .none,.cov.none{background:#D9342B}
+.cov{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;color:#fff}
+.cov.part{color:var(--ink)}
+.covlegend{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.exq{display:flex;gap:12px;align-items:flex-start;padding:12px 12px 12px 10px;border:2px solid var(--ink);border-left-width:7px;border-radius:8px 14px 8px 14px;background:#FFFCF4}
+.exq.full{border-left-color:#3FA34D}.exq.part{border-left-color:#FFC21A}.exq.none{border-left-color:#D9342B}
+.extext{margin:0;line-height:1.45;overflow-wrap:anywhere}
+.exq .chips{display:flex;flex-wrap:wrap;gap:6px}
+.exq .chip,.qcard .chip{font-size:12.5px;text-decoration:none}
+.wrapseg{flex-wrap:wrap}
 .imp-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-weight:600}
 .nh{margin:12px 0 0;font:400 19px/1.2 var(--head);overflow-wrap:anywhere}
 .nfig{margin:4px 0;display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -289,6 +310,13 @@ body.panning .wl,body.panning .wl svg{animation-play-state:paused}
 .node.lifted{z-index:3}
 .node.lifted i{transform:translate(-50%,-50%) scale(1.35);box-shadow:0 0 0 var(--r1) #140802,0 0 0 var(--r2) var(--yellow),0 calc(var(--r2) * 2.6) 0 var(--r1) rgba(10,4,0,.4)}
 .node.lifted span{visibility:visible;top:auto;bottom:calc(50% + var(--dot) + var(--r2) * 2.4);background:var(--yellow);color:var(--ink)}
+.exnode{position:absolute;z-index:4;transform:translate(-50%,-50%) rotate(-1.2deg);display:flex;flex-direction:column;align-items:center;gap:.12em;padding:.4em .85em .45em;border:.08em solid #140802;border-radius:.45em 1em .55em 1.1em;background:linear-gradient(135deg,#FFF1A8 0%,#FFD23B 38%,#FF9A1F 75%,#FF6A00 100%);color:#1F0C00;font-size:calc(var(--title) * .78);line-height:1.12;white-space:nowrap;cursor:pointer;box-shadow:.16em .2em 0 #140802,0 0 0 .22em rgba(255,226,120,.45),0 0 1.2em .35em rgba(255,180,30,.55);animation:exglow 2.8s ease-in-out infinite}
+.exnode b{font-family:var(--head);font-weight:400;font-size:1.1em;letter-spacing:.05em}
+.exnode span{font-weight:800;font-size:.78em}
+.exnode small{font-size:.58em;font-weight:700;opacity:.8}
+@keyframes exglow{50%{box-shadow:.16em .2em 0 #140802,0 0 0 .4em rgba(255,226,120,.3),0 0 2em .7em rgba(255,180,30,.8)}}
+body.panning .exnode{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.exnode{animation:none}}
 .ztitle{position:absolute;transform:translate(-50%,-50%) rotate(var(--tilt,-1.5deg));padding:.25em .5em;border:0;border-radius:.15em .4em .2em .45em;background:var(--c);color:var(--ink);font-family:var(--head);font-size:var(--title);line-height:1.3;white-space:nowrap}
 .ztitle.here{box-shadow:0 0 0 var(--r1) var(--ink),0 0 0 var(--r2) var(--yellow)}
 .zempty{position:absolute;transform:translate(-50%,-50%);font-size:var(--lab);color:var(--soft);white-space:nowrap;pointer-events:none}
@@ -370,7 +398,7 @@ body.panning .wl,body.panning .wl svg{animation-play-state:paused}
 <nav class="nav" aria-label="Разделы приложения"><div>
   <a href="#home" id="nav-home">Главная</a>
   <a href="#map" id="nav-map">Карта тем</a>
-  <a href="#exam" id="nav-exam">Зачёт</a>
+  <a href="#exam" id="nav-exam">Экзамен</a>
 </div></nav>
 
 <div id="layers"></div>
@@ -402,7 +430,7 @@ const S = {
   got: { topics: false, content: false },
   topics: new Map(), content: new Map(),
   route: { view: 'home', arg: '' },
-  ui: { routeMode: 't', routeAll: false, shown: {}, open: {}, hwDraft: {}, exam: { sec: 'all', mode: 'defs', type: 'all', skip: [], current: null, reveal: false }, filter: '' },
+  ui: { routeMode: 't', routeAll: false, shown: {}, open: {}, hwDraft: {}, exam: { sec: 'all', mode: 'defs', type: 'all', skip: [], current: null, reveal: false }, quiz: {}, examFilter: 'all', filter: '' },
   urls: {}, pendingRender: false, renderedKey: ''
 };
 
@@ -546,6 +574,7 @@ function normTopic(id, raw) {
     links: obj(d.links),
     steps: obj(d.steps),
     example: d.example === true,
+    kind: d.kind === 'exam' ? 'exam' : 'topic',
     created: num(d.created)
   };
 }
@@ -561,7 +590,29 @@ function normItems(raw) {
 /* ---------- выборки ---------- */
 const byAge = (a, b) => num(a.created) - num(b.created) || a.id.localeCompare(b.id);
 function topicList(section) {
-  return Array.from(S.topics.values()).filter((t) => !section || t.section === section).sort(byAge);
+  return Array.from(S.topics.values()).filter((t) => t.kind !== 'exam' && (!section || t.section === section)).sort(byAge);
+}
+/* экзамены живут рядом с темами (topics/…, kind: 'exam'), но на карте и в списках показываются отдельно */
+function examList(section) {
+  return Array.from(S.topics.values()).filter((t) => t.kind === 'exam' && (!section || t.section === section)).sort(byAge);
+}
+const EXAM_AT = { chem: { x: 0, y: -1250 }, math: { x: -620, y: 1250 }, phys: { x: 620, y: 1250 } };
+const examPos = (x) => x.pos || EXAM_AT[x.section];
+/* вопросы экзамена по порядку; у каждого: n, text, topics (где учить), cover: full | part | none, gap (чего нет) */
+function examQs(x) {
+  return itemsOf(x.id, 'question').sort((a, b) => (num(a.n) || 1e9) - (num(b.n) || 1e9) || byAge(a, b));
+}
+function qTopics(q) {
+  return (Array.isArray(q.topics) ? q.topics : []).map((id) => S.topics.get(id)).filter((t) => t && t.kind !== 'exam');
+}
+function qCover(q) {
+  if (!qTopics(q).length) return 'none';
+  return q.cover === 'part' ? 'part' : 'full';
+}
+function examStats(x) {
+  const qs = examQs(x), c = { q: qs.length, full: 0, part: 0, none: 0, learned: 0 };
+  qs.forEach((q) => { c[qCover(q)]++; if (q.learned === true) c.learned++; });
+  return c;
 }
 function itemsOf(tid, kind) {
   const m = S.content.get(tid) || {};
@@ -991,14 +1042,15 @@ function viewSection(sec) {
   fill();
   return h('div', { class: 'page' },
     hero({ back: 'home', label: 'Раздел', title: SEC[sec].name, about: ready() ? topicsWord(topics.length) : '',
-      right: h('button', { class: 'btn line small', onclick: () => { S.ui.exam.sec = sec; go('exam'); } }, 'К зачёту') }),
+      right: h('button', { class: 'btn line small', onclick: () => { const ex = examList(sec)[0]; if (ex) go('topic-' + ex.id); else { S.ui.exam.sec = sec; go('exam'); } } }, 'Экзамен') }),
     h('div', { class: 'wrap col', style: 'gap:18px' },
       statusBanner(),
+      examList(sec).map((x) => h('div', { style: 'margin-top:24px' }, examCard(x))),
       h('div', { class: 'row', style: 'margin-top:24px' },
         h('button', { class: 'btn grow', disabled: !ready(), onclick: () => openTopicForm(null, sec) }, '+ Новая тема'),
         h('button', { class: 'btn line', onclick: () => { MapView.focusZone(sec); go('map'); } }, 'На карте')),
       topics.length > 6 ? h('label', { class: 'line-field' }, 'Найти тему в разделе', h('input', { id: 'sec-filter', type: 'search', value: S.ui.filter, oninput: (e) => { S.ui.filter = e.target.value; fill(); } })) : null,
-      ready() && !topics.length ? emptyBox('Здесь появятся твои темы', 'Нажми «Новая тема», дай ей название. Внутри будут определения, конспект, разборы, видео, домашка и вопросы к зачёту.') : list));
+      ready() && !topics.length ? emptyBox('Здесь появятся твои темы', 'Нажми «Новая тема», дай ей название. Внутри будут определения, конспект, разборы, видео, домашка и вопросы.') : list));
 }
 
 /* ---------- вопрос к зачёту ---------- */
@@ -1011,7 +1063,6 @@ function questionRow(tid, q) {
     h('div', { class: 'grow col', style: 'gap:4px' },
       h('p', { class: 'item-title pre' }, str(q.text)),
       h('p', { class: 'row', style: 'gap:8px' },
-        h('span', { class: 'meta' }, EXAM_NAME[q.exam] || 'Зачёт'),
         q.verbatim === true ? h('span', { class: 'tag' }, '! дословно') : null),
       open ? h('p', { class: 'pre' }, str(q.answer)) : null,
       h('div', { class: 'row', style: 'gap:16px' },
@@ -1030,11 +1081,13 @@ function viewExam() {
   const set = (patch) => { Object.assign(e, patch); render(); };
   const body = h('div', { class: 'wrap col', style: 'gap:16px' },
     statusBanner(),
-    h('div', { style: 'margin-top:24px' }, segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], e.sec, (v) => set({ sec: v, current: null, reveal: false, skip: [] }), 'Раздел')),
+    examList(e.sec === 'all' ? null : e.sec).map((x) => h('div', { style: 'margin-top:20px' }, examCard(x))),
+    h('h2', { class: 'h2', style: 'margin-top:26px' }, 'ПОВТОРЕНИЕ ПО ВСЕМ ТЕМАМ'),
+    h('div', null, segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], e.sec, (v) => set({ sec: v, current: null, reveal: false, skip: [] }), 'Раздел')),
     segmented([['defs', 'Определения'], ['questions', 'Вопросы']], e.mode, (v) => set({ mode: v }), 'Что повторять'));
   if (ready()) add(body, e.mode === 'defs' ? examDefs(topics) : examQuestions(topics, set));
   return h('div', { class: 'page' },
-    hero({ back: 'home', label: 'Подготовка', title: 'ЗАЧЁТ', about: 'Определения слово в слово и вопросы из всех твоих тем' }),
+    hero({ back: 'home', label: 'Подготовка', title: 'ЭКЗАМЕН', about: 'Вопросы к экзаменам и повторение по всем темам' }),
     body);
 }
 function examDefs(topics) {
@@ -1051,7 +1104,7 @@ function examDefs(topics) {
   const queue = usable.filter((x) => x.d.learned !== true).sort((a, b) => e.skip.indexOf(a.d.id) - e.skip.indexOf(b.d.id));
   const head = h('p', { 'aria-live': 'polite', style: 'font-weight:700' }, 'Помню ' + learned + ' из ' + usable.length);
   if (!queue.length) {
-    return [head, emptyBox('Все определения отмечены', 'Перед зачётом пройди их ещё раз.',
+    return [head, emptyBox('Все определения отмечены', 'Перед экзаменом пройди их ещё раз.',
       armed('Пройти заново', 'Снять все отметки?', 'btn', async () => { for (const x of usable) await patchItem(x.t.id, x.d.id, { learned: false }); })), note];
   }
   const cur = queue.find((x) => x.d.id === e.current) || queue[0];
@@ -1079,11 +1132,10 @@ function examDefs(topics) {
 }
 function examQuestions(topics, set) {
   const e = S.ui.exam;
-  const groups = topics.map((t) => ({ t: t, qs: itemsOf(t.id, 'question').filter((q) => e.type === 'all' || (q.exam || 'zachet') === e.type) })).filter((g) => g.qs.length);
+  const groups = topics.map((t) => ({ t: t, qs: itemsOf(t.id, 'question') })).filter((g) => g.qs.length);
   const total = groups.reduce((n, g) => n + g.qs.length, 0);
   const learned = groups.reduce((n, g) => n + g.qs.filter((q) => q.learned === true).length, 0);
   return [
-    segmented([['all', 'Все'], ['zachet', 'Зачёт'], ['session', 'Сессия']], e.type, (v) => set({ type: v }), 'К чему вопросы'),
     total ? h('p', { 'aria-live': 'polite', style: 'font-weight:700' }, 'Выучено ' + learned + ' из ' + total) : emptyBox('Вопросов здесь пока нет', 'Открой тему и добавь вопросы. Список от преподавателя можно вставить целиком.'),
     groups.map((g) => h('section', { class: 'col', style: 'gap:10px' },
       h('a', { href: '#topic-' + g.t.id, style: 'font-weight:700;overflow-wrap:anywhere' }, SEC[g.t.section].name + ' → ' + g.t.title),
@@ -1105,6 +1157,7 @@ const MapView = (function () {
   let pos = new Map();
   let links = [];
   let sel = null, look = null, wanted = null, here = null, touched = false, fitted = false, smoothTimer = 0;
+  let exams = [];          /* экзамены на карте: { x, p } */
   let pointers = new Map(), start = null, dragged = false;
   let back = null; /* куда вернуться после подсказки, открытой на общем плане */
   /* передвижение тем */
@@ -1267,6 +1320,14 @@ const MapView = (function () {
       b.dataset.id = t.id;
       nodes.appendChild(b);
     });
+    /* экзамен: яркая плашка над разделом, открывается сразу */
+    exams = examList().map((x) => ({ x: x, p: examPos(x) }));
+    exams.forEach((e) => {
+      const c = examStats(e.x);
+      nodes.appendChild(h('button', { class: 'exnode', style: 'left:' + e.p.x + 'px;top:' + e.p.y + 'px', 'aria-label': e.x.title + '. Открыть экзамен',
+        onclick: () => { if (!dragged && !noClick && !moving) go('topic-' + e.x.id); } },
+        h('b', null, '★ ЭКЗАМЕН ★'), h('span', null, e.x.title), c.q ? h('small', null, 'конспект есть: ' + c.full + ' из ' + c.q) : null));
+    });
   }
 
   /* ---------- положение и масштаб ---------- */
@@ -1280,6 +1341,7 @@ const MapView = (function () {
     const availH = Math.max(160, sz.h - top - bottom), availW = Math.max(200, sz.w - 20);
     const c = { l: -900, r: 900, t: -1140, b: 1140 };
     pos.forEach((p) => { c.l = Math.min(c.l, p.x - 150); c.r = Math.max(c.r, p.x + 150); c.t = Math.min(c.t, p.y - 110); c.b = Math.max(c.b, p.y + 110); });
+    exams.forEach((e) => { c.t = Math.min(c.t, e.p.y - 150); c.b = Math.max(c.b, e.p.y + 150); });
     const s = Math.min(1, availW / (c.r - c.l), availH / (c.b - c.t));
     return { s: s, x: sz.w / 2 - (c.l + c.r) / 2 * s, y: top + availH / 2 - (c.t + c.b) / 2 * s };
   }
@@ -1741,6 +1803,7 @@ function viewTopic(id) {
       h('div', { class: 'wrap col' }, statusBanner(),
         ready() ? h('div', { style: 'margin-top:24px' }, emptyBox('Такой темы больше нет', 'Возможно, она удалена.', h('button', { class: 'btn', onclick: () => go('map') }, 'Открыть карту'))) : null));
   }
+  if (t.kind === 'exam') return viewExamPage(t);
   const s = stats(id);
   const quick = [
     ['m-defs', '!', 'var(--tagred)', 'Определения', s.def ? 'дословно: ' + s.def : 'учить дословно'],
@@ -1751,7 +1814,7 @@ function viewTopic(id) {
   return h('div', { class: 'page' },
     hero({
       back: 'section-' + t.section, label: SEC[t.section].name + (t.example ? ' · пример' : ''), title: t.title, about: t.about,
-      right: h('button', { class: 'btn line small', onclick: () => { S.ui.routeMode = 'z'; S.ui.routeAll = false; render(); scrollToId('sec-route'); } }, 'К зачёту'),
+      right: h('button', { class: 'btn line small', onclick: () => { S.ui.routeMode = 'z'; render(); scrollToId('sec-route'); } }, 'Итоги и проверка'),
       action: h('button', { class: 'btn', style: 'margin-top:10px;min-width:170px', onclick: () => scrollToId('sec-route') }, 'Продолжить')
     }),
     h('div', { class: 'wrap' },
@@ -1779,7 +1842,7 @@ function themeSteps(t) {
   return STEPS.map((st) => {
     const n = count(st.kinds);
     let sub = 'пока пусто';
-    if (st.key === 'check') sub = 'определения и вопросы';
+    if (st.key === 'check') sub = 'главное и проверка знаний';
     else if (n) {
       sub = st.key === 'notes' ? plural(n, 'запись', 'записи', 'записей')
         : st.key === 'video' ? plural(n, 'ролик', 'ролика', 'роликов')
@@ -1790,16 +1853,70 @@ function themeSteps(t) {
     return {
       title: st.title, sub: sub, done: done, tag: false,
       toggle: () => updateTopic(t.id, { steps: { [st.key]: !done } }),
-      open: () => scrollToId(st.target)
+      open: st.key === 'check' ? () => { S.ui.routeMode = 'z'; render(); scrollToId('sec-route'); } : () => scrollToId(st.target)
     };
   });
 }
-function examSteps(t) {
-  return itemsOf(t.id, 'question').map((q, i) => ({
-    title: 'Вопрос ' + (i + 1), sub: str(q.text), done: q.learned === true, tag: q.verbatim === true, id: q.id,
-    toggle: () => patchItem(t.id, q.id, { learned: q.learned !== true }),
-    open: () => { S.ui.open[q.id] = true; render(); scrollToId('q-' + q.id); }
-  }));
+/* ---------- итоги темы и проверка знаний ---------- */
+function mainNote(tid) {
+  return itemsOf(tid, 'note').find((n) => /^главное/i.test(str(n.title).trim())) || null;
+}
+function examQsFor(tid) {
+  const out = [];
+  examList().forEach((x) => examQs(x).forEach((q) => { if (Array.isArray(q.topics) && q.topics.indexOf(tid) >= 0) out.push({ x: x, q: q }); }));
+  return out;
+}
+function topicPool(t) {
+  const pool = [];
+  itemsOf(t.id, 'def').filter((d) => str(d.text).trim()).forEach((d) => pool.push({ tid: t.id, id: d.id, label: '! Определение дословно', prompt: str(d.term) || 'Определение', answer: str(d.text), learned: d.learned === true }));
+  examQsFor(t.id).forEach((e) => pool.push({ tid: e.x.id, id: e.q.id, label: 'Вопрос к экзамену' + (e.q.n ? ' №' + e.q.n : ''), prompt: str(e.q.text), answer: str(e.q.answer), hint: 'Ответ ищи в «Главном» и в конспекте этой темы.', learned: e.q.learned === true }));
+  itemsOf(t.id, 'question').forEach((q) => pool.push({ tid: t.id, id: q.id, label: 'Вопрос по теме', prompt: str(q.text), answer: str(q.answer), learned: q.learned === true }));
+  return pool;
+}
+/* карточки по одной: сначала вспомнить самому, потом открыть ответ и честно отметить */
+function quizBox(key, pool, empty) {
+  const st = S.ui.quiz[key] || (S.ui.quiz[key] = { skip: [], current: null, reveal: false });
+  const known = pool.filter((p) => p.learned).length;
+  const head = h('p', { class: 'progress', 'aria-live': 'polite' }, pool.length ? 'Знаю: ' + known + ' из ' + pool.length : '');
+  if (!pool.length) return h('div', { class: 'quiz' }, empty);
+  const queue = pool.filter((p) => !p.learned).sort((a, b) => st.skip.indexOf(a.id) - st.skip.indexOf(b.id));
+  if (!queue.length) {
+    return h('div', { class: 'quiz' }, head,
+      h('p', null, 'Всё отмечено как выученное.'),
+      armed('Проверить заново', 'Снять все отметки?', 'btn yellow', async () => {
+        const by = {};
+        pool.forEach((p) => { (by[p.tid] = by[p.tid] || {})[p.id] = { learned: false, updated: Date.now() }; });
+        for (const tid in by) await putItems(tid, by[tid]);
+      }));
+  }
+  const cur = queue.find((p) => p.id === st.current) || queue[0];
+  st.current = cur.id;
+  const mark = (ok) => {
+    st.reveal = false; st.current = null;
+    st.skip = st.skip.filter((id) => id !== cur.id);
+    if (ok) patchItem(cur.tid, cur.id, { learned: true }); else { st.skip.push(cur.id); render(); }
+  };
+  return h('div', { class: 'quiz' }, head,
+    h('div', { class: 'qcard' },
+      h('span', { class: 'meta' }, cur.label),
+      h('h3', { class: 'pre' }, cur.prompt),
+      st.reveal
+        ? [cur.answer ? h('p', { class: 'pre' }, cur.answer) : null, cur.hint || !cur.answer ? h('p', { class: 'sub' }, cur.hint || 'Ответа пока нет. Найди его в материалах темы и впиши.') : null, cur.links || null]
+        : h('div', { class: 'bars', role: 'img', 'aria-label': 'Ответ скрыт' }, h('i'), h('i')),
+      st.reveal
+        ? h('div', { class: 'row' }, h('button', { class: 'btn yellow grow', onclick: () => mark(true) }, 'Знаю'), h('button', { class: 'btn line grow', onclick: () => mark(false) }, 'Ещё повторю'))
+        : h('button', { class: 'btn', onclick: () => { st.reveal = true; render(); } }, 'Показать ответ')),
+    h('p', { class: 'hint' }, 'Сначала ответь вслух или на бумаге, потом открой и сравни.'));
+}
+function topicSummary(t) {
+  const main = mainNote(t.id);
+  return h('div', { class: 'col', style: 'gap:18px' },
+    h('div', { class: 'sumcard' },
+      h('h3', null, 'Итоги темы'),
+      main ? h('div', { class: 'nbody' }, noteBody(main))
+        : h('p', { class: 'sub' }, (t.about ? t.about + ' ' : '') + 'Добавь в конспект запись с названием «Главное», и она появится здесь как итог темы.')),
+    h('div', null, h('h3', { class: 'qh' }, 'Проверка знаний'),
+      quizBox('t:' + t.id, topicPool(t), emptyBox('Проверять пока нечего', 'Сюда попадут определения из блока «Учить дословно», вопросы к экзамену по этой теме и твои вопросы.'))));
 }
 function routeDrawing(shown, now, from) {
   const n = shown.length, height = (n - 1) * 90 + 92;
@@ -1825,40 +1942,24 @@ function routeDrawing(shown, now, from) {
   return area;
 }
 function topicRoute(t) {
-  const exam = S.ui.routeMode === 'z';
-  const steps = exam ? examSteps(t) : themeSteps(t);
-  const done = steps.filter((x) => x.done).length;
-  const now = steps.findIndex((x) => !x.done);
-  const box = h('div', { class: 'route' });
-  if (!steps.length) {
-    add(box, [
-      h('p', null, 'Добавь вопросы к зачёту, и они выстроятся здесь в маршрут.'),
-      h('button', { class: 'btn yellow', onclick: () => openBulk(t.id) }, 'Вставить список вопросов')
-    ]);
-  } else {
-    const long = steps.length > 7;
-    const from = long && !S.ui.routeAll ? Math.max(0, Math.min((now < 0 ? steps.length : now) - 2, steps.length - 6)) : 0;
-    const shown = long && !S.ui.routeAll ? steps.slice(from, from + 6) : steps;
-    const progress = done === steps.length ? (exam ? 'Все вопросы выучены' : 'Тема пройдена')
-      : exam ? 'Выучено вопросов: ' + done + ' из ' + steps.length : 'Пройдено шагов: ' + done + ' из ' + steps.length;
-    add(box, [
-      h('p', { class: 'progress', 'aria-live': 'polite' }, progress),
-      routeDrawing(shown, now, from),
-      long ? h('button', { class: 'more', onclick: () => { S.ui.routeAll = !S.ui.routeAll; render(); } }, S.ui.routeAll ? 'Свернуть маршрут' : 'Показать все вопросы: ' + steps.length) : null,
+  const sum = S.ui.routeMode === 'z';
+  let box;
+  if (sum) box = topicSummary(t);
+  else {
+    const steps = themeSteps(t);
+    const done = steps.filter((x) => x.done).length;
+    const now = steps.findIndex((x) => !x.done);
+    box = h('div', { class: 'route' },
+      h('p', { class: 'progress', 'aria-live': 'polite' }, done === steps.length ? 'Тема пройдена' : 'Пройдено шагов: ' + done + ' из ' + steps.length),
+      routeDrawing(steps, now, 0),
       now >= 0
-        ? h('button', { class: 'btn yellow', onclick: steps[now].toggle }, exam ? 'Выучил вопрос ' + (now + 1) : 'Готово: ' + steps[now].title)
-        : armed(exam ? 'Повторить все вопросы' : 'Пройти тему заново', 'Снять все отметки?', 'btn yellow', () => {
-          if (!exam) return updateTopic(t.id, { steps: { notes: false, video: false, breakdown: false, hw: false, check: false } });
-          const map = {};
-          steps.forEach((x) => { map[x.id] = { learned: false, updated: Date.now() }; });
-          return putItems(t.id, map);
-        }),
-      h('p', { class: 'hint' }, 'Кружок ставит или снимает отметку, карточка открывает материал.')
-    ]);
+        ? h('button', { class: 'btn yellow', onclick: steps[now].toggle }, 'Готово: ' + steps[now].title)
+        : armed('Пройти тему заново', 'Снять все отметки?', 'btn yellow', () => updateTopic(t.id, { steps: { notes: false, video: false, breakdown: false, hw: false, check: false } })),
+      h('p', { class: 'hint' }, 'Кружок ставит или снимает отметку, карточка открывает материал.'));
   }
   return h('section', { class: 'block', id: 'sec-route' },
-    h('h2', { class: 'h2' }, 'МАРШРУТ'),
-    segmented([['t', 'По теме'], ['z', 'К зачёту']], S.ui.routeMode, (v) => { S.ui.routeMode = v; S.ui.routeAll = false; render(); }, 'Режим маршрута'),
+    h('h2', { class: 'h2' }, sum ? 'ИТОГИ' : 'МАРШРУТ'),
+    segmented([['t', 'По теме'], ['z', 'Итоги и проверка']], S.ui.routeMode, (v) => { S.ui.routeMode = v; render(); }, 'Что показать'),
     box);
 }
 
@@ -2080,7 +2181,7 @@ function topicHomework(t) {
 /* ---------- вопросы и связи ---------- */
 function topicQuestions(t) {
   return h('section', { class: 'block', id: 'm-q' },
-    h('div', null, h('h2', { class: 'h2' }, 'ВОПРОСЫ'), h('p', { class: 'sub' }, 'К зачёту и сессии')),
+    h('div', null, h('h2', { class: 'h2' }, 'ВОПРОСЫ'), h('p', { class: 'sub' }, 'Свои вопросы по теме')),
     itemsOf(t.id, 'question').map((q) => { const row = questionRow(t.id, q); row.id = 'q-' + q.id; return row; }),
     h('div', { class: 'row' },
       h('button', { class: 'btn grow', onclick: () => openItemForm(t.id, 'question') }, '+ Вопрос'),
@@ -2100,6 +2201,68 @@ function topicLinks(t) {
     h('div', { class: 'row' },
       h('button', { class: 'btn grow', onclick: () => openLinkForm(t.id) }, '+ Связать с темой'),
       h('button', { class: 'btn line', onclick: () => { MapView.focusZone(t.section); go('map'); } }, 'На карте')));
+}
+
+/* ---------- экзамен: вопросы, где их учить и что уже есть в конспектах ---------- */
+const COVER_NAME = { full: 'конспект есть', part: 'есть частично', none: 'конспекта нет' };
+function coverBar(c) {
+  return h('div', { class: 'cbar', role: 'img', 'aria-label': 'Конспект есть: ' + c.full + ', частично: ' + c.part + ', нет: ' + c.none },
+    c.full ? h('i', { class: 'full', style: 'flex:' + c.full }) : null,
+    c.part ? h('i', { class: 'part', style: 'flex:' + c.part }) : null,
+    c.none ? h('i', { class: 'none', style: 'flex:' + c.none }) : null);
+}
+function examCard(x) {
+  const c = examStats(x);
+  return h('a', { class: 'excard', href: '#topic-' + x.id },
+    h('span', { class: 'exbadge' }, '★ ЭКЗАМЕН'),
+    h('b', null, x.title),
+    c.q ? [coverBar(c), h('small', null, 'Вопросов: ' + c.q + ' · с конспектом: ' + c.full + ' · частично: ' + c.part + ' · нет: ' + c.none)]
+      : h('small', null, 'Вопросы ещё не добавлены'));
+}
+function examRow(x, q) {
+  const ts = qTopics(q), cov = qCover(q), learned = q.learned === true;
+  return h('article', { class: 'exq ' + cov, id: 'q-' + q.id },
+    h('button', { class: 'tick', 'aria-pressed': String(learned), 'aria-label': learned ? 'Выучено. Снять отметку' : 'Отметить как выученный', onclick: () => patchItem(x.id, q.id, { learned: !learned }) }, h('i', null, learned ? '✓' : '')),
+    h('div', { class: 'grow col', style: 'gap:7px;min-width:0' },
+      h('p', { class: 'extext' }, q.n ? h('b', null, q.n + '. ') : null, str(q.text)),
+      h('div', { class: 'chips' },
+        h('span', { class: 'cov ' + cov }, COVER_NAME[cov]),
+        ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))),
+      str(q.gap) ? h('p', { class: 'sub' }, str(q.gap)) : null));
+}
+function viewExamPage(x) {
+  const qs = examQs(x), c = examStats(x), f = S.ui.examFilter;
+  const shown = qs.filter((q) => f === 'all' || (f === 'left' ? q.learned !== true : qCover(q) === f));
+  const pool = qs.map((q) => {
+    const ts = qTopics(q);
+    return {
+      tid: x.id, id: q.id, label: 'Вопрос ' + (q.n ? '№' + q.n : ''), prompt: str(q.text), answer: str(q.answer), learned: q.learned === true,
+      hint: ts.length ? 'Где учить:' : 'Конспекта по этому вопросу пока нет.',
+      links: ts.length ? h('div', { class: 'chips' }, ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))) : null
+    };
+  });
+  return h('div', { class: 'page exam-page' },
+    hero({ back: 'map', label: 'Экзамен · ' + SEC[x.section].name, title: x.title,
+      about: c.q ? 'Вопросов: ' + c.q + '. Выучено: ' + c.learned + '.' : 'Вопросы ещё не добавлены',
+      right: c.q ? h('button', { class: 'btn line small', onclick: () => scrollToId('ex-check') }, 'Проверка') : null }),
+    h('div', { class: 'wrap col', style: 'gap:6px' },
+      statusBanner(),
+      c.q ? h('section', { class: 'block' },
+        h('h2', { class: 'h2' }, 'ЧТО УЖЕ ЕСТЬ'),
+        coverBar(c),
+        h('p', { class: 'covlegend' },
+          h('span', { class: 'cov full' }, 'есть: ' + c.full), h('span', { class: 'cov part' }, 'частично: ' + c.part), h('span', { class: 'cov none' }, 'нет: ' + c.none))) : null,
+      h('section', { class: 'block' },
+        h('h2', { class: 'h2' }, 'ВОПРОСЫ'),
+        c.q ? segmented([['all', 'Все'], ['full', 'Есть'], ['part', 'Частично'], ['none', 'Нет'], ['left', 'Не выучены']], f, (v) => { S.ui.examFilter = v; render(); }, 'Какие вопросы показать', 'wrapseg') : null,
+        c.q && !shown.length ? h('p', { class: 'sub' }, 'Таких вопросов нет.') : null,
+        shown.map((q) => examRow(x, q)),
+        h('button', { class: 'btn line', onclick: () => openBulk(x.id) }, 'Добавить вопросы списком')),
+      h('section', { class: 'block', id: 'ex-check' },
+        h('h2', { class: 'h2' }, 'ПРОВЕРКА ЗНАНИЙ'),
+        quizBox('x:' + x.id, pool, emptyBox('Вопросов пока нет', 'Добавь вопросы к экзамену списком.'))),
+      h('div', { class: 'block row', style: 'flex-direction:row;justify-content:flex-end' },
+        armed('Удалить экзамен', 'Удалить вместе с вопросами?', 'btn danger', async () => { if (await deleteTopic(x.id)) go('map'); }))));
 }
 
 /* ---------- шторки поверх экрана ---------- */
@@ -2347,7 +2510,6 @@ const FORMS = {
   question: { add: 'Новый вопрос', edit: 'Вопрос', photos: false, fields: [
     { key: 'text', label: 'Вопрос', type: 'area', required: true, max: 2000 },
     { key: 'answer', label: 'Мой ответ', type: 'area', tall: true },
-    { key: 'exam', label: 'К чему вопрос', type: 'select', options: [['zachet', 'Зачёт'], ['session', 'Сессия']] },
     { key: 'verbatim', label: 'Нужно определение преподавателя дословно', type: 'check' },
     { key: 'learned', label: 'Выучил', type: 'check' }] }
 };
@@ -2390,8 +2552,7 @@ function openBulk(tid) {
     draftKey: tid + ':bulk',
     values: {},
     fields: [
-      { key: 'list', label: 'Каждый вопрос с новой строки', type: 'area', tall: true, required: true, hint: 'Номера в начале строк уберутся сами' },
-      { key: 'exam', label: 'К чему вопросы', type: 'select', options: [['zachet', 'Зачёт'], ['session', 'Сессия']] }
+      { key: 'list', label: 'Каждый вопрос с новой строки', type: 'area', tall: true, required: true, hint: 'Номера в начале строк уберутся сами' }
     ],
     submit: 'Добавить вопросы',
     onChange: count,
@@ -2484,11 +2645,11 @@ async function removeExamples() {
 
 /* ---------- копия записей ---------- */
 function backupData() {
-  const content = {};
-  topicList().forEach((t) => { content[t.id] = S.content.get(t.id) || {}; });
+  const content = {}, all = topicList().concat(examList());
+  all.forEach((t) => { content[t.id] = S.content.get(t.id) || {}; });
   return {
     app: 'moya-ucheba', version: 1, saved: new Date().toISOString(),
-    topics: topicList().map((t) => ({ id: t.id, section: t.section, title: t.title, about: t.about, slot: t.slot, pos: savedPos(t) || undefined, links: t.links, steps: t.steps, created: t.created })),
+    topics: all.map((t) => ({ id: t.id, kind: t.kind === 'exam' ? 'exam' : undefined, section: t.section, title: t.title, about: t.about, slot: t.slot, pos: (t.kind === 'exam' ? t.pos : savedPos(t)) || undefined, links: t.links, steps: t.steps, created: t.created })),
     content: content
   };
 }
@@ -2514,6 +2675,11 @@ function backupText() {
       if (of('question').length) { line('#### Вопросы', ''); of('question').forEach((q, i) => line((i + 1) + '. ' + str(q.text) + (q.verbatim === true ? ' (нужно определение дословно)' : ''), str(q.answer) ? 'Ответ: ' + str(q.answer) : '')); line(''); }
     });
   });
+  examList().forEach((x) => {
+    line('## Экзамен: ' + x.title, '');
+    examQs(x).forEach((q) => line((q.n ? q.n + '. ' : '- ') + str(q.text) + (qTopics(q).length ? ' (где учить: ' + qTopics(q).map((t) => t.title).join('; ') + ')' : ' (конспекта нет)')));
+    line('');
+  });
   return out.join('\n').replace(/\n{3,}/g, '\n\n');
 }
 async function saveFile(filename, data) {
@@ -2535,6 +2701,7 @@ function readBackup(textValue) {
     STEPS.forEach((st) => { steps[st.key] = t.steps[st.key] === true; });
     const topic = { section: t.section, title: t.title, about: t.about, slot: t.slot, links: links, steps: steps, example: false, created: t.created, updated: Date.now() };
     if (t.pos) topic.pos = t.pos;
+    if (t.kind === 'exam') topic.kind = 'exam';
     return {
       id: r.id,
       topic: topic,
