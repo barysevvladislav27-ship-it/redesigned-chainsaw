@@ -1,0 +1,110 @@
+<style>
+/* карта */
+#map{position:fixed;inset:0;z-index:2;overflow:hidden;color:var(--cream)}
+.stage{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.stage.carrying,.stage.carrying .node{cursor:grabbing}
+.world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;--dot:22px;--lab:20px;--gap:4px;--r1:8px;--r2:14px;--title:40px;--hit:44px}
+.world.smooth{transition:transform .5s ease}
+.world.live{will-change:transform}
+body.panning .wl,body.panning .wl svg{animation-play-state:paused}
+.world svg{position:absolute;left:0;top:0;overflow:visible}
+.node{position:absolute;width:var(--hit);height:var(--hit);margin:calc(var(--hit) / -2) 0 0 calc(var(--hit) / -2);padding:0;border:0;background:transparent;overflow:visible;color:var(--cream)}
+.node i{position:absolute;left:50%;top:50%;width:var(--dot);height:var(--dot);transform:translate(-50%,-50%);border-radius:50%;background:var(--c);box-shadow:0 0 0 4px #140802}
+.node span{position:absolute;left:50%;top:calc(50% + var(--dot) / 2 + var(--gap));transform:translateX(-50%);visibility:hidden;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 .35em;border-radius:.3em;background:#140802;font-size:var(--lab);font-weight:600;line-height:1.35}
+.world.labels .node span{visibility:visible}
+.node.sel{z-index:2}
+.node.sel i{box-shadow:0 0 0 var(--r1) #140802,0 0 0 var(--r2) #FFF8C4}
+.node.sel span{visibility:visible;background:var(--yellow);color:var(--ink)}
+/* режим передвижения: вокруг каждой темы пунктирное кольцо */
+.world.moving .node{cursor:grab}
+.world.moving .node i::after{content:'';position:absolute;left:50%;top:50%;width:calc(var(--dot) + var(--r2) * 2.4);height:calc(var(--dot) + var(--r2) * 2.4);transform:translate(-50%,-50%);box-sizing:border-box;border:calc(var(--r1) * .75) dashed var(--cream);border-radius:50%}
+/* тема в руке: подпись сверху, чтобы палец её не закрывал */
+.node.lifted{z-index:3}
+.node.lifted i{transform:translate(-50%,-50%) scale(1.35);box-shadow:0 0 0 var(--r1) #140802,0 0 0 var(--r2) var(--yellow),0 calc(var(--r2) * 2.6) 0 var(--r1) rgba(10,4,0,.4)}
+.node.lifted span{visibility:visible;top:auto;bottom:calc(50% + var(--dot) + var(--r2) * 2.4);background:var(--yellow);color:var(--ink)}
+.ztitle{position:absolute;transform:translate(-50%,-50%) rotate(var(--tilt,-1.5deg));padding:.25em .5em;border:0;border-radius:.15em .4em .2em .45em;background:var(--c);color:var(--ink);font-family:var(--head);font-size:var(--title);line-height:1.3;white-space:nowrap}
+.ztitle.here{box-shadow:0 0 0 var(--r1) var(--ink),0 0 0 var(--r2) var(--yellow)}
+.zempty{position:absolute;transform:translate(-50%,-50%);font-size:var(--lab);color:var(--soft);white-space:nowrap;pointer-events:none}
+#beam{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.eye-wrap{position:absolute;left:calc(50% - 60px);top:calc(48px + env(safe-area-inset-top,0px));width:120px;height:120px;pointer-events:none}
+.float{animation:bob 3.4s ease-in-out infinite alternate}
+.blink{animation:blink 5.5s linear infinite;transform-origin:60px 60px}
+.idle{animation:wander 9s ease-in-out infinite}
+@keyframes bob{from{transform:translateY(-3px)}to{transform:translateY(4px)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes wander{0%,18%{transform:translate(0,0)}24%,40%{transform:translate(-9px,2px)}48%,66%{transform:translate(8px,-3px)}74%,90%{transform:translate(2px,7px)}100%{transform:translate(0,0)}}
+#iris{transition:transform .45s cubic-bezier(.3,1.35,.5,1)}
+.place{position:absolute;left:16px;right:16px;top:calc(176px + env(safe-area-inset-top,0px));display:flex;justify-content:center;pointer-events:none}
+.place span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 14px;transform:rotate(-1.2deg);border-radius:4px 12px 5px 13px;background:var(--ink);color:var(--yellow);font-size:13px;font-weight:600}
+.zoom{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(24px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px}
+.zoom .round{width:46px;height:46px}
+#mapadd{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));border:2px solid var(--ink)}
+#movebtn{position:absolute;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));gap:8px;border:2px solid var(--yellow);background:var(--ink);color:var(--cream)}
+.movebar{position:absolute;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:460px;margin:0 auto;padding:12px 14px 14px;border:2px dashed var(--yellow);border-radius:10px 26px 12px 28px;background:var(--ink);display:flex;flex-direction:column;gap:10px}
+.movebar[hidden]{display:none}
+.movebar p{margin:0;font-size:13.5px}
+.movebar div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+.movebar .btn.line{color:var(--cream);border-color:var(--cream)}
+.movebar .btn:disabled{opacity:.4}
+.info{position:absolute;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:460px;max-height:40%;overflow:auto;margin:0 auto;padding:14px 52px 16px 18px;border-radius:10px 26px 12px 28px;background:var(--ink);border:2px solid var(--yellow);display:flex;flex-direction:column;gap:6px}
+.info em{font-style:normal;font-size:12px;font-weight:600;color:var(--yellow)}
+.info h2{font:400 17px/1.35 var(--head)}
+.info p{font-size:13px;overflow-wrap:anywhere}
+.info .btn{align-self:flex-start;flex:none;margin-top:4px}
+.info .close{position:absolute;right:6px;top:6px;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--cream);font-size:24px}
+</style>
+
+<div id="bg" class="waves" aria-hidden="true" hidden></div>
+<main id="app"></main>
+
+<div id="map" hidden>
+  <div class="stage" id="stage">
+    <div class="world" id="world"><svg id="mapsvg" width="1" height="1" aria-hidden="true"></svg><div id="mapnodes"></div></div>
+  </div>
+  <svg id="beam" aria-hidden="true"></svg>
+  <div class="eye-wrap float" id="eye" aria-hidden="true">
+    <svg width="120" height="120" viewBox="0 0 120 120" style="overflow:visible">
+      <defs>
+        <radialGradient id="g-ball" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#FFFDF6"/><stop offset="0.55" stop-color="#F1E3CF"/><stop offset="0.85" stop-color="#B98F74"/><stop offset="1" stop-color="#5A3022"/></radialGradient>
+        <radialGradient id="g-iris" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFF3A0"/><stop offset="0.45" stop-color="#FFB000"/><stop offset="0.82" stop-color="#E84A00"/><stop offset="1" stop-color="#3A0D00"/></radialGradient>
+        <clipPath id="g-clip"><circle cx="60" cy="60" r="44"/></clipPath>
+      </defs>
+      <g class="blink">
+        <circle cx="63" cy="65" r="46" fill="#140802" opacity="0.55"/>
+        <circle cx="60" cy="60" r="44" fill="url(#g-ball)"/>
+        <g clip-path="url(#g-clip)"><g id="idle" class="idle"><g id="iris" style="transform:translate(60px,60px)">
+          <circle r="22" fill="url(#g-iris)"/>
+          <circle r="16" fill="none" stroke="#7A2400" stroke-width="7" stroke-dasharray="1.5 3.4" opacity="0.7"/>
+          <circle r="9.5" fill="#0B0301"/>
+        </g></g></g>
+        <ellipse cx="45" cy="42" rx="11" ry="7" fill="#FFFFFF" opacity="0.9" transform="rotate(-32 45 42)"/>
+        <circle cx="74" cy="76" r="3.5" fill="#FFFFFF" opacity="0.55"/>
+        <circle cx="60" cy="60" r="45" fill="none" stroke="#140802" stroke-width="3.5"/>
+        <path d="M10 50 C24 10 92 2 112 46" fill="none" stroke="#140802" stroke-width="7" stroke-linecap="round"/>
+        <path d="M22 22 L12 8 M46 11 L42 -4 M74 10 L80 -4 M98 24 L110 12" fill="none" stroke="#140802" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+  <div class="place" aria-live="polite"><span id="place">Вся карта</span></div>
+  <div class="zoom">
+    <button type="button" class="round" id="zin" aria-label="Приблизить">+</button>
+    <button type="button" class="round" id="zout" aria-label="Отдалить">−</button>
+    <button type="button" class="round" id="zfit" aria-label="Показать всю карту"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <button type="button" class="btn" id="movebtn" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Двигать темы</button>
+  <button type="button" class="btn yellow" id="mapadd">+ Тема</button>
+  <div class="movebar" id="movebar" aria-live="polite" hidden>
+    <p id="movetext"></p>
+    <div><button type="button" class="btn line small" id="moveundo">Отменить</button><button type="button" class="btn yellow small" id="movedone">Готово</button></div>
+  </div>
+  <div class="info" id="info" aria-live="polite" hidden></div>
+</div>
+
+<nav class="nav" aria-label="Разделы приложения"><div>
+  <a href="#home" id="nav-home">Главная</a>
+  <a href="#map" id="nav-map">Карта тем</a>
+  <a href="#exam" id="nav-exam">Зачёт</a>
+</div></nav>
+
+<div id="layers"></div>
+<div class="toast" id="toast" role="status" hidden></div>

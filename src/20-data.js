@@ -1,0 +1,346 @@
+
+/* ---------- разбор того, что пришло из хранилища ---------- */
+const KINDS = ['def', 'note', 'breakdown', 'video', 'hw', 'question'];
+const TOO_BIG = 250000;
+
+function normTopic(id, raw) {
+  const d = obj(raw);
+  return {
+    id: id,
+    section: SEC[d.section] ? d.section : 'chem',
+    title: str(d.title).trim() || 'Без названия',
+    about: str(d.about),
+    slot: Number.isInteger(d.slot) && d.slot >= 0 && d.slot < 5000 ? d.slot : 0,
+    pos: normPos(d.pos),
+    links: obj(d.links),
+    steps: obj(d.steps),
+    example: d.example === true,
+    created: num(d.created)
+  };
+}
+function normItems(raw) {
+  const items = obj(obj(raw).items), out = {};
+  for (const k in items) {
+    const v = items[k];
+    if (goodId(k) && v && KINDS.indexOf(v.kind) >= 0) out[k] = v;
+  }
+  return out;
+}
+
+/* ---------- выборки ---------- */
+const byAge = (a, b) => num(a.created) - num(b.created) || a.id.localeCompare(b.id);
+function topicList(section) {
+  return Array.from(S.topics.values()).filter((t) => !section || t.section === section).sort(byAge);
+}
+function itemsOf(tid, kind) {
+  const m = S.content.get(tid) || {};
+  return Object.keys(m).map((id) => Object.assign({}, m[id], { id: id })).filter((x) => !kind || x.kind === kind).sort(byAge);
+}
+const itemOf = (tid, iid) => itemsOf(tid).find((x) => x.id === iid) || null;
+const photoIds = (it) => (it && Array.isArray(it.photos) ? it.photos.filter(goodId) : []);
+const photoUrl = (id) => (S.assets && S.assets.urlFor && S.assets.urlFor(id)) || S.urls[id] || '/_blob/' + id;
+
+function allLinks() {
+  const seen = new Map();
+  topicList().forEach((t) => {
+    for (const o in t.links) {
+      if (!t.links[o] || !S.topics.has(o) || o === t.id) continue;
+      const key = t.id < o ? t.id + '|' + o : o + '|' + t.id;
+      if (!seen.has(key)) seen.set(key, { a: t.id, b: o, why: str(obj(t.links[o]).why) });
+    }
+  });
+  return Array.from(seen.values());
+}
+function linksOf(tid) {
+  return allLinks().filter((l) => l.a === tid || l.b === tid).map((l) => ({ id: l.a === tid ? l.b : l.a, why: l.why }));
+}
+function stats(tid) {
+  const all = itemsOf(tid);
+  const of = (k) => all.filter((x) => x.kind === k);
+  return {
+    def: of('def').length, defLearned: of('def').filter((x) => x.learned === true).length,
+    note: of('note').length, video: of('video').length, breakdown: of('breakdown').length,
+    hw: of('hw').length, hwOpen: of('hw').filter((x) => x.done !== true).length,
+    question: of('question').length, qLearned: of('question').filter((x) => x.learned === true).length
+  };
+}
+function nextSlot(section) {
+  const used = new Set(topicList(section).map((t) => t.slot));
+  let k = 0;
+  while (used.has(k)) k++;
+  return k;
+}
+
+/* ---------- где стоят темы на карте ---------- */
+/* отсчёт идёт от точки, где сходятся три раздела: химия выше, математика ниже слева, физика ниже справа */
+const HOME = { chem: { x: 0, y: -640 }, math: { x: -620, y: 640 }, phys: { x: 620, y: 640 } };
+const TITLE_AT = { chem: { x: 0, y: -1060 }, math: { x: -620, y: 1060 }, phys: { x: 620, y: 1060 } };
+const CELL_W = 260, CELL_H = 180, FAR = 6000, EDGE_GAP_X = 150, EDGE_GAP_Y = 130;
+
+function normPos(v) {
+  const p = obj(v);
+  const fine = (n) => typeof n === 'number' && isFinite(n) && Math.abs(n) <= 20000;
+  return fine(p.x) && fine(p.y) ? { x: p.x, y: p.y } : null;
+}
+/* тема не может уехать из своего раздела */
+function clampPos(sec, p) {
+  const lim = (v, a, b) => Math.round(Math.min(b, Math.max(a, v)));
+  if (sec === 'chem') return { x: lim(p.x, -FAR, FAR), y: lim(p.y, -FAR, -EDGE_GAP_Y) };
+  return { x: sec === 'math' ? lim(p.x, -FAR, -EDGE_GAP_X) : lim(p.x, EDGE_GAP_X, FAR), y: lim(p.y, EDGE_GAP_Y, FAR) };
+}
+function idHash(id) {
+  let n = 7;
+  for (let i = 0; i < id.length; i++) n = (n * 31 + id.charCodeAt(i)) >>> 0;
+  return n;
+}
+/* небольшой сдвиг, чтобы темы не стояли по линейке */
+function jitterOf(id) {
+  const n = idHash(id);
+  return { x: (n % 41) - 20, y: ((n >>> 8) % 37) - 18 };
+}
+/* клетки по квадратной спирали */
+function spiral(k) {
+  let x = 0, y = 0, dx = 1, dy = 0, len = 1, step = 0, turns = 0;
+  for (let i = 0; i < k; i++) {
+    x += dx; y += dy; step++;
+    if (step === len) {
+      step = 0;
+      const t = dx; dx = -dy; dy = t;
+      turns++;
+      if (turns % 2 === 0) len++;
+    }
+  }
+  return [x, y];
+}
+/* ближайшая свободная клетка вокруг точки: внутри раздела, не под названием и не поверх другой темы */
+function findSpot(sec, center, taken, from, jitter) {
+  const title = TITLE_AT[sec];
+  for (let k = from; k < from + 1500; k++) {
+    const c = spiral(k);
+    const p = { x: Math.round(center.x + c[0] * CELL_W + jitter.x), y: Math.round(center.y + c[1] * CELL_H + jitter.y) };
+    const q = clampPos(sec, p);
+    if (q.x !== p.x || q.y !== p.y) continue;
+    if (Math.abs(p.x - title.x) < 390 && Math.abs(p.y - title.y) < 130) continue;
+    if (taken.some((o) => Math.abs(o.x - p.x) < 200 && Math.abs(o.y - p.y) < 130)) continue;
+    return p;
+  }
+  return clampPos(sec, center);
+}
+/* места, которые уже перетащили, но хранилище ещё не подтвердило */
+const pendingPos = new Map();
+const savedPos = (t) => pendingPos.get(t.id) || t.pos;
+function placeTopics() {
+  const out = new Map(), taken = { chem: [], math: [], phys: [] }, loose = [];
+  const put = (t, p) => { out.set(t.id, p); taken[t.section].push(p); };
+  topicList().forEach((t) => {
+    const p = savedPos(t);
+    if (p) put(t, clampPos(t.section, p)); else loose.push(t);
+  });
+  /* темы без сохранённого места (созданные раньше) встают вокруг середины своего раздела */
+  loose.forEach((t) => put(t, findSpot(t.section, HOME[t.section], taken[t.section], t.slot, jitterOf(t.id))));
+  return out;
+}
+function freeSpot(section, id, near) {
+  const placed = placeTopics();
+  const taken = topicList(section).filter((t) => t.id !== id).map((t) => placed.get(t.id));
+  return findSpot(section, near ? clampPos(section, near) : HOME[section], taken, 0, near ? { x: 0, y: 0 } : jitterOf(id));
+}
+
+/* ---------- запись ---------- */
+/* два быстрых нажатия не должны писать в один документ одновременно */
+const chains = new Map();
+function inTurn(path, fn) {
+  const next = (chains.get(path) || Promise.resolve()).catch(() => {}).then(() => withTimeout(fn(), 15000));
+  chains.set(path, next);
+  next.catch(() => {}).then(() => { if (chains.get(path) === next) chains.delete(path); });
+  return next;
+}
+function ref(path) {
+  return {
+    get: () => S.db.doc(path).get(),
+    set: (v) => inTurn(path, () => S.db.doc(path).set(v)),
+    update: (v) => inTurn(path, () => S.db.doc(path).update(v)),
+    delete: () => inTurn(path, () => S.db.doc(path).delete())
+  };
+}
+async function createTopic(data) {
+  const id = newId(), now = Date.now();
+  const doc = { section: data.section, title: data.title, about: data.about || '', slot: nextSlot(data.section), pos: freeSpot(data.section, id, data.near), links: {}, steps: {}, example: false, created: now, updated: now };
+  const ok = await attempt(async () => {
+    await ref('content/' + id).set({ items: {} });
+    await ref('topics/' + id).set(doc);
+  });
+  return ok ? id : null;
+}
+function updateTopic(id, patch) {
+  return attempt(() => ref('topics/' + id).update(Object.assign({ updated: Date.now() }, patch)));
+}
+/* новое место видно сразу; если сохранить не вышло, тема вернётся туда, где записана */
+async function moveTopic(id, pos) {
+  pendingPos.set(id, pos);
+  const ok = await updateTopic(id, { pos: pos });
+  if (pendingPos.get(id) === pos) {
+    pendingPos.delete(id);
+    const t = S.topics.get(id);
+    if (ok && t) t.pos = pos;
+  }
+  return ok;
+}
+/* map: ключ записи -> новые поля или null, если запись удаляется */
+async function putItems(tid, map) {
+  const merged = Object.assign({}, S.content.get(tid) || {});
+  for (const k in map) merged[k] = map[k] === null ? null : Object.assign({}, merged[k], map[k]);
+  if (bytes({ items: merged }) > TOO_BIG) {
+    toast('В этой теме накопилось слишком много текста. Заведи ещё одну тему и продолжи в ней.');
+    return false;
+  }
+  return attempt(async () => {
+    const doc = ref('content/' + tid);
+    if (S.content.has(tid)) { await doc.update({ items: map }); return; }
+    const snap = await doc.get();
+    if (snap.exists) await doc.update({ items: map }); else await doc.set({ items: map });
+  });
+}
+function patchItem(tid, iid, patch) {
+  return putItems(tid, { [iid]: Object.assign({ updated: Date.now() }, patch) });
+}
+function dropPhotos(ids) {
+  if (!S.assets) return;
+  ids.forEach((id) => { S.assets.delete(id).catch(() => {}); });
+}
+async function removeItem(tid, iid) {
+  const photos = photoIds(itemOf(tid, iid));
+  const ok = await putItems(tid, { [iid]: null });
+  if (ok) dropPhotos(photos);
+  return ok;
+}
+async function deleteTopic(id) {
+  const photos = itemsOf(id).reduce((a, x) => a.concat(photoIds(x)), []);
+  const linked = topicList().filter((t) => t.links[id]);
+  const ok = await attempt(async () => {
+    for (const t of linked) await ref('topics/' + t.id).update({ links: { [id]: null } });
+    await ref('topics/' + id).delete();
+    await ref('content/' + id).delete();
+  });
+  if (ok) dropPhotos(photos);
+  return ok;
+}
+function setLink(a, b, why) {
+  return attempt(async () => {
+    const B = S.topics.get(b);
+    if (B && B.links[a]) await ref('topics/' + b).update({ links: { [a]: null } });
+    await ref('topics/' + a).update({ links: { [b]: { why: why } } });
+  });
+}
+function removeLink(a, b) {
+  return attempt(async () => {
+    const A = S.topics.get(a), B = S.topics.get(b);
+    if (A && A.links[b]) await ref('topics/' + a).update({ links: { [b]: null } });
+    if (B && B.links[a]) await ref('topics/' + b).update({ links: { [a]: null } });
+  });
+}
+
+/* ---------- подключение ---------- */
+let slowTimer = 0;
+const fresh = {};
+function connect() {
+  /* на GitHub записи отдаёт cloud.js (Supabase), внутри Claude — само окно Claude */
+  const host = window.studyCloud || window.claude;
+  const use = (name) => (host && host.use ? host.use(name).catch(() => null) : Promise.resolve(null));
+  use('db').then((db) => {
+    if (!db) { S.status = 'off'; render(); return; }
+    S.db = db;
+    slowTimer = setTimeout(() => { S.slow = true; render(); }, 10000);
+    ['topics', 'content'].forEach(listen);
+  });
+  use('assets').then((a) => { S.assets = a; if (a) render(); });
+  use('downloads').then((d) => { S.downloads = d; });
+}
+function listen(name) {
+  S.db.collection(name).limit(1000).onSnapshot((snap) => {
+    if (snap.empty && snap.metadata && snap.metadata.fromCache && !S.got[name]) return;
+    const m = new Map();
+    snap.docs.forEach((d) => {
+      if (goodId(d.id)) m.set(d.id, name === 'topics' ? normTopic(d.id, d.data()) : normItems(d.data()));
+    });
+    S[name] = m;
+    S.got[name] = true;
+    if (S.got.topics && S.got.content) S.status = 'ok';
+    if (!snap.metadata || snap.metadata.fromCache === false) fresh[name] = true;
+    if (fresh.topics && fresh.content) { clearTimeout(slowTimer); S.slow = false; }
+    render();
+    if (S.status === 'ok') maybeImport();
+  }, () => { clearTimeout(slowTimer); S.slow = false; S.status = 'error'; render(); });
+}
+
+/* ---------- переходы между экранами ---------- */
+function parseHash(raw) {
+  let m;
+  if (raw === 'map' || raw === 'exam') return { view: raw, arg: '' };
+  if ((m = /^section-(chem|math|phys)$/.exec(raw))) return { view: 'section', arg: m[1] };
+  if ((m = /^topic-([A-Za-z0-9]{1,60})$/.exec(raw))) return { view: 'topic', arg: m[1] };
+  return { view: 'home', arg: '' };
+}
+function applyRoute(r) {
+  if (r.view === S.route.view && r.arg === S.route.arg && S.renderedKey) return;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  closeLayers();
+  S.route = r;
+  S.ui.routeMode = 't';
+  S.ui.routeAll = false;
+  S.ui.filter = '';
+  if (r.view === 'topic') lsSet('last', r.arg);
+  render();
+}
+function go(hash) {
+  try { location.hash = hash; } catch (e) { /* адрес не меняется, экран всё равно откроется */ }
+  applyRoute(parseHash(hash));
+}
+function isTyping() {
+  const a = document.activeElement;
+  if (!a || !$('app').contains(a)) return false;
+  return a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'file');
+}
+/* анимация открытия темы и зачёта: шапка раскрывается, по ней пролетает линия, блоки поднимаются по очереди */
+function opening(node) {
+  node.classList.add('enter');
+  const top = node.querySelector('.hero');
+  if (top) top.appendChild(art('<svg class="swoosh" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M-30 262 C70 150 140 300 222 182 S350 70 440 36"/></svg>'));
+  setTimeout(() => {
+    node.classList.remove('enter');
+    const s = node.querySelector('.swoosh');
+    if (s) s.remove();
+  }, 1600);
+}
+function render() {
+  const r = S.route;
+  const wave = r.view === 'home' || r.view === 'map';
+  /* в теме и зачёте волны просвечивают сквозь полупрозрачную подложку */
+  const glass = r.view === 'topic' || r.view === 'exam';
+  document.body.classList.toggle('on-wave', wave);
+  document.body.classList.toggle('glass', glass);
+  document.body.classList.toggle('locked', r.view === 'map' || $('layers').childElementCount > 0);
+  $('bg').hidden = !wave && !glass;
+  $('map').hidden = r.view !== 'map';
+  $('app').hidden = r.view === 'map';
+  ['home', 'map', 'exam'].forEach((v) => {
+    if (r.view === v) $('nav-' + v).setAttribute('aria-current', 'page');
+    else $('nav-' + v).removeAttribute('aria-current');
+  });
+  if (r.view === 'map') { S.renderedKey = 'map:'; MapView.update(); return; }
+  MapView.leave();
+  if (isTyping()) { S.pendingRender = true; return; }
+  const key = r.view + ':' + r.arg, y = window.scrollY, app = $('app');
+  const oldTrack = app.querySelector('.track'), x = oldTrack ? oldTrack.scrollLeft : 0;
+  const node = r.view === 'section' ? viewSection(r.arg)
+    : r.view === 'exam' ? viewExam()
+    : r.view === 'topic' ? viewTopic(r.arg)
+    : viewHome();
+  app.replaceChildren(node);
+  const same = S.renderedKey === key;
+  if (!same && glass) opening(node);
+  const track = app.querySelector('.track');
+  if (track && same) track.scrollLeft = x;
+  window.scrollTo(0, same ? y : 0);
+  S.renderedKey = key;
+}
