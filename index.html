@@ -172,6 +172,21 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .note{padding:15px 16px;border-radius:8px 20px 10px 22px;background:var(--beige);display:flex;flex-direction:column;gap:9px;min-width:0}
 .note b{font-size:16px;overflow-wrap:anywhere}
 .clamp{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.nbody{display:flex;flex-direction:column;gap:8px;min-width:0;line-height:1.55}
+.nbody .pre{margin:0}
+.nbody.fold{max-height:240px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.li{position:relative;padding-left:calc(18px + var(--l) * 18px);overflow-wrap:anywhere;white-space:pre-wrap}
+.li::before{content:'•';position:absolute;left:calc(var(--l) * 18px + 2px);font-weight:700;color:var(--red)}
+.li[style*="--l:1"]::before,.li[style*="--l:2"]::before,.li[style*="--l:3"]::before{content:'–';color:var(--muted)}
+.imp-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-weight:600}
+.nh{margin:12px 0 0;font:400 19px/1.2 var(--head);overflow-wrap:anywhere}
+.nfig{margin:4px 0;display:flex;flex-direction:column;gap:5px;min-width:0}
+.nfig button{display:block;width:100%;max-width:560px;padding:6px;border:2px solid var(--ink);border-radius:8px 16px 9px 17px;background:#fff;cursor:zoom-in}
+.nfig.art button{background:var(--paper)}
+.nfig img{display:block;width:100%;height:auto}
+.nfig.wait button{min-height:110px;background:repeating-linear-gradient(-45deg,#fff 0 10px,var(--paper) 10px 20px)}
+.nfig figcaption{font-size:12.5px;color:var(--muted);line-height:1.35}
+.nfig.missing > span{padding:10px 12px;border:2px dashed var(--soft);border-radius:10px;font-size:13px;color:var(--muted)}
 .media{margin-top:46px;padding:24px 14px 18px;border-radius:14px 30px 16px 32px;background:#FF7A0A;display:flex;flex-direction:column;gap:16px;scroll-margin-top:12px}
 .track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
 .track::-webkit-scrollbar{display:none}
@@ -785,6 +800,7 @@ function listen(name) {
     if (!snap.metadata || snap.metadata.fromCache === false) fresh[name] = true;
     if (fresh.topics && fresh.content) { clearTimeout(slowTimer); S.slow = false; }
     render();
+    if (S.status === 'ok') maybeImport();
   }, () => { clearTimeout(slowTimer); S.slow = false; S.status = 'error'; render(); });
 }
 
@@ -1874,16 +1890,100 @@ function topicDefs(t) {
 }
 
 /* ---------- конспект ---------- */
+/* ---------- конспект: текст со схемами ----------
+   В тексте схема стоит строкой [[fig id | подпись]] (вырезка из тетради) или [[art id | подпись]] (перерисованная).
+   Вырезки лежат рядом с сайтом зашифрованными (figs/id.bin), ключ хранится в самой записи (figkey),
+   поэтому без входа в аккаунт их не открыть. Перерисованные схемы хранятся в записи как SVG (art). */
+/* подпись может содержать скобки формул, например [PtCl₄]²⁻, поэтому конец метки — первые ]] без ] следом */
+const FIG_RE = /\[\[(fig|art) ([A-Za-z0-9_-]{1,60})(?: *\| *(.*?))?\]\](?!\])/g;
+const figCache = new Map();
+function b64bytes(s) {
+  const bin = atob(s), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function figUrl(id, key) {
+  if (!figCache.has(id)) {
+    figCache.set(id, (async () => {
+      const res = await fetch('figs/' + id + '.bin');
+      if (!res.ok) throw new Error('nofig');
+      const buf = new Uint8Array(await res.arrayBuffer());
+      const k = await crypto.subtle.importKey('raw', b64bytes(key), 'AES-GCM', false, ['decrypt']);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
+      return URL.createObjectURL(new Blob([plain], { type: 'image/jpeg' }));
+    })());
+  }
+  return figCache.get(id);
+}
+function inlineText(s) {
+  return s.split(/\*\*([^*\n]+)\*\*/).map((p, i) => (i % 2 ? h('b', null, p) : p)).filter((p) => p !== '');
+}
+function textPart(s) {
+  const nodes = [];
+  let buf = [];
+  const flush = () => {
+    const tx = buf.join('\n').replace(/^\n+|\n+$/g, '');
+    if (tx) nodes.push(h('p', { class: 'pre' }, inlineText(tx)));
+    buf = [];
+  };
+  s.split('\n').forEach((line) => {
+    const m = /^#{2,3} (.+)$/.exec(line), li = /^( *)[-•] (.+)$/.exec(line);
+    if (m) { flush(); nodes.push(h('h3', { class: 'nh' }, inlineText(m[1]))); }
+    else if (li) { flush(); const lvl = Math.min(3, Math.floor(li[1].length / 2)); nodes.push(h('div', { class: 'li', style: '--l:' + lvl }, inlineText(li[2]))); }
+    else buf.push(line);
+  });
+  flush();
+  return nodes;
+}
+function noteFigure(n, kind, id, caption) {
+  const cap = caption ? h('figcaption', null, caption) : null;
+  const missing = (why) => h('figure', { class: 'nfig missing' }, h('span', null, why), cap);
+  if (kind === 'art') {
+    const svg = n.art && typeof n.art[id] === 'string' ? n.art[id] : '';
+    if (svg.indexOf('<svg') !== 0) return missing('Схема не найдена');
+    const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    return h('figure', { class: 'nfig art' },
+      h('button', { 'aria-label': 'Открыть схему крупно', onclick: () => openPhoto(url) }, h('img', { src: url, alt: caption || 'Схема' })), cap);
+  }
+  if (typeof n.figkey !== 'string' || !n.figkey) return missing('Схема не найдена');
+  const img = h('img', { alt: caption || 'Схема из конспекта' });
+  const btn = h('button', { 'aria-label': 'Открыть схему крупно', disabled: true }, img);
+  const box = h('figure', { class: 'nfig wait' }, btn, cap);
+  figUrl(id, n.figkey).then((u) => {
+    img.src = u;
+    btn.disabled = false;
+    btn.addEventListener('click', () => openPhoto(u));
+    box.classList.remove('wait');
+  }).catch(() => {
+    figCache.delete(id);
+    box.classList.remove('wait');
+    box.classList.add('missing');
+    btn.replaceWith(h('span', null, 'Схема не загрузилась. Проверь интернет и открой тему ещё раз.'));
+  });
+  return box;
+}
+function noteBody(n) {
+  const text = str(n.text), nodes = [];
+  let last = 0, m;
+  FIG_RE.lastIndex = 0;
+  while ((m = FIG_RE.exec(text))) {
+    nodes.push.apply(nodes, textPart(text.slice(last, m.index)));
+    nodes.push(noteFigure(n, m[1], m[2], (m[3] || '').trim()));
+    last = FIG_RE.lastIndex;
+  }
+  nodes.push.apply(nodes, textPart(text.slice(last)));
+  return nodes;
+}
 function topicNotes(t) {
   const notes = itemsOf(t.id, 'note');
   return h('section', { class: 'block', id: 'm-notes' },
     h('h2', { class: 'h2' }, 'КОНСПЕКТ'),
     notes.map((n) => {
       const text = str(n.text), open = !!S.ui.open[n.id];
-      const long = text.length > 320 || text.split('\n').length > 6;
+      const long = text.length > 320 || text.split('\n').length > 6 || text.indexOf('[[') >= 0;
       return h('article', { class: 'note' },
         h('b', null, str(n.title)),
-        text ? h('p', { class: 'pre' + (long && !open ? ' clamp' : '') }, text) : null,
+        text ? h('div', { class: 'nbody' + (long && !open ? ' fold' : '') }, noteBody(n)) : null,
         thumbs(photoIds(n)),
         h('div', { class: 'row', style: 'gap:18px' },
           long ? h('button', { class: 'linkbtn', 'aria-expanded': String(open), onclick: () => { S.ui.open[n.id] = !open; render(); } }, open ? 'Свернуть' : 'Читать целиком') : null,
@@ -2488,6 +2588,50 @@ function openData() {
   ]);
 }
 
+/* ---------- темы из лекций: пакет, который готовит Claude ----------
+   Ссылка вида #import=имя:ключ. Файл imports/имя.bin лежит рядом с сайтом зашифрованным,
+   ключ есть только в ссылке, поэтому без неё пакет не прочитать. Добавляет темы только после нажатия «Добавить». */
+function takeImport() {
+  const m = /^#import=([A-Za-z0-9_-]{1,40}):([A-Za-z0-9_-]{40,60})$/.exec(location.hash);
+  if (!m) return;
+  S.pendingImport = { name: m[1], key: m[2] };
+  try { history.replaceState(null, '', location.pathname + location.search + '#home'); } catch (e) { location.hash = 'home'; }
+}
+async function readImport(p) {
+  const res = await fetch('imports/' + p.name + '.bin', { cache: 'no-store' });
+  if (!res.ok) throw new Error('nofile');
+  const buf = new Uint8Array(await res.arrayBuffer());
+  const k = await crypto.subtle.importKey('raw', b64bytes(p.key.replace(/-/g, '+').replace(/_/g, '/')), 'AES-GCM', false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
+  return new TextDecoder().decode(plain);
+}
+function maybeImport() {
+  if (!S.pendingImport || !ready()) return;
+  const p = S.pendingImport;
+  S.pendingImport = null;
+  const layer = openSheet('Темы из лекций');
+  const status = h('div', { class: 'col', 'aria-live': 'polite' }, h('p', null, 'Открываю темы…'));
+  add(layer.body, status);
+  readImport(p).then((textValue) => {
+    const list = readBackup(textValue);
+    if (!list || !list.length) throw new Error('empty');
+    const same = list.filter((r) => S.topics.has(r.id)).length;
+    const go1 = h('button', { class: 'btn', onclick: async () => {
+      go1.disabled = true;
+      const done = await restore(list, (n) => { go1.textContent = 'Добавляю: ' + n + ' из ' + list.length; });
+      status.replaceChildren(
+        h('p', null, done === list.length ? 'Готово. Добавлено тем: ' + done + '.' : 'Добавление остановилось: успели ' + done + ' из ' + list.length + '. Открой ссылку ещё раз.'),
+        h('button', { class: 'btn', onclick: () => { layer.close(); go('section-chem'); } }, 'Открыть химию'));
+    } }, 'Добавить');
+    status.replaceChildren(
+      h('p', null, 'Тем в пакете: ' + list.length + '.' + (same ? ' Уже есть на сайте: ' + same + ', их заменит эта версия.' : '') + ' Остальные темы не изменятся.'),
+      h('ol', { class: 'imp-list' }, list.map((r) => h('li', null, r.topic.title))),
+      go1);
+  }).catch(() => {
+    status.replaceChildren(h('p', { class: 'error' }, 'Не получилось открыть темы. Проверь интернет и открой ссылку ещё раз.'));
+  });
+}
+
 /* ---------- запуск ---------- */
 waves($('bg'), 960, [[270, 65, '#F25C00'], [410, -75, '#A63700'], [540, 70, '#481600'], [650, -60, '#080402']]);
 document.addEventListener('click', (e) => {
@@ -2496,7 +2640,10 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   go(a.getAttribute('href').slice(1));
 });
-window.addEventListener('hashchange', () => applyRoute(parseHash(location.hash.slice(1))));
+window.addEventListener('hashchange', () => {
+  if (location.hash.indexOf('#import=') === 0) { takeImport(); maybeImport(); return; }
+  applyRoute(parseHash(location.hash.slice(1)));
+});
 document.addEventListener('focusout', () => {
   setTimeout(() => {
     if (S.pendingRender && !isTyping()) { S.pendingRender = false; render(); }
@@ -2505,6 +2652,7 @@ document.addEventListener('focusout', () => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && layers.length) layers[layers.length - 1].ask();
 });
+takeImport();
 applyRoute(parseHash(location.hash.slice(1)));
 connect();
 })();
