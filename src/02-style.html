@@ -72,6 +72,10 @@
 .exq .chips{display:flex;flex-wrap:wrap;gap:6px}
 .exq .chip,.qcard .chip{font-size:12.5px;text-decoration:none}
 .wrapseg{flex-wrap:wrap}
+.hero{isolation:isolate}
+.hero::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;background:repeating-linear-gradient(0deg,rgba(125,249,255,.13) 0 2px,transparent 2px 5px),linear-gradient(100deg,transparent 30%,rgba(181,140,255,.35) 45%,rgba(125,249,255,.45) 50%,rgba(255,122,217,.3) 55%,transparent 70%);background-size:100% 100%,260% 100%;mix-blend-mode:screen}
+.enter .hero::before{animation:holoScan 1.5s .1s ease-out both}
+@keyframes holoScan{0%{opacity:0;background-position:0 0,130% 0}20%{opacity:1}100%{opacity:0;background-position:0 0,-130% 0}}
 .page .wrap > .block{content-visibility:auto;contain-intrinsic-size:auto 700px}
 .imp-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-weight:600}
 .nh{margin:12px 0 0;font:400 19px/1.2 var(--head);overflow-wrap:anywhere}
@@ -158,5 +162,5 @@ body.glass #app::before{content:'';position:fixed;inset:0;z-index:-1;background:
 .enter > .wrap > *{animation:openUp .5s cubic-bezier(.22,1,.36,1) both;animation-delay:.62s}
 .enter > .wrap > :nth-child(1){animation-delay:.3s}.enter > .wrap > :nth-child(2){animation-delay:.38s}.enter > .wrap > :nth-child(3){animation-delay:.46s}.enter > .wrap > :nth-child(4){animation-delay:.54s}
 @keyframes openUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.wl,.wl > *,.burst,.spark,.float,.blink,.idle,.enter *,.enter{animation:none!important}.swoosh{display:none}.world.smooth{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.wl,.wl > *,.burst,.spark,.float,.blink,.idle,.enter *,.enter,.enter .hero::before{animation:none!important}.swoosh{display:none}.world.smooth{transition:none!important}}
 </style>
