@@ -244,6 +244,8 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .stage.carrying,.stage.carrying .node{cursor:grabbing}
 .world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;--dot:22px;--lab:20px;--gap:4px;--r1:8px;--r2:14px;--title:40px;--hit:44px}
 .world.smooth{transition:transform .5s ease}
+.world.live{will-change:transform}
+body.panning .wl,body.panning .wl svg{animation-play-state:paused}
 .world svg{position:absolute;left:0;top:0;overflow:visible}
 .node{position:absolute;width:var(--hit);height:var(--hit);margin:calc(var(--hit) / -2) 0 0 calc(var(--hit) / -2);padding:0;border:0;background:transparent;overflow:visible;color:var(--cream)}
 .node i{position:absolute;left:50%;top:50%;width:var(--dot);height:var(--dot);transform:translate(-50%,-50%);border-radius:50%;background:var(--c);box-shadow:0 0 0 4px #140802}
@@ -1067,6 +1069,12 @@ const MapView = (function () {
   let carry = null;        /* тема «в руке» */
   let trail = [];          /* откуда двигали: для кнопки отмены */
   let quick = false, quickTimer = 0, noClick = false, stale = false;
+  /* плавность: пока карту тянут, двигается только слой целиком, линии перерисовываются после */
+  let frame = 0, live = false, settleTimer = 0, eyeTop = null;
+  let styled = {};
+  /* пока тянут двумя пальцами, размеры подправляются, только когда масштаб ушёл заметно (на четверть) */
+  const drift = (was) => !was || (live ? Math.abs(Math.log(view.s / was)) > 0.22 : was !== view.s);
+  const eyeY = () => (eyeTop === null || eyeTop === 0 ? (eyeTop = eye.offsetTop) : eyeTop);
 
   const sv = (tag, attrs) => {
     const el = document.createElementNS(NS, tag);
@@ -1197,6 +1205,7 @@ const MapView = (function () {
   function draw() {
     pos = placeTopics();
     links = allLinks();
+    styled = {};
     svg.replaceChildren();
     drawGround();
     drawLinks();
@@ -1231,18 +1240,37 @@ const MapView = (function () {
     return { s: s, x: sz.w / 2 - (c.l + c.r) / 2 * s, y: top + availH / 2 - (c.t + c.b) / 2 * s };
   }
   const clamp = (s) => Math.min(1.6, Math.max(Math.min(0.14, fitView().s * 0.8), s));
-  function setView(x, y, s, smooth) {
+  function setView(x, y, s, smooth, later) {
     view = { x: x, y: y, s: s };
     clearTimeout(smoothTimer);
     world.classList.toggle('smooth', !!smooth);
-    paint();
+    /* движения пальца собираются в один кадр экрана */
+    if (later) { if (!frame) frame = requestAnimationFrame(() => { frame = 0; paint(); }); }
+    else paint();
     if (smooth) smoothTimer = setTimeout(() => world.classList.remove('smooth'), 550);
   }
-  function zoomAt(f, px, py, smooth) {
+  function startLive() {
+    clearTimeout(settleTimer);
+    if (live) return;
+    live = true;
+    world.classList.add('live');
+    document.body.classList.add('panning');
+  }
+  function endLive(delay) {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
+      if (!live) return;
+      live = false;
+      world.classList.remove('live');
+      document.body.classList.remove('panning');
+      paint();
+    }, delay || 0);
+  }
+  function zoomAt(f, px, py, smooth, later) {
     back = null;
     const s = clamp(view.s * f);
     touched = true;
-    setView(px - (px - view.x) * s / view.s, py - (py - view.y) * s / view.s, s, smooth);
+    setView(px - (px - view.x) * s / view.s, py - (py - view.y) * s / view.s, s, smooth, later);
   }
   function toZone(sec, smooth) {
     const list = topicList(sec).map((t) => pos.get(t.id));
@@ -1276,46 +1304,65 @@ const MapView = (function () {
 
   /* всё, что зависит от масштаба и выбора */
   function paint() {
+    if (frame) { cancelAnimationFrame(frame); frame = 0; }
     const s = view.s, sz = size();
     world.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + s + ')';
     const near = s >= NEAR;
     world.classList.toggle('labels', near || (moving && s >= 0.28));
     world.classList.toggle('moving', moving);
-    const set = (k, v) => world.style.setProperty(k, v + 'px');
-    set('--dot', Math.max(22, 10 / s));
-    set('--hit', Math.max(44, 40 / s));
-    set('--lab', near ? Math.max(20, 11.5 / s) : 13 / s);
-    set('--gap', near ? 4 : 4 / s);
-    set('--r1', 3 / s);
-    set('--r2', 5 / s);
-    set('--title', Math.min(150, Math.max(26, 14 / s)));
+    /* размеры тем и подписей зависят только от масштаба: при сдвиге не трогаем,
+       а пока меняют масштаб двумя пальцами, подправляем их реже (см. drift) */
+    if (drift(styled.vars)) {
+      styled.vars = s;
+      const set = (k, v) => world.style.setProperty(k, v + 'px');
+      set('--dot', Math.max(22, 10 / s));
+      set('--hit', Math.max(44, 40 / s));
+      set('--lab', near ? Math.max(20, 11.5 / s) : 13 / s);
+      set('--gap', near ? 4 : 4 / s);
+      set('--r1', 3 / s);
+      set('--r2', 5 / s);
+      set('--title', Math.min(150, Math.max(26, 14 / s)));
+    }
     here = near ? sectionAt(toWorld({ x: sz.w / 2, y: sz.h * 0.55 })) : null;
 
-    svg.querySelectorAll('[data-w]').forEach((p) => {
-      p.style.strokeWidth = (Number(p.getAttribute('data-w')) / s) + 'px';
-      const dash = p.getAttribute('data-dash');
-      if (dash) p.style.strokeDasharray = dash.split(' ').map((n) => n / s).join(' ');
-      if (p.dataset.a) p.style.opacity = !sel || p.dataset.a === sel || p.dataset.b === sel ? 1 : 0.2;
-    });
-    svg.querySelectorAll('[data-band]').forEach((p) => {
-      const on = here === p.getAttribute('data-band');
-      p.style.strokeWidth = ((on ? 10 : 4) / s) + 'px';
-      p.style.strokeDasharray = on ? 'none' : (3 / s) + ' ' + (9 / s);
-      p.style.strokeLinecap = 'round';
-      p.style.opacity = on ? 1 : 0.85;
-    });
+    /* толщина линий: перерисовка всей большой картинки, поэтому только когда карту отпустили */
+    if (drift(styled.lines) || styled.sel !== sel) {
+      styled.lines = s; styled.sel = sel;
+      svg.querySelectorAll('[data-w]').forEach((p) => {
+        p.style.strokeWidth = (Number(p.getAttribute('data-w')) / s) + 'px';
+        const dash = p.getAttribute('data-dash');
+        if (dash) p.style.strokeDasharray = dash.split(' ').map((n) => n / s).join(' ');
+        if (p.dataset.a) p.style.opacity = !sel || p.dataset.a === sel || p.dataset.b === sel ? 1 : 0.2;
+      });
+    }
+    if (styled.here !== here || drift(styled.band)) {
+      styled.here = here; styled.band = s;
+      svg.querySelectorAll('[data-band]').forEach((p) => {
+        const on = here === p.getAttribute('data-band');
+        p.style.strokeWidth = ((on ? 10 : 4) / s) + 'px';
+        p.style.strokeDasharray = on ? 'none' : (3 / s) + ' ' + (9 / s);
+        p.style.strokeLinecap = 'round';
+        p.style.opacity = on ? 1 : 0.85;
+      });
+    }
+    const top = eyeY() + 164;
     nodes.querySelectorAll('.ztitle').forEach((n) => {
       const at = TITLE_AT[n.dataset.sec], tx = view.x + at.x * s, ty = view.y + at.y * s;
       n.classList.toggle('here', n.dataset.sec === here);
       /* название, заехавшее под глаз и подпись, прячется, чтобы не наслаиваться */
       const half = Math.max(26, 14 / s) * s * 0.95;
-      n.style.visibility = ty > -60 && ty - half < eye.offsetTop + 164 && Math.abs(tx - sz.w / 2) < 190 ? 'hidden' : '';
+      const v = ty > -60 && ty - half < top && Math.abs(tx - sz.w / 2) < 190 ? 'hidden' : '';
+      if (n.style.visibility !== v) n.style.visibility = v;
     });
-    nodes.querySelectorAll('.node').forEach((n) => {
-      n.classList.toggle('sel', n.dataset.id === sel);
-      n.classList.toggle('lifted', !!carry && n.dataset.id === carry.id);
-      n.setAttribute('aria-pressed', String(n.dataset.id === sel));
-    });
+    const lifted = carry ? carry.id : null;
+    if (styled.nodeSel !== sel || styled.lifted !== lifted) {
+      styled.nodeSel = sel; styled.lifted = lifted;
+      nodes.querySelectorAll('.node').forEach((n) => {
+        n.classList.toggle('sel', n.dataset.id === sel);
+        n.classList.toggle('lifted', n.dataset.id === lifted);
+        n.setAttribute('aria-pressed', String(n.dataset.id === sel));
+      });
+    }
     status();
   }
   /* подпись под глазом и сам глаз */
@@ -1323,13 +1370,14 @@ const MapView = (function () {
     const near = view.s >= NEAR;
     const id = carry ? carry.id : sel;
     const t = id ? S.topics.get(id) : null;
-    $('place').textContent = carry && carry.hit ? 'Граница: раздел меняется в «Изменить тему»'
+    const say = carry && carry.hit ? 'Граница: раздел меняется в «Изменить тему»'
       : carry && t ? 'Двигаю: ' + t.title
       : t ? 'Смотрю на: ' + t.title
       : here ? 'Ты здесь: ' + SEC[here].name
       : near ? 'Между разделами'
       : moving ? 'Режим передвижения'
       : S.topics.size ? 'Вся карта · приблизь, чтобы видеть названия' : 'Вся карта';
+    if ($('place').textContent !== say) $('place').textContent = say;
     const p = id ? pos.get(id) : null;
     drawEye(p ? { x: view.x + p.x * view.s, y: view.y + p.y * view.s } : null);
   }
@@ -1337,7 +1385,7 @@ const MapView = (function () {
   /* ---------- глаз и луч ---------- */
   function drawEye(target) {
     const sz = size();
-    const E = { x: sz.w / 2, y: eye.offsetTop + 60 };
+    const E = { x: sz.w / 2, y: eyeY() + 60 };
     const aim = target || look;
     let ox = 0, oy = 0, f = 1, a = 0;
     if (aim) {
@@ -1349,9 +1397,10 @@ const MapView = (function () {
     }
     const n = (q) => Math.round(q * 100) / 100;
     iris.style.transform = 'translate(' + n(60 + ox) + 'px,' + n(60 + oy) + 'px) rotate(' + n(a) + 'deg) scale(' + n(f) + ',1) rotate(' + n(-a) + 'deg)';
-    $('idle').setAttribute('class', aim ? '' : 'idle');
+    const idle = aim ? '' : 'idle';
+    if ($('idle').getAttribute('class') !== idle) $('idle').setAttribute('class', idle);
+    if (!target) { if (beam.firstChild) beam.replaceChildren(); return; }
     beam.replaceChildren();
-    if (!target) return;
     const from = { x: E.x + ox, y: E.y + oy };
     const dx = target.x - from.x, dy = target.y - from.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
     const quad = (w, e) => [[from.x + nx * e, from.y + ny * e], [target.x + nx * w, target.y + ny * w], [target.x - nx * w, target.y - ny * w], [from.x - nx * e, from.y - ny * e]].map((q) => Math.round(q[0]) + ',' + Math.round(q[1])).join(' ');
@@ -1547,13 +1596,15 @@ const MapView = (function () {
       if (!dragged && Math.hypot(p.x - start.x, p.y - start.y) < 6) return;
       if (!dragged && stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
       dragged = true; touched = true; back = null;
-      setView(view.x + p.x - old.x, view.y + p.y - old.y, view.s, false);
+      startLive();
+      setView(view.x + p.x - old.x, view.y + p.y - old.y, view.s, false, true);
     } else {
       const d0 = Math.hypot(old.x - other.x, old.y - other.y), d1 = Math.hypot(p.x - other.x, p.y - other.y);
       const s = clamp(view.s * (d0 > 0 ? d1 / d0 : 1));
       const m0 = { x: (old.x + other.x) / 2, y: (old.y + other.y) / 2 }, m1 = { x: (p.x + other.x) / 2, y: (p.y + other.y) / 2 };
       dragged = true; touched = true; back = null;
-      setView(m1.x - (m0.x - view.x) * s / view.s, m1.y - (m0.y - view.y) * s / view.s, s, false);
+      startLive();
+      setView(m1.x - (m0.x - view.x) * s / view.s, m1.y - (m0.y - view.y) * s / view.s, s, false, true);
     }
     pointers.set(e.pointerId, p);
   });
@@ -1561,6 +1612,7 @@ const MapView = (function () {
     pointers.delete(e.pointerId);
     if (carry && e.pointerId === carry.pointerId) release(e.type === 'pointerup');
     else if (press && e.pointerId === press.pointerId) dropPress();
+    if (!pointers.size && live) endLive();
     setTimeout(() => { if (!pointers.size) dragged = false; }, 0);
   };
   stage.addEventListener('pointerup', lift);
@@ -1570,7 +1622,8 @@ const MapView = (function () {
   stage.addEventListener('wheel', (e) => {
     e.preventDefault();
     const p = point(e);
-    zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y, false);
+    if (!carry) { startLive(); endLive(180); }
+    zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y, false, !carry);
     if (carry) follow();
   }, { passive: false });
   /* переход по карте с клавиатуры: узел в фокусе должен быть виден */
@@ -1602,6 +1655,7 @@ const MapView = (function () {
   });
   window.addEventListener('resize', () => {
     if ($('map').hidden) return;
+    eyeTop = null;
     if (!touched) { const v = fitView(); setView(v.x, v.y, v.s, false); } else paint();
   });
 
@@ -1609,6 +1663,7 @@ const MapView = (function () {
     update: function () {
       if (carry || press) { stale = true; return; }
       stale = false;
+      eyeTop = null;
       draw();
       if (sel && !S.topics.has(sel)) sel = null;
       drawInfo();
@@ -1621,6 +1676,9 @@ const MapView = (function () {
       if (press) { clearTimeout(press.timer); press = null; }
       if (carry) { cancelAnimationFrame(carry.frame); stage.classList.remove('carrying'); carry = null; }
       hideQuick();
+      if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      clearTimeout(settleTimer);
+      if (live) { live = false; world.classList.remove('live'); document.body.classList.remove('panning'); }
       moving = false; trail = []; pointers = new Map();
     }
   };
