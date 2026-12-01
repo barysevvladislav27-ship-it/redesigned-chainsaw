@@ -1,0 +1,2427 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FF8A0A">
+<title>Моя учёба</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>
+/* Макет: оранжево-чёрные волны на главной и карте, кремовые страницы разделов и тем, одна колонка под телефон. */
+:root{
+--orange:#FF8A0A;--wave1:#F25C00;--wave2:#A63700;--wave3:#481600;--wave4:#080402;
+--ink:#1F0C00;--card:#170B04;--card2:#2A1408;--edge:#5A3018;
+--cream:#FFF4E0;--page:#FBEFDC;--paper:#FFF8EA;--beige:#EBD9BC;--muted:#6B4A33;--soft:#D9C3AE;
+--chem:#FF7596;--math:#FFE3A3;--phys:#FF9A2E;--yellow:#FFD23B;--red:#B3141D;--tagred:#FF5A4F;--mark:#FFE58A;
+--head:'Dela Gothic One','Golos Text',system-ui,sans-serif;
+--body:'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif;
+--hand:'Caveat','Golos Text',cursive;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 var(--body);-webkit-tap-highlight-color:transparent}
+body.on-wave{background:var(--orange)}
+body.locked{overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+a{color:inherit}
+:focus-visible{outline:3px solid #1B6BFF;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.grow{flex:1;min-width:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+/* волны */
+.waves{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#bg{position:fixed;z-index:0}
+.wl{position:absolute;left:-480px;top:0;width:3510px;height:116%;will-change:transform}
+.wl svg{display:block;width:100%;height:100%;filter:blur(18px);will-change:transform}
+.w1{animation:drift 22s linear infinite}.w1 svg{animation:swell 9s ease-in-out infinite alternate}
+.w2{animation:drift 31s linear infinite reverse}.w2 svg{animation:swell 12s ease-in-out -4s infinite alternate}
+.w3{animation:drift 26s linear infinite}.w3 svg{animation:swell 10s ease-in-out -7s infinite alternate}
+.w4{animation:drift 37s linear infinite reverse}.w4 svg{animation:swell 14s ease-in-out -2s infinite alternate}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(390px)}}
+@keyframes swell{from{transform:translateY(-18px)}to{transform:translateY(22px)}}
+.dots{position:absolute;inset:0;opacity:.22;background:radial-gradient(var(--ink) 1px,transparent 1.5px) 0 0/6px 6px}
+
+/* кнопки */
+.btn{min-height:46px;padding:0 20px;border:0;border-radius:8px 18px 10px 20px;background:var(--card);color:var(--paper);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.yellow{background:var(--yellow);color:var(--ink)}
+.btn.line{background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:23px;font-weight:600}
+.btn.light{background:var(--paper);color:var(--ink)}
+.btn.danger{background:transparent;color:var(--red);border:2px solid var(--red)}
+.btn.armed{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.small{min-height:44px;padding:0 15px;font-size:14px}
+.btn.wide{width:100%}
+.round{width:48px;height:48px;flex:none;padding:0;border:0;border-radius:12px 24px 14px 26px;background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;font-size:22px;text-decoration:none}
+
+/* нижнее меню */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.nav div{max-width:460px;margin:0 auto;display:flex;gap:6px;padding:7px;border-radius:14px 30px 16px 32px;background:#140A04;border:1px solid var(--edge);pointer-events:auto}
+.nav a{flex:1;height:46px;display:flex;align-items:center;justify-content:center;color:var(--cream);font-weight:500;text-decoration:none;white-space:nowrap}
+.nav a[aria-current=page]{background:var(--cream);color:var(--ink);font-weight:700;border-radius:8px 22px 10px 24px}
+
+#app{position:relative;z-index:1}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{padding-bottom:110px}
+
+/* главная */
+.home{position:relative;overflow:hidden;min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding-top:36px;padding-bottom:200px}
+.home-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:56px}
+.home-top h1{font:400 34px/1.2 var(--head);flex:1}
+.home-art{position:absolute;left:0;right:0;top:0;height:260px;pointer-events:none;overflow:hidden}
+.sec-grid{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 22px}
+.sec-card{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:178px;padding:18px 14px;background:var(--card);color:var(--cream);text-decoration:none;border:2px solid var(--c)}
+.sec-card.chem{grid-column:1/-1;min-height:168px;padding:22px;transform:rotate(-1.2deg);border-radius:10px 34px 14px 38px;box-shadow:7px 8px 0 var(--c)}
+.sec-card.math{transform:rotate(1.4deg);border-radius:30px 10px 34px 14px;box-shadow:-5px 7px 0 var(--c)}
+.sec-card.phys{transform:rotate(-1.6deg);border-radius:12px 32px 10px 30px;box-shadow:6px 7px 0 var(--c);margin-top:20px}
+.sec-mark{width:56px;height:52px;border-radius:48% 52% 44% 56%;background:var(--c);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+.sec-name{display:block;font:400 17px/1.25 var(--head);overflow-wrap:anywhere}
+.sec-card.chem .sec-name{font-size:28px}
+.sec-count{display:block;font-size:13px;color:var(--soft)}
+.home-line{position:absolute;left:50%;bottom:86px;width:390px;height:150px;transform:translateX(-50%);pointer-events:none}
+.burst{stroke-dasharray:90 1100;animation:burst 3.2s cubic-bezier(.75,0,.2,1) infinite}
+@keyframes burst{0%{stroke-dashoffset:90}100%{stroke-dashoffset:-1000}}
+.banner{position:relative;margin-bottom:24px;padding:14px 16px;border-radius:8px 20px 10px 22px;background:var(--cream);color:var(--ink);border:2px solid var(--ink);display:flex;flex-direction:column;gap:10px;font-size:14px}
+.page .banner{margin:20px 0 0}
+
+/* шапка внутренних страниц */
+.hero{position:relative;margin:8px max(8px,calc(50% - 360px)) 0;min-height:300px;border-radius:12px 28px 14px 30px;overflow:hidden;background:var(--orange);display:flex;flex-direction:column;padding:12px 12px 70px}
+.hero svg.art{position:absolute;right:0;top:40px;pointer-events:none}
+.pill{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:6px;border-radius:30px 14px 32px 16px;background:var(--page)}
+.pill .round{width:44px;height:44px;border-radius:22px}
+.pill b{flex:1;min-width:0;font-size:15px}
+.hero-body{position:relative;padding:24px 10px 0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;color:var(--paper)}
+.hero-title{font:400 62px/1.12 var(--head);max-width:100%}
+.hero-title.mid{font-size:38px}
+.hero-title.long{font-size:28px}
+.hero-body p{max-width:420px;font-weight:600;text-shadow:0 1px 8px var(--ink)}
+.hero-title{text-shadow:0 3px 0 rgba(31,12,0,.35)}
+
+.strip{position:relative;margin-top:-44px;padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;border-radius:14px;background:#4A2A16}
+@media (min-width:640px){.strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.strip button{min-height:60px;padding:4px;display:flex;align-items:center;gap:9px;border:0;background:transparent;color:var(--paper);text-align:left;min-width:0}
+.strip i{width:40px;height:40px;flex:none;border-radius:20px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:15px;color:var(--ink)}
+.strip b{display:block;font-size:13.5px}
+.strip small{display:block;font-size:12px;color:var(--soft)}
+
+.block{padding-top:46px;display:flex;flex-direction:column;gap:16px;scroll-margin-top:12px}
+.h2{font:400 28px/1.2 var(--head)}
+.h2.small{font-size:22px}
+.sub{color:var(--muted);font-size:14px}
+.seg{display:flex;gap:4px;padding:5px;border-radius:30px;background:var(--beige)}
+.seg button{flex:1;min-width:0;min-height:44px;padding:0 6px;border:0;border-radius:22px;background:transparent;font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.empty{padding:20px 18px;border:2px dashed var(--muted);border-radius:10px 24px 12px 26px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;color:var(--muted)}
+.empty b{color:var(--ink);font-size:16px}
+
+/* список тем */
+.tcard{display:flex;flex-direction:column;gap:7px;padding:16px 18px;border-radius:8px 22px 10px 24px;background:var(--card);color:var(--cream);border-left:0;box-shadow:5px 6px 0 var(--c);text-decoration:none}
+.tcard b{font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.tcard p{font-size:13.5px;color:var(--soft);overflow-wrap:anywhere}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:2px 9px;border-radius:5px 10px 6px 11px;background:var(--card2);border:1px solid var(--edge);font-size:12px;color:var(--cream)}
+.chip.hot{background:var(--tagred);border-color:var(--tagred);color:var(--ink);font-weight:600}
+</style>
+<style>
+/* маршрут */
+.route{padding:18px 0 16px;border-radius:14px 30px 16px 32px;background:var(--card);color:var(--paper)}
+.route > p{margin:0 18px 6px;font-size:14px}
+.route .progress{font-weight:700;color:var(--yellow)}
+.route .hint{margin-top:10px;text-align:center;font-size:12px;color:var(--soft)}
+.route-area{position:relative;width:100%;max-width:326px;margin:0 auto}
+.route-area svg{position:absolute;left:0;top:0}
+.spark{stroke-dasharray:18 122;animation:spark 1.4s linear infinite}
+@keyframes spark{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
+.dotbtn{position:absolute;width:44px;height:44px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center}
+.dotbtn i{width:32px;height:32px;border-radius:16px;border:3px solid var(--card);background:#C9A98A;color:var(--ink);font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center}
+.stepbtn{position:absolute;right:0;width:calc(100% - 124px);min-width:164px;height:74px;padding:0 12px;border-radius:10px 20px 12px 22px;border:1.5px solid var(--edge);background:var(--card2);color:var(--paper);text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.stepbtn b{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px}
+.stepbtn b span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.stepbtn small{font-size:12px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stepbtn.done{border-color:#FFC21A}
+.stepbtn.now{background:var(--paper);color:var(--ink);border:3px solid var(--yellow)}
+.dotbtn.done i{background:#FFC21A}
+.dotbtn.now i{background:var(--paper);border-color:var(--yellow)}
+.tag{flex:none;padding:1px 7px;transform:rotate(-3deg);border-radius:3px;background:var(--tagred);color:var(--ink);font-size:11px;font-weight:700;white-space:nowrap}
+.route .btn{display:flex;width:calc(100% - 36px);margin:8px 18px 0;min-height:54px}
+.route .more{display:block;margin:6px auto 0;min-height:44px;padding:0 18px;background:transparent;border:0;color:var(--yellow);font-weight:600;text-decoration:underline}
+
+/* определения преподавателя */
+.defs{position:relative;padding:20px 16px 16px;border-radius:8px 22px 10px 24px;border:3px solid var(--red);background:#FFF9EE;box-shadow:6px 7px 0 var(--red);display:flex;flex-direction:column;gap:14px;margin-right:6px;scroll-margin-top:12px}
+.stamp{align-self:flex-start;padding:4px 12px;transform:rotate(-3deg);border:2.5px solid var(--red);border-radius:5px 9px 4px 10px;color:var(--red);font-size:13px;font-weight:700}
+.defs h3{font-size:20px;line-height:1.3}
+.hand{font:600 22px/1.15 var(--hand);color:var(--red)}
+.def{padding-top:14px;border-top:2px dashed #D9B99A;display:flex;flex-direction:column;gap:8px}
+.def b{font-size:16px;overflow-wrap:anywhere}
+.def-text{min-height:48px;font-size:15px;line-height:1.6}
+.def-text mark{background:var(--mark);color:var(--ink);padding:1px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.def-text.none{color:var(--muted);font-style:italic}
+.bars{min-height:48px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.bars i{height:16px;width:96%;border-radius:3px 9px 4px 8px;background:var(--ink)}
+.bars i+i{width:68%;border-radius:8px 3px 9px 4px}
+.meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+
+/* записи */
+.note{padding:15px 16px;border-radius:8px 20px 10px 22px;background:var(--beige);display:flex;flex-direction:column;gap:9px;min-width:0}
+.note b{font-size:16px;overflow-wrap:anywhere}
+.clamp{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.media{margin-top:46px;padding:24px 14px 18px;border-radius:14px 30px 16px 32px;background:#FF7A0A;display:flex;flex-direction:column;gap:16px;scroll-margin-top:12px}
+.track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.mcard{flex:none;width:176px;min-height:236px;padding:13px;border-radius:10px 20px 12px 22px;background:var(--ink);color:var(--paper);display:flex;flex-direction:column;justify-content:space-between;gap:10px;scroll-snap-align:start}
+.mcard .open{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:0;border:0;background:transparent;color:inherit;text-align:left;text-decoration:none}
+.mcard em{align-self:flex-start;padding:3px 10px;border-radius:10px;background:var(--yellow);color:var(--ink);font-style:normal;font-size:12px;font-weight:700}
+.mcard em.video{background:var(--phys)}
+.play{align-self:center;width:54px;height:54px;border-radius:27px;border:2px solid var(--paper);display:flex;align-items:center;justify-content:center}
+.mcard b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;overflow-wrap:anywhere}
+.mcard small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;color:#E8D3BE;overflow-wrap:anywhere}
+.mcard .edit{align-self:flex-start;min-height:36px;padding:0;border:0;background:transparent;color:#E8D3BE;font-size:12px;text-decoration:underline}
+.arrows{display:flex;justify-content:flex-end;gap:10px}
+.arrows button{width:46px;height:46px;border:0;border-radius:23px;background:var(--paper);font-size:22px;padding:0}
+
+.hw-photo{position:relative;height:166px;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--card2);width:100%;display:block;text-align:left}
+.hw-photo svg{position:absolute;right:0;top:0}
+.hw-photo span{position:absolute;left:0;bottom:0;width:214px;padding:14px 14px 0 0;border-radius:0 16px 0 0;background:var(--page);font-size:12px;font-weight:600;line-height:1.45;color:var(--muted)}
+.line-field{display:flex;flex-direction:column;font-size:13px;font-weight:600;color:var(--muted)}
+.line-field input{height:44px;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:transparent;font-size:16px;padding:0;min-width:0}
+.item{display:flex;gap:10px;align-items:flex-start;padding:13px 14px 13px 6px;border-radius:8px 18px 10px 20px;background:var(--paper);border:1.5px solid var(--beige);min-width:0}
+.item.isdone .item-title{text-decoration:line-through;color:var(--muted)}
+.item-title{font-weight:700;overflow-wrap:anywhere}
+.tick{width:44px;height:44px;flex:none;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center}
+.tick i{width:28px;height:28px;border-radius:7px 11px 8px 12px;border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700}
+.tick[aria-pressed=true] i{background:var(--yellow)}
+.unclear{padding:6px 9px;border-radius:6px;background:var(--mark);font-size:13.5px}
+.linkbtn{min-height:44px;padding:0;border:0;background:transparent;text-decoration:underline;font-size:13px;color:var(--muted);align-self:flex-start;display:inline-flex;align-items:center}
+
+.link-row{display:flex;gap:8px;align-items:stretch}
+.link-row a{flex:1;min-width:0;padding:11px 14px;border-radius:8px 18px 10px 20px;background:var(--card);color:var(--cream);text-decoration:none;box-shadow:4px 4px 0 var(--c);overflow-wrap:anywhere}
+.link-row a small{display:block;font-size:12.5px;color:var(--soft)}
+
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumb{position:relative;width:76px;height:76px}
+.thumb > button{width:100%;height:100%;padding:0;border:2px solid var(--ink);border-radius:8px 14px 9px 15px;overflow:hidden;background:var(--beige)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .x{position:absolute;right:-8px;top:-8px;width:30px;height:30px;border-radius:15px;border:2px solid var(--paper);background:var(--red);color:#fff;font-size:16px;line-height:1}
+
+/* шторка с формой */
+.shade{position:fixed;inset:0;z-index:40;background:rgba(14,6,0,.66);display:flex;align-items:flex-end;justify-content:center;padding-top:calc(24px + env(safe-area-inset-top,0px))}
+@media (min-width:700px){.shade{align-items:center;padding-bottom:24px}}
+.sheet{width:100%;max-width:620px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--page);border-radius:18px 30px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+@media (min-width:700px){.sheet{border-radius:18px 30px 16px 32px}}
+.sheet-head{display:flex;gap:10px;align-items:flex-start}
+.sheet-head h2{flex:1;min-width:0;font:400 21px/1.3 var(--head);padding-top:8px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
+.field input,.field textarea,.field select{width:100%;min-height:46px;padding:10px 12px;border:2px solid var(--ink);border-radius:8px 14px 9px 15px;background:#fff;color:var(--ink);font-size:16px;font-weight:400}
+.field textarea{min-height:110px;resize:vertical;line-height:1.5}
+.field textarea.tall{min-height:230px}
+.field small{font-weight:400}
+.field.check{flex-direction:row;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:15px}
+.field.check input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--red)}
+.error{color:var(--red);font-weight:600;font-size:14px}
+.sheet-foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.ask{padding:12px;border:2px solid var(--red);border-radius:10px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.hit{display:flex;flex-direction:column;gap:2px;padding:11px 14px;border-radius:8px 16px 9px 17px;background:var(--paper);border:1.5px solid var(--beige);text-decoration:none;overflow-wrap:anywhere}
+.hit small{color:var(--muted);font-size:12.5px}
+.light-box{position:fixed;inset:0;z-index:50;background:#0B0400;overflow:auto;display:flex;padding:calc(64px + env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}
+.light-box img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
+.light-box.big img{max-width:none;max-height:none;width:220%;cursor:zoom-out}
+.light-box .round{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));background:var(--cream);color:var(--ink)}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:60;max-width:460px;margin:0 auto;padding:12px 16px;border-radius:8px 18px 10px 20px;background:var(--ink);color:var(--cream);border:2px solid var(--yellow);font-size:14px;font-weight:600}
+
+@media (prefers-reduced-motion:reduce){.wl,.wl svg,.burst,.spark,.float,.blink,.idle{animation:none!important}.world.smooth{transition:none!important}}
+</style>
+<style>
+/* карта */
+#map{position:fixed;inset:0;z-index:2;overflow:hidden;color:var(--cream)}
+.stage{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.stage.carrying,.stage.carrying .node{cursor:grabbing}
+.world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;--dot:22px;--lab:20px;--gap:4px;--r1:8px;--r2:14px;--title:40px;--hit:44px}
+.world.smooth{transition:transform .5s ease}
+.world svg{position:absolute;left:0;top:0;overflow:visible}
+.node{position:absolute;width:var(--hit);height:var(--hit);margin:calc(var(--hit) / -2) 0 0 calc(var(--hit) / -2);padding:0;border:0;background:transparent;overflow:visible;color:var(--cream)}
+.node i{position:absolute;left:50%;top:50%;width:var(--dot);height:var(--dot);transform:translate(-50%,-50%);border-radius:50%;background:var(--c);box-shadow:0 0 0 4px #140802}
+.node span{position:absolute;left:50%;top:calc(50% + var(--dot) / 2 + var(--gap));transform:translateX(-50%);visibility:hidden;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 .35em;border-radius:.3em;background:#140802;font-size:var(--lab);font-weight:600;line-height:1.35}
+.world.labels .node span{visibility:visible}
+.node.sel{z-index:2}
+.node.sel i{box-shadow:0 0 0 var(--r1) #140802,0 0 0 var(--r2) #FFF8C4}
+.node.sel span{visibility:visible;background:var(--yellow);color:var(--ink)}
+/* режим передвижения: вокруг каждой темы пунктирное кольцо */
+.world.moving .node{cursor:grab}
+.world.moving .node i::after{content:'';position:absolute;left:50%;top:50%;width:calc(var(--dot) + var(--r2) * 2.4);height:calc(var(--dot) + var(--r2) * 2.4);transform:translate(-50%,-50%);box-sizing:border-box;border:calc(var(--r1) * .75) dashed var(--cream);border-radius:50%}
+/* тема в руке: подпись сверху, чтобы палец её не закрывал */
+.node.lifted{z-index:3}
+.node.lifted i{transform:translate(-50%,-50%) scale(1.35);box-shadow:0 0 0 var(--r1) #140802,0 0 0 var(--r2) var(--yellow),0 calc(var(--r2) * 2.6) 0 var(--r1) rgba(10,4,0,.4)}
+.node.lifted span{visibility:visible;top:auto;bottom:calc(50% + var(--dot) + var(--r2) * 2.4);background:var(--yellow);color:var(--ink)}
+.ztitle{position:absolute;transform:translate(-50%,-50%) rotate(var(--tilt,-1.5deg));padding:.25em .5em;border:0;border-radius:.15em .4em .2em .45em;background:var(--c);color:var(--ink);font-family:var(--head);font-size:var(--title);line-height:1.3;white-space:nowrap}
+.ztitle.here{box-shadow:0 0 0 var(--r1) var(--ink),0 0 0 var(--r2) var(--yellow)}
+.zempty{position:absolute;transform:translate(-50%,-50%);font-size:var(--lab);color:var(--soft);white-space:nowrap;pointer-events:none}
+#beam{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.eye-wrap{position:absolute;left:calc(50% - 60px);top:calc(48px + env(safe-area-inset-top,0px));width:120px;height:120px;pointer-events:none}
+.float{animation:bob 3.4s ease-in-out infinite alternate}
+.blink{animation:blink 5.5s linear infinite;transform-origin:60px 60px}
+.idle{animation:wander 9s ease-in-out infinite}
+@keyframes bob{from{transform:translateY(-3px)}to{transform:translateY(4px)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes wander{0%,18%{transform:translate(0,0)}24%,40%{transform:translate(-9px,2px)}48%,66%{transform:translate(8px,-3px)}74%,90%{transform:translate(2px,7px)}100%{transform:translate(0,0)}}
+#iris{transition:transform .45s cubic-bezier(.3,1.35,.5,1)}
+.place{position:absolute;left:16px;right:16px;top:calc(176px + env(safe-area-inset-top,0px));display:flex;justify-content:center;pointer-events:none}
+.place span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 14px;transform:rotate(-1.2deg);border-radius:4px 12px 5px 13px;background:var(--ink);color:var(--yellow);font-size:13px;font-weight:600}
+.zoom{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(24px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px}
+.zoom .round{width:46px;height:46px}
+#mapadd{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));border:2px solid var(--ink)}
+#movebtn{position:absolute;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));gap:8px;border:2px solid var(--yellow);background:var(--ink);color:var(--cream)}
+.movebar{position:absolute;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:460px;margin:0 auto;padding:12px 14px 14px;border:2px dashed var(--yellow);border-radius:10px 26px 12px 28px;background:var(--ink);display:flex;flex-direction:column;gap:10px}
+.movebar[hidden]{display:none}
+.movebar p{margin:0;font-size:13.5px}
+.movebar div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+.movebar .btn.line{color:var(--cream);border-color:var(--cream)}
+.movebar .btn:disabled{opacity:.4}
+.info{position:absolute;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:460px;max-height:40%;overflow:auto;margin:0 auto;padding:14px 52px 16px 18px;border-radius:10px 26px 12px 28px;background:var(--ink);border:2px solid var(--yellow);display:flex;flex-direction:column;gap:6px}
+.info em{font-style:normal;font-size:12px;font-weight:600;color:var(--yellow)}
+.info h2{font:400 17px/1.35 var(--head)}
+.info p{font-size:13px;overflow-wrap:anywhere}
+.info .btn{align-self:flex-start;flex:none;margin-top:4px}
+.info .close{position:absolute;right:6px;top:6px;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--cream);font-size:24px}
+</style>
+
+<div id="bg" class="waves" aria-hidden="true" hidden></div>
+<main id="app"></main>
+
+<div id="map" hidden>
+  <div class="stage" id="stage">
+    <div class="world" id="world"><svg id="mapsvg" width="1" height="1" aria-hidden="true"></svg><div id="mapnodes"></div></div>
+  </div>
+  <svg id="beam" aria-hidden="true"></svg>
+  <div class="eye-wrap float" id="eye" aria-hidden="true">
+    <svg width="120" height="120" viewBox="0 0 120 120" style="overflow:visible">
+      <defs>
+        <radialGradient id="g-ball" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#FFFDF6"/><stop offset="0.55" stop-color="#F1E3CF"/><stop offset="0.85" stop-color="#B98F74"/><stop offset="1" stop-color="#5A3022"/></radialGradient>
+        <radialGradient id="g-iris" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFF3A0"/><stop offset="0.45" stop-color="#FFB000"/><stop offset="0.82" stop-color="#E84A00"/><stop offset="1" stop-color="#3A0D00"/></radialGradient>
+        <clipPath id="g-clip"><circle cx="60" cy="60" r="44"/></clipPath>
+      </defs>
+      <g class="blink">
+        <circle cx="63" cy="65" r="46" fill="#140802" opacity="0.55"/>
+        <circle cx="60" cy="60" r="44" fill="url(#g-ball)"/>
+        <g clip-path="url(#g-clip)"><g id="idle" class="idle"><g id="iris" style="transform:translate(60px,60px)">
+          <circle r="22" fill="url(#g-iris)"/>
+          <circle r="16" fill="none" stroke="#7A2400" stroke-width="7" stroke-dasharray="1.5 3.4" opacity="0.7"/>
+          <circle r="9.5" fill="#0B0301"/>
+        </g></g></g>
+        <ellipse cx="45" cy="42" rx="11" ry="7" fill="#FFFFFF" opacity="0.9" transform="rotate(-32 45 42)"/>
+        <circle cx="74" cy="76" r="3.5" fill="#FFFFFF" opacity="0.55"/>
+        <circle cx="60" cy="60" r="45" fill="none" stroke="#140802" stroke-width="3.5"/>
+        <path d="M10 50 C24 10 92 2 112 46" fill="none" stroke="#140802" stroke-width="7" stroke-linecap="round"/>
+        <path d="M22 22 L12 8 M46 11 L42 -4 M74 10 L80 -4 M98 24 L110 12" fill="none" stroke="#140802" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+  <div class="place" aria-live="polite"><span id="place">Вся карта</span></div>
+  <div class="zoom">
+    <button type="button" class="round" id="zin" aria-label="Приблизить">+</button>
+    <button type="button" class="round" id="zout" aria-label="Отдалить">−</button>
+    <button type="button" class="round" id="zfit" aria-label="Показать всю карту"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <button type="button" class="btn" id="movebtn" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Двигать темы</button>
+  <button type="button" class="btn yellow" id="mapadd">+ Тема</button>
+  <div class="movebar" id="movebar" aria-live="polite" hidden>
+    <p id="movetext"></p>
+    <div><button type="button" class="btn line small" id="moveundo">Отменить</button><button type="button" class="btn yellow small" id="movedone">Готово</button></div>
+  </div>
+  <div class="info" id="info" aria-live="polite" hidden></div>
+</div>
+
+<nav class="nav" aria-label="Разделы приложения"><div>
+  <a href="#home" id="nav-home">Главная</a>
+  <a href="#map" id="nav-map">Карта тем</a>
+  <a href="#exam" id="nav-exam">Зачёт</a>
+</div></nav>
+
+<div id="layers"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script>
+(function () {
+'use strict';
+
+const SEC = {
+  chem: { name: 'Химия', color: '#FF7596', fill: '#2A0912', mark: 'H₂O' },
+  math: { name: 'Математика', color: '#FFE3A3', fill: '#241A07', mark: '∫' },
+  phys: { name: 'Физика', color: '#FF9A2E', fill: '#2A1002', mark: 'F' }
+};
+const SEC_IDS = ['chem', 'math', 'phys'];
+const STEPS = [
+  { key: 'notes', title: 'Конспект', kinds: ['note'], target: 'm-notes' },
+  { key: 'video', title: 'Видео', kinds: ['video'], target: 'm-media' },
+  { key: 'breakdown', title: 'Разбор', kinds: ['breakdown'], target: 'm-media' },
+  { key: 'hw', title: 'Домашка', kinds: ['hw'], target: 'm-hw' },
+  { key: 'check', title: 'Проверка', kinds: ['def'], target: 'm-defs' }
+];
+
+const S = {
+  db: null, assets: null, downloads: null,
+  status: 'loading',            // loading | ok | off | error
+  slow: false,
+  got: { topics: false, content: false },
+  topics: new Map(), content: new Map(),
+  route: { view: 'home', arg: '' },
+  ui: { routeMode: 't', routeAll: false, shown: {}, open: {}, hwDraft: {}, exam: { sec: 'all', mode: 'defs', type: 'all', skip: [], current: null, reveal: false }, filter: '' },
+  urls: {}, pendingRender: false, renderedKey: ''
+};
+
+/* ---------- мелочи ---------- */
+const $ = (id) => document.getElementById(id);
+const str = (v) => (typeof v === 'string' ? v : '');
+const num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
+const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+const clone = (v) => JSON.parse(JSON.stringify(v));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const goodId = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(id);
+const bytes = (v) => new TextEncoder().encode(JSON.stringify(v)).length;
+
+function plural(n, one, few, many) {
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return n + ' ' + one;
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return n + ' ' + few;
+  return n + ' ' + many;
+}
+const topicsWord = (n) => (n ? plural(n, 'тема', 'темы', 'тем') : 'пока нет тем');
+
+function safeUrl(raw) {
+  let s = str(raw).trim();
+  if (!s || /\s/.test(s)) return '';
+  if (/^http:\/\//i.test(s)) s = 'https://' + s.slice(7);
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = 'https://' + s;
+  try {
+    const u = new URL(s);
+    return u.protocol === 'https:' && u.hostname.includes('.') ? u.href : '';
+  } catch (e) { return ''; }
+}
+function dateRu(iso) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(str(iso));
+  return m ? m[3] + '.' + m[2] + '.' + m[1] : str(iso);
+}
+function lsGet(k) { try { return localStorage.getItem('study:' + k); } catch (e) { return null; } }
+function lsSet(k, v) { try { if (v === null) localStorage.removeItem('study:' + k); else localStorage.setItem('study:' + k, v); } catch (e) { /* только удобство */ } }
+
+/* ---------- построение элементов (текст всегда вставляется как текст) ---------- */
+function h(tag, props) {
+  const el = document.createElement(tag);
+  for (const k in props || {}) {
+    const v = props[k];
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'style') el.style.cssText = v;
+    else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+    else if (k === 'value' || k === 'checked') el[k] = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  if (tag === 'button' && !(props && props.type)) el.type = 'button';
+  for (let i = 2; i < arguments.length; i++) add(el, arguments[i]);
+  return el;
+}
+function add(el, kid) {
+  if (kid === null || kid === undefined || kid === false) return;
+  if (Array.isArray(kid)) kid.forEach((k) => add(el, k));
+  else el.appendChild(typeof kid === 'object' ? kid : document.createTextNode(String(kid)));
+}
+/* только для постоянных рисунков из этого файла, без данных пользователя */
+function art(markup) {
+  const t = document.createElement('template');
+  t.innerHTML = markup.trim();
+  return t.content.firstChild;
+}
+const ICON = {
+  back: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  search: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  save: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
+  play: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>'
+};
+
+/* ---------- волны ---------- */
+function wavePath(y, amp, height) {
+  let d = 'M0 ' + y;
+  for (let x = 0; x < 3510; x += 390) {
+    d += ' C' + (x + 98) + ' ' + (y - amp) + ' ' + (x + 292) + ' ' + (y + amp) + ' ' + (x + 390) + ' ' + y;
+  }
+  return d + ' L3510 ' + height + ' L0 ' + height + ' Z';
+}
+function waves(host, height, layers) {
+  layers.forEach((l, i) => {
+    host.appendChild(art('<div class="wl w' + (i + 1) + '"><svg viewBox="0 0 3510 ' + height + '" preserveAspectRatio="none"><path fill="' + l[2] + '" d="' + wavePath(l[0], l[1], height) + '"/></svg></div>'));
+  });
+  host.appendChild(h('div', { class: 'dots' }));
+  return host;
+}
+
+/* ---------- сообщения ---------- */
+let toastTimer = 0;
+function toast(text) {
+  const el = $('toast');
+  el.textContent = text;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 4500);
+}
+function errorText(e) {
+  const c = e && e.code;
+  if (c === 'quota_exceeded' || c === 'quota_or_state') return 'Хранилище заполнено. Удали ненужное и попробуй снова.';
+  if (c === 'resource_exhausted' || c === 'rate_limited') return 'Слишком много действий подряд. Подожди немного и повтори.';
+  if (c === 'invalid_argument') return 'Не получилось сохранить. Возможно, текст слишком длинный.';
+  if (c === 'revoked' || c === 'not_granted') return 'Пропал доступ к сохранению. Обнови страницу.';
+  if (c === 'too_large') return 'Файл слишком большой.';
+  return 'Не сохранилось. Проверь интернет и попробуй ещё раз.';
+}
+function withTimeout(p, ms) {
+  return new Promise((res, rej) => {
+    const t = setTimeout(() => rej({ code: 'unavailable' }), ms);
+    p.then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); });
+  });
+}
+/* любая запись идёт через attempt: true — сохранено, false — нет (сообщение уже показано) */
+async function attempt(fn) {
+  if (!S.db) { toast('Сохранение сейчас недоступно, поэтому ничего не записано.'); return false; }
+  try { await withTimeout(fn(), 15000); return true; } catch (first) {
+    let e = first;
+    if (e && e.code === 'unavailable') {
+      await sleep(700 + Math.random() * 600);
+      try { await withTimeout(fn(), 15000); return true; } catch (second) { e = second; }
+    }
+    toast(errorText(e));
+    return false;
+  }
+}
+
+/* ---------- разбор того, что пришло из хранилища ---------- */
+const KINDS = ['def', 'note', 'breakdown', 'video', 'hw', 'question'];
+const TOO_BIG = 250000;
+
+function normTopic(id, raw) {
+  const d = obj(raw);
+  return {
+    id: id,
+    section: SEC[d.section] ? d.section : 'chem',
+    title: str(d.title).trim() || 'Без названия',
+    about: str(d.about),
+    slot: Number.isInteger(d.slot) && d.slot >= 0 && d.slot < 5000 ? d.slot : 0,
+    pos: normPos(d.pos),
+    links: obj(d.links),
+    steps: obj(d.steps),
+    example: d.example === true,
+    created: num(d.created)
+  };
+}
+function normItems(raw) {
+  const items = obj(obj(raw).items), out = {};
+  for (const k in items) {
+    const v = items[k];
+    if (goodId(k) && v && KINDS.indexOf(v.kind) >= 0) out[k] = v;
+  }
+  return out;
+}
+
+/* ---------- выборки ---------- */
+const byAge = (a, b) => num(a.created) - num(b.created) || a.id.localeCompare(b.id);
+function topicList(section) {
+  return Array.from(S.topics.values()).filter((t) => !section || t.section === section).sort(byAge);
+}
+function itemsOf(tid, kind) {
+  const m = S.content.get(tid) || {};
+  return Object.keys(m).map((id) => Object.assign({}, m[id], { id: id })).filter((x) => !kind || x.kind === kind).sort(byAge);
+}
+const itemOf = (tid, iid) => itemsOf(tid).find((x) => x.id === iid) || null;
+const photoIds = (it) => (it && Array.isArray(it.photos) ? it.photos.filter(goodId) : []);
+const photoUrl = (id) => (S.assets && S.assets.urlFor && S.assets.urlFor(id)) || S.urls[id] || '/_blob/' + id;
+
+function allLinks() {
+  const seen = new Map();
+  topicList().forEach((t) => {
+    for (const o in t.links) {
+      if (!t.links[o] || !S.topics.has(o) || o === t.id) continue;
+      const key = t.id < o ? t.id + '|' + o : o + '|' + t.id;
+      if (!seen.has(key)) seen.set(key, { a: t.id, b: o, why: str(obj(t.links[o]).why) });
+    }
+  });
+  return Array.from(seen.values());
+}
+function linksOf(tid) {
+  return allLinks().filter((l) => l.a === tid || l.b === tid).map((l) => ({ id: l.a === tid ? l.b : l.a, why: l.why }));
+}
+function stats(tid) {
+  const all = itemsOf(tid);
+  const of = (k) => all.filter((x) => x.kind === k);
+  return {
+    def: of('def').length, defLearned: of('def').filter((x) => x.learned === true).length,
+    note: of('note').length, video: of('video').length, breakdown: of('breakdown').length,
+    hw: of('hw').length, hwOpen: of('hw').filter((x) => x.done !== true).length,
+    question: of('question').length, qLearned: of('question').filter((x) => x.learned === true).length
+  };
+}
+function nextSlot(section) {
+  const used = new Set(topicList(section).map((t) => t.slot));
+  let k = 0;
+  while (used.has(k)) k++;
+  return k;
+}
+
+/* ---------- где стоят темы на карте ---------- */
+/* отсчёт идёт от точки, где сходятся три раздела: химия выше, математика ниже слева, физика ниже справа */
+const HOME = { chem: { x: 0, y: -640 }, math: { x: -620, y: 640 }, phys: { x: 620, y: 640 } };
+const TITLE_AT = { chem: { x: 0, y: -1060 }, math: { x: -620, y: 1060 }, phys: { x: 620, y: 1060 } };
+const CELL_W = 260, CELL_H = 180, FAR = 6000, EDGE_GAP_X = 150, EDGE_GAP_Y = 130;
+
+function normPos(v) {
+  const p = obj(v);
+  const fine = (n) => typeof n === 'number' && isFinite(n) && Math.abs(n) <= 20000;
+  return fine(p.x) && fine(p.y) ? { x: p.x, y: p.y } : null;
+}
+/* тема не может уехать из своего раздела */
+function clampPos(sec, p) {
+  const lim = (v, a, b) => Math.round(Math.min(b, Math.max(a, v)));
+  if (sec === 'chem') return { x: lim(p.x, -FAR, FAR), y: lim(p.y, -FAR, -EDGE_GAP_Y) };
+  return { x: sec === 'math' ? lim(p.x, -FAR, -EDGE_GAP_X) : lim(p.x, EDGE_GAP_X, FAR), y: lim(p.y, EDGE_GAP_Y, FAR) };
+}
+function idHash(id) {
+  let n = 7;
+  for (let i = 0; i < id.length; i++) n = (n * 31 + id.charCodeAt(i)) >>> 0;
+  return n;
+}
+/* небольшой сдвиг, чтобы темы не стояли по линейке */
+function jitterOf(id) {
+  const n = idHash(id);
+  return { x: (n % 41) - 20, y: ((n >>> 8) % 37) - 18 };
+}
+/* клетки по квадратной спирали */
+function spiral(k) {
+  let x = 0, y = 0, dx = 1, dy = 0, len = 1, step = 0, turns = 0;
+  for (let i = 0; i < k; i++) {
+    x += dx; y += dy; step++;
+    if (step === len) {
+      step = 0;
+      const t = dx; dx = -dy; dy = t;
+      turns++;
+      if (turns % 2 === 0) len++;
+    }
+  }
+  return [x, y];
+}
+/* ближайшая свободная клетка вокруг точки: внутри раздела, не под названием и не поверх другой темы */
+function findSpot(sec, center, taken, from, jitter) {
+  const title = TITLE_AT[sec];
+  for (let k = from; k < from + 1500; k++) {
+    const c = spiral(k);
+    const p = { x: Math.round(center.x + c[0] * CELL_W + jitter.x), y: Math.round(center.y + c[1] * CELL_H + jitter.y) };
+    const q = clampPos(sec, p);
+    if (q.x !== p.x || q.y !== p.y) continue;
+    if (Math.abs(p.x - title.x) < 390 && Math.abs(p.y - title.y) < 130) continue;
+    if (taken.some((o) => Math.abs(o.x - p.x) < 200 && Math.abs(o.y - p.y) < 130)) continue;
+    return p;
+  }
+  return clampPos(sec, center);
+}
+/* места, которые уже перетащили, но хранилище ещё не подтвердило */
+const pendingPos = new Map();
+const savedPos = (t) => pendingPos.get(t.id) || t.pos;
+function placeTopics() {
+  const out = new Map(), taken = { chem: [], math: [], phys: [] }, loose = [];
+  const put = (t, p) => { out.set(t.id, p); taken[t.section].push(p); };
+  topicList().forEach((t) => {
+    const p = savedPos(t);
+    if (p) put(t, clampPos(t.section, p)); else loose.push(t);
+  });
+  /* темы без сохранённого места (созданные раньше) встают вокруг середины своего раздела */
+  loose.forEach((t) => put(t, findSpot(t.section, HOME[t.section], taken[t.section], t.slot, jitterOf(t.id))));
+  return out;
+}
+function freeSpot(section, id, near) {
+  const placed = placeTopics();
+  const taken = topicList(section).filter((t) => t.id !== id).map((t) => placed.get(t.id));
+  return findSpot(section, near ? clampPos(section, near) : HOME[section], taken, 0, near ? { x: 0, y: 0 } : jitterOf(id));
+}
+
+/* ---------- запись ---------- */
+/* два быстрых нажатия не должны писать в один документ одновременно */
+const chains = new Map();
+function inTurn(path, fn) {
+  const next = (chains.get(path) || Promise.resolve()).catch(() => {}).then(() => withTimeout(fn(), 15000));
+  chains.set(path, next);
+  next.catch(() => {}).then(() => { if (chains.get(path) === next) chains.delete(path); });
+  return next;
+}
+function ref(path) {
+  return {
+    get: () => S.db.doc(path).get(),
+    set: (v) => inTurn(path, () => S.db.doc(path).set(v)),
+    update: (v) => inTurn(path, () => S.db.doc(path).update(v)),
+    delete: () => inTurn(path, () => S.db.doc(path).delete())
+  };
+}
+async function createTopic(data) {
+  const id = newId(), now = Date.now();
+  const doc = { section: data.section, title: data.title, about: data.about || '', slot: nextSlot(data.section), pos: freeSpot(data.section, id, data.near), links: {}, steps: {}, example: false, created: now, updated: now };
+  const ok = await attempt(async () => {
+    await ref('content/' + id).set({ items: {} });
+    await ref('topics/' + id).set(doc);
+  });
+  return ok ? id : null;
+}
+function updateTopic(id, patch) {
+  return attempt(() => ref('topics/' + id).update(Object.assign({ updated: Date.now() }, patch)));
+}
+/* новое место видно сразу; если сохранить не вышло, тема вернётся туда, где записана */
+async function moveTopic(id, pos) {
+  pendingPos.set(id, pos);
+  const ok = await updateTopic(id, { pos: pos });
+  if (pendingPos.get(id) === pos) {
+    pendingPos.delete(id);
+    const t = S.topics.get(id);
+    if (ok && t) t.pos = pos;
+  }
+  return ok;
+}
+/* map: ключ записи -> новые поля или null, если запись удаляется */
+async function putItems(tid, map) {
+  const merged = Object.assign({}, S.content.get(tid) || {});
+  for (const k in map) merged[k] = map[k] === null ? null : Object.assign({}, merged[k], map[k]);
+  if (bytes({ items: merged }) > TOO_BIG) {
+    toast('В этой теме накопилось слишком много текста. Заведи ещё одну тему и продолжи в ней.');
+    return false;
+  }
+  return attempt(async () => {
+    const doc = ref('content/' + tid);
+    if (S.content.has(tid)) { await doc.update({ items: map }); return; }
+    const snap = await doc.get();
+    if (snap.exists) await doc.update({ items: map }); else await doc.set({ items: map });
+  });
+}
+function patchItem(tid, iid, patch) {
+  return putItems(tid, { [iid]: Object.assign({ updated: Date.now() }, patch) });
+}
+function dropPhotos(ids) {
+  if (!S.assets) return;
+  ids.forEach((id) => { S.assets.delete(id).catch(() => {}); });
+}
+async function removeItem(tid, iid) {
+  const photos = photoIds(itemOf(tid, iid));
+  const ok = await putItems(tid, { [iid]: null });
+  if (ok) dropPhotos(photos);
+  return ok;
+}
+async function deleteTopic(id) {
+  const photos = itemsOf(id).reduce((a, x) => a.concat(photoIds(x)), []);
+  const linked = topicList().filter((t) => t.links[id]);
+  const ok = await attempt(async () => {
+    for (const t of linked) await ref('topics/' + t.id).update({ links: { [id]: null } });
+    await ref('topics/' + id).delete();
+    await ref('content/' + id).delete();
+  });
+  if (ok) dropPhotos(photos);
+  return ok;
+}
+function setLink(a, b, why) {
+  return attempt(async () => {
+    const B = S.topics.get(b);
+    if (B && B.links[a]) await ref('topics/' + b).update({ links: { [a]: null } });
+    await ref('topics/' + a).update({ links: { [b]: { why: why } } });
+  });
+}
+function removeLink(a, b) {
+  return attempt(async () => {
+    const A = S.topics.get(a), B = S.topics.get(b);
+    if (A && A.links[b]) await ref('topics/' + a).update({ links: { [b]: null } });
+    if (B && B.links[a]) await ref('topics/' + b).update({ links: { [a]: null } });
+  });
+}
+
+/* ---------- подключение ---------- */
+let slowTimer = 0;
+const fresh = {};
+function connect() {
+  /* на GitHub записи отдаёт cloud.js (Supabase), внутри Claude — само окно Claude */
+  const host = window.studyCloud || window.claude;
+  const use = (name) => (host && host.use ? host.use(name).catch(() => null) : Promise.resolve(null));
+  use('db').then((db) => {
+    if (!db) { S.status = 'off'; render(); return; }
+    S.db = db;
+    slowTimer = setTimeout(() => { S.slow = true; render(); }, 10000);
+    ['topics', 'content'].forEach(listen);
+  });
+  use('assets').then((a) => { S.assets = a; if (a) render(); });
+  use('downloads').then((d) => { S.downloads = d; });
+}
+function listen(name) {
+  S.db.collection(name).limit(1000).onSnapshot((snap) => {
+    if (snap.empty && snap.metadata && snap.metadata.fromCache && !S.got[name]) return;
+    const m = new Map();
+    snap.docs.forEach((d) => {
+      if (goodId(d.id)) m.set(d.id, name === 'topics' ? normTopic(d.id, d.data()) : normItems(d.data()));
+    });
+    S[name] = m;
+    S.got[name] = true;
+    if (S.got.topics && S.got.content) S.status = 'ok';
+    if (!snap.metadata || snap.metadata.fromCache === false) fresh[name] = true;
+    if (fresh.topics && fresh.content) { clearTimeout(slowTimer); S.slow = false; }
+    render();
+  }, () => { clearTimeout(slowTimer); S.slow = false; S.status = 'error'; render(); });
+}
+
+/* ---------- переходы между экранами ---------- */
+function parseHash(raw) {
+  let m;
+  if (raw === 'map' || raw === 'exam') return { view: raw, arg: '' };
+  if ((m = /^section-(chem|math|phys)$/.exec(raw))) return { view: 'section', arg: m[1] };
+  if ((m = /^topic-([A-Za-z0-9]{1,60})$/.exec(raw))) return { view: 'topic', arg: m[1] };
+  return { view: 'home', arg: '' };
+}
+function applyRoute(r) {
+  if (r.view === S.route.view && r.arg === S.route.arg && S.renderedKey) return;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  closeLayers();
+  S.route = r;
+  S.ui.routeMode = 't';
+  S.ui.routeAll = false;
+  S.ui.filter = '';
+  if (r.view === 'topic') lsSet('last', r.arg);
+  render();
+}
+function go(hash) {
+  try { location.hash = hash; } catch (e) { /* адрес не меняется, экран всё равно откроется */ }
+  applyRoute(parseHash(hash));
+}
+function isTyping() {
+  const a = document.activeElement;
+  if (!a || !$('app').contains(a)) return false;
+  return a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'file');
+}
+function render() {
+  const r = S.route;
+  const wave = r.view === 'home' || r.view === 'map';
+  document.body.classList.toggle('on-wave', wave);
+  document.body.classList.toggle('locked', r.view === 'map' || $('layers').childElementCount > 0);
+  $('bg').hidden = !wave;
+  $('map').hidden = r.view !== 'map';
+  $('app').hidden = r.view === 'map';
+  ['home', 'map', 'exam'].forEach((v) => {
+    if (r.view === v) $('nav-' + v).setAttribute('aria-current', 'page');
+    else $('nav-' + v).removeAttribute('aria-current');
+  });
+  if (r.view === 'map') { S.renderedKey = 'map:'; MapView.update(); return; }
+  MapView.leave();
+  if (isTyping()) { S.pendingRender = true; return; }
+  const key = r.view + ':' + r.arg, y = window.scrollY, app = $('app');
+  const oldTrack = app.querySelector('.track'), x = oldTrack ? oldTrack.scrollLeft : 0;
+  const node = r.view === 'section' ? viewSection(r.arg)
+    : r.view === 'exam' ? viewExam()
+    : r.view === 'topic' ? viewTopic(r.arg)
+    : viewHome();
+  app.replaceChildren(node);
+  const same = S.renderedKey === key;
+  const track = app.querySelector('.track');
+  if (track && same) track.scrollLeft = x;
+  window.scrollTo(0, same ? y : 0);
+  S.renderedKey = key;
+}
+
+/* ---------- общие кусочки экранов ---------- */
+function armed(label, again, cls, onYes) {
+  let timer = 0;
+  const b = h('button', { class: cls }, label);
+  b.addEventListener('click', async () => {
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed');
+      b.textContent = again;
+      timer = setTimeout(() => { b.classList.remove('armed'); b.textContent = label; }, 4500);
+      return;
+    }
+    clearTimeout(timer);
+    b.disabled = true;
+    await onYes();
+    b.disabled = false;
+  });
+  return b;
+}
+function emptyBox(title, text, action) {
+  return h('div', { class: 'empty' }, h('b', null, title), text ? h('p', null, text) : null, action || null);
+}
+function statusBanner() {
+  if (S.slow && S.status !== 'error' && S.status !== 'off') {
+    return h('div', { class: 'banner', role: 'status' }, S.status === 'ok'
+      ? 'Нет связи с хранилищем, поэтому записи на экране могут быть не самыми свежими.'
+      : 'Пока не получается загрузить записи. Проверь интернет: когда связь появится, всё загрузится само.');
+  }
+  if (S.status === 'loading') return h('div', { class: 'banner', role: 'status' }, 'Загружаю твои записи…');
+  if (S.status === 'off') return h('div', { class: 'banner', role: 'status' }, 'Здесь ничего не сохранится: у этого окна нет доступа к хранилищу. Открой сайт, войдя в свой аккаунт Claude.');
+  if (S.status === 'error') return h('div', { class: 'banner', role: 'status' }, 'Не получается загрузить записи. Проверь интернет и обнови страницу.');
+  return null;
+}
+const ready = () => S.status === 'ok';
+function thumbs(ids) {
+  if (!ids.length) return null;
+  return h('div', { class: 'thumbs' }, ids.map((id, i) => h('div', { class: 'thumb' },
+    h('button', { 'aria-label': 'Открыть фото ' + (i + 1), onclick: () => openPhoto(photoUrl(id)) },
+      h('img', { src: photoUrl(id), alt: 'Фото ' + (i + 1), loading: 'lazy' })))));
+}
+function hero(o) {
+  const box = h('header', { class: 'hero' });
+  box.appendChild(waves(h('div', { class: 'waves', 'aria-hidden': 'true' }), 600, [[190, 60, '#F25C00'], [290, -60, '#8F2F00'], [385, 50, '#140802']]));
+  box.appendChild(art('<svg class="art" aria-hidden="true" width="190" height="230" viewBox="170 90 190 230"><g fill="#1F0C00"><circle cx="318" cy="150" r="22"/><circle cx="346" cy="128" r="8"/><circle cx="290" cy="176" r="6"/><circle cx="352" cy="164" r="4"/><circle cx="298" cy="124" r="3.5"/><path d="M310 168 q-4 46 2 74 q6 8 9 -2 q-4 -34 1 -70 Z"/></g><path d="M214 292 C262 256 246 320 304 296 C326 284 330 308 352 298" fill="none" stroke="#FFF4E0" stroke-width="4" stroke-linecap="round"/><path d="M336 290 L355 298 L340 313" fill="none" stroke="#FFF4E0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'));
+  box.appendChild(h('div', { class: 'pill' },
+    h('button', { class: 'round', 'aria-label': 'Назад', onclick: () => go(o.back) }, art(ICON.back)),
+    h('b', null, o.label),
+    o.right || null));
+  const size = o.title.length > 16 ? ' long' : o.title.length > 6 ? ' mid' : '';
+  box.appendChild(h('div', { class: 'hero-body' },
+    h('h1', { class: 'hero-title' + size }, o.title),
+    o.about ? h('p', { class: 'pre' }, o.about) : null,
+    o.action || null));
+  return box;
+}
+
+/* ---------- главная ---------- */
+function viewHome() {
+  const root = h('div', { class: 'wrap home' });
+  root.appendChild(h('div', { class: 'home-art', 'aria-hidden': 'true' }, art('<svg width="390" height="260" viewBox="0 0 390 260" style="display:block;margin:0 auto"><g fill="#1F0C00"><circle cx="206" cy="62" r="21"/><circle cx="236" cy="42" r="8"/><circle cx="180" cy="90" r="6"/><circle cx="236" cy="82" r="5"/><circle cx="184" cy="38" r="4"/><path d="M198 80 q-4 34 2 54 q6 9 10 -2 q-5 -24 1 -48 Z"/></g><g fill="none" stroke="#FFF4E0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M28 152 C70 116 62 182 112 156 C138 142 136 174 166 162"/><path d="M148 150 L170 161 L154 180"/></g><path d="M326 132 l22 22 M350 130 l-26 26" fill="none" stroke="#1F0C00" stroke-width="4" stroke-linecap="round"/></svg>')));
+  root.appendChild(h('div', { class: 'home-top', style: 'position:relative' },
+    h('h1', null, 'Моя', h('br'), 'учёба'),
+    h('button', { class: 'round', 'aria-label': 'Поиск', onclick: openSearch }, art(ICON.search)),
+    h('button', { class: 'round', 'aria-label': 'Копия записей', onclick: openData }, art(ICON.save))));
+
+  add(root, statusBanner());
+  if (ready() && topicList().some((t) => t.example)) {
+    root.appendChild(h('div', { class: 'banner' },
+      h('span', null, 'Темы с пометкой «пример» показывают, как всё работает. Когда разберёшься, убери их.'),
+      armed('Убрать примеры', 'Точно убрать?', 'btn small', removeExamples)));
+  } else if (ready() && !S.topics.size) {
+    root.appendChild(h('div', { class: 'banner' }, 'Начни с первой темы: выбери раздел и нажми «Новая тема».'));
+  }
+
+  root.appendChild(h('div', { class: 'sec-grid' }, SEC_IDS.map((id) => h('a', { class: 'sec-card ' + id, href: '#section-' + id, style: '--c:' + SEC[id].color },
+    h('span', { class: 'sec-mark', 'aria-hidden': 'true' }, SEC[id].mark),
+    h('span', null,
+      h('span', { class: 'sec-name' }, SEC[id].name),
+      h('span', { class: 'sec-count' }, ready() ? topicsWord(topicList(id).length) : ' '))))));
+
+  const last = S.topics.get(lsGet('last') || '');
+  if (last) {
+    root.appendChild(h('p', { style: 'position:relative;margin-top:30px' },
+      h('a', { class: 'btn wide light', href: '#topic-' + last.id }, 'Продолжить: ' + (last.title.length > 26 ? last.title.slice(0, 25) + '…' : last.title))));
+  }
+  const line = 'M-20 752 C30 752 55 694 96 696 C142 698 132 756 100 746 C70 736 100 680 154 702 C204 722 196 762 172 752 C148 742 172 704 224 712 L196 734 C262 752 318 704 420 628';
+  root.appendChild(art('<svg class="home-line" aria-hidden="true" viewBox="0 620 390 150" style="overflow:visible"><path d="' + line + '" fill="none" stroke="#FF7A00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path class="burst" d="' + line + '" fill="none" stroke="#FFF6E5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M296 742 L344 712 M322 746 L382 708 M354 744 L380 728" stroke="#FF7A00" stroke-width="3" stroke-linecap="round"/></svg>'));
+  return root;
+}
+
+/* ---------- раздел ---------- */
+function topicCard(t) {
+  const s = stats(t.id);
+  const chips = [];
+  if (t.example) chips.push(h('span', { class: 'chip' }, 'пример'));
+  if (s.def) chips.push(h('span', { class: 'chip' }, 'дословно: ' + s.defLearned + ' из ' + s.def));
+  if (s.question) chips.push(h('span', { class: 'chip' }, 'вопросы: ' + s.qLearned + ' из ' + s.question));
+  if (s.note) chips.push(h('span', { class: 'chip' }, plural(s.note, 'конспект', 'конспекта', 'конспектов')));
+  if (s.hwOpen) chips.push(h('span', { class: 'chip hot' }, 'домашка не сделана: ' + s.hwOpen));
+  return h('a', { class: 'tcard', href: '#topic-' + t.id, style: '--c:' + SEC[t.section].color },
+    h('b', null, t.title),
+    t.about ? h('p', { class: 'clamp' }, t.about) : null,
+    chips.length ? h('span', { class: 'chips' }, chips) : null);
+}
+function viewSection(sec) {
+  const topics = topicList(sec);
+  const list = h('div', { class: 'col', style: 'gap:16px;padding-right:6px' });
+  const fill = () => {
+    const q = S.ui.filter.trim().toLowerCase();
+    const found = topics.filter((t) => (t.title + ' ' + t.about).toLowerCase().includes(q));
+    list.replaceChildren.apply(list, found.map(topicCard));
+    if (q && !found.length) list.appendChild(h('p', { class: 'sub' }, 'Тем с таким названием нет.'));
+  };
+  fill();
+  return h('div', { class: 'page' },
+    hero({ back: 'home', label: 'Раздел', title: SEC[sec].name, about: ready() ? topicsWord(topics.length) : '',
+      right: h('button', { class: 'btn line small', onclick: () => { S.ui.exam.sec = sec; go('exam'); } }, 'К зачёту') }),
+    h('div', { class: 'wrap col', style: 'gap:18px' },
+      statusBanner(),
+      h('div', { class: 'row', style: 'margin-top:24px' },
+        h('button', { class: 'btn grow', disabled: !ready(), onclick: () => openTopicForm(null, sec) }, '+ Новая тема'),
+        h('button', { class: 'btn line', onclick: () => { MapView.focusZone(sec); go('map'); } }, 'На карте')),
+      topics.length > 6 ? h('label', { class: 'line-field' }, 'Найти тему в разделе', h('input', { id: 'sec-filter', type: 'search', value: S.ui.filter, oninput: (e) => { S.ui.filter = e.target.value; fill(); } })) : null,
+      ready() && !topics.length ? emptyBox('Здесь появятся твои темы', 'Нажми «Новая тема», дай ей название. Внутри будут определения, конспект, разборы, видео, домашка и вопросы к зачёту.') : list));
+}
+
+/* ---------- вопрос к зачёту ---------- */
+const EXAM_NAME = { zachet: 'Зачёт', session: 'Сессия' };
+function questionRow(tid, q) {
+  const open = !!S.ui.open[q.id];
+  const learned = q.learned === true;
+  return h('div', { class: 'item' },
+    h('button', { class: 'tick', 'aria-pressed': String(learned), 'aria-label': learned ? 'Выучено. Снять отметку' : 'Отметить как выученный', onclick: () => patchItem(tid, q.id, { learned: !learned }) }, h('i', null, learned ? '✓' : '')),
+    h('div', { class: 'grow col', style: 'gap:4px' },
+      h('p', { class: 'item-title pre' }, str(q.text)),
+      h('p', { class: 'row', style: 'gap:8px' },
+        h('span', { class: 'meta' }, EXAM_NAME[q.exam] || 'Зачёт'),
+        q.verbatim === true ? h('span', { class: 'tag' }, '! дословно') : null),
+      open ? h('p', { class: 'pre' }, str(q.answer)) : null,
+      h('div', { class: 'row', style: 'gap:16px' },
+        str(q.answer) ? h('button', { class: 'linkbtn', 'aria-expanded': String(open), onclick: () => { S.ui.open[q.id] = !open; render(); } }, open ? 'Скрыть ответ' : 'Показать ответ') : null,
+        h('button', { class: 'linkbtn', onclick: () => openItemForm(tid, 'question', q.id) }, str(q.answer) ? 'Изменить' : 'Добавить ответ'))));
+}
+
+/* ---------- зачёт по всем темам ---------- */
+function segmented(options, value, onPick, label, extra) {
+  return h('div', { class: 'seg' + (extra ? ' ' + extra : ''), role: 'group', 'aria-label': label },
+    options.map((o) => h('button', { 'aria-pressed': String(o[0] === value), onclick: () => onPick(o[0]) }, o[1])));
+}
+function viewExam() {
+  const e = S.ui.exam;
+  const topics = topicList(e.sec === 'all' ? null : e.sec);
+  const set = (patch) => { Object.assign(e, patch); render(); };
+  const body = h('div', { class: 'wrap col', style: 'gap:16px' },
+    statusBanner(),
+    h('div', { style: 'margin-top:24px' }, segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], e.sec, (v) => set({ sec: v, current: null, reveal: false, skip: [] }), 'Раздел')),
+    segmented([['defs', 'Определения'], ['questions', 'Вопросы']], e.mode, (v) => set({ mode: v }), 'Что повторять'));
+  if (ready()) add(body, e.mode === 'defs' ? examDefs(topics) : examQuestions(topics, set));
+  return h('div', { class: 'page' },
+    hero({ back: 'home', label: 'Подготовка', title: 'ЗАЧЁТ', about: 'Определения слово в слово и вопросы из всех твоих тем' }),
+    body);
+}
+function examDefs(topics) {
+  const e = S.ui.exam;
+  const all = [];
+  topics.forEach((t) => itemsOf(t.id, 'def').forEach((d) => all.push({ t: t, d: d })));
+  const usable = all.filter((x) => str(x.d.text).trim());
+  const blank = all.length - usable.length;
+  const note = blank ? h('p', { class: 'sub' }, 'Без текста пока: ' + blank + '. Такие в проверку не попадают, впиши слова преподавателя в самой теме.') : null;
+  if (!usable.length) {
+    return [emptyBox('Проверять пока нечего', 'Открой тему и впиши определение в блок «Учить дословно». Оно появится здесь.'), note];
+  }
+  const learned = usable.filter((x) => x.d.learned === true).length;
+  const queue = usable.filter((x) => x.d.learned !== true).sort((a, b) => e.skip.indexOf(a.d.id) - e.skip.indexOf(b.d.id));
+  const head = h('p', { 'aria-live': 'polite', style: 'font-weight:700' }, 'Помню ' + learned + ' из ' + usable.length);
+  if (!queue.length) {
+    return [head, emptyBox('Все определения отмечены', 'Перед зачётом пройди их ещё раз.',
+      armed('Пройти заново', 'Снять все отметки?', 'btn', async () => { for (const x of usable) await patchItem(x.t.id, x.d.id, { learned: false }); })), note];
+  }
+  const cur = queue.find((x) => x.d.id === e.current) || queue[0];
+  e.current = cur.d.id;
+  const answer = (known) => {
+    e.reveal = false;
+    e.current = null;
+    e.skip = e.skip.filter((id) => id !== cur.d.id);
+    if (known) patchItem(cur.t.id, cur.d.id, { learned: true });
+    else e.skip.push(cur.d.id);
+    render();
+  };
+  return [head,
+    h('div', { class: 'defs' },
+      h('span', { class: 'stamp' }, '! УЧИТЬ ДОСЛОВНО'),
+      h('a', { class: 'meta', href: '#topic-' + cur.t.id }, SEC[cur.t.section].name + ' → ' + cur.t.title),
+      h('h3', null, str(cur.d.term)),
+      e.reveal ? h('p', { class: 'def-text pre' }, str(cur.d.text)) : h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i')),
+      e.reveal ? thumbs(photoIds(cur.d)) : null,
+      e.reveal
+        ? h('div', { class: 'row' }, h('button', { class: 'btn yellow grow', onclick: () => answer(true) }, 'Помню'), h('button', { class: 'btn line grow', onclick: () => answer(false) }, 'Ещё учить'))
+        : h('button', { class: 'btn', onclick: () => { e.reveal = true; render(); } }, 'Показать'),
+      h('p', { class: 'meta' }, 'Сначала скажи определение вслух слово в слово, потом открой и сравни.')),
+    note];
+}
+function examQuestions(topics, set) {
+  const e = S.ui.exam;
+  const groups = topics.map((t) => ({ t: t, qs: itemsOf(t.id, 'question').filter((q) => e.type === 'all' || (q.exam || 'zachet') === e.type) })).filter((g) => g.qs.length);
+  const total = groups.reduce((n, g) => n + g.qs.length, 0);
+  const learned = groups.reduce((n, g) => n + g.qs.filter((q) => q.learned === true).length, 0);
+  return [
+    segmented([['all', 'Все'], ['zachet', 'Зачёт'], ['session', 'Сессия']], e.type, (v) => set({ type: v }), 'К чему вопросы'),
+    total ? h('p', { 'aria-live': 'polite', style: 'font-weight:700' }, 'Выучено ' + learned + ' из ' + total) : emptyBox('Вопросов здесь пока нет', 'Открой тему и добавь вопросы. Список от преподавателя можно вставить целиком.'),
+    groups.map((g) => h('section', { class: 'col', style: 'gap:10px' },
+      h('a', { href: '#topic-' + g.t.id, style: 'font-weight:700;overflow-wrap:anywhere' }, SEC[g.t.section].name + ' → ' + g.t.title),
+      g.qs.map((q) => questionRow(g.t.id, q))))
+  ];
+}
+
+/* ---------- карта тем ---------- */
+const MapView = (function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const NEAR = 0.42;   /* с этого масштаба видны названия тем */
+  const HOLD = 450;    /* сколько держать палец на теме, чтобы взять её */
+  const TINT = { chem: '#3B0A1C', math: '#2D2305', phys: '#3F1702' };
+  const FILL = [[0, 0.94], [0.5, 0.9], [0.74, 0.64], [1, 0]];
+  const EDGE = [[0, 1], [0.62, 0.95], [1, 0]];
+  const stage = $('stage'), world = $('world'), svg = $('mapsvg'), nodes = $('mapnodes'), beam = $('beam'), eye = $('eye'), iris = $('iris'), info = $('info');
+  const bar = $('movebar'), barText = $('movetext'), undoBtn = $('moveundo'), moveBtn = $('movebtn'), addBtn = $('mapadd');
+  let view = { x: 0, y: 0, s: 0.3 };
+  let pos = new Map();
+  let links = [];
+  let sel = null, look = null, wanted = null, here = null, touched = false, fitted = false, smoothTimer = 0;
+  let pointers = new Map(), start = null, dragged = false;
+  let back = null; /* куда вернуться после подсказки, открытой на общем плане */
+  /* передвижение тем */
+  let moving = false;      /* включён режим «Двигать темы» */
+  let press = null;        /* палец лежит на теме, но она ещё не взята */
+  let carry = null;        /* тема «в руке» */
+  let trail = [];          /* откуда двигали: для кнопки отмены */
+  let quick = false, quickTimer = 0, noClick = false, stale = false;
+
+  const sv = (tag, attrs) => {
+    const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  };
+  const nodeOf = (id) => nodes.querySelector('.node[data-id="' + id + '"]');
+  const size = () => ({ w: stage.clientWidth || window.innerWidth, h: stage.clientHeight || window.innerHeight });
+  const toWorld = (p) => ({ x: (p.x - view.x) / view.s, y: (p.y - view.y) / view.s });
+
+  /* ---------- границы разделов: волнистые линии ---------- */
+  const edgeY = (x) => 24 * Math.sin(x / 190) + 12 * Math.sin(x / 71 + 1.3); /* между химией и низом */
+  const edgeX = (y) => 22 * Math.sin(y / 170 + 0.7) + 11 * Math.sin(y / 63);  /* между математикой и физикой */
+  const joint = (function () {
+    let x = 0, y = 0;
+    for (let i = 0; i < 8; i++) { x = edgeX(y); y = edgeY(x); }
+    return { x: x, y: y };
+  })();
+  function sample(from, to, at) {
+    const out = [], n = Math.max(1, Math.ceil(Math.abs(to - from) / 36));
+    for (let i = 0; i <= n; i++) out.push(at(from + (to - from) * i / n));
+    return out;
+  }
+  const pathOf = (pts) => 'M' + pts.map((p) => Math.round(p[0]) + ' ' + Math.round(p[1])).join(' L');
+  function sectionAt(p) {
+    const up = p.y - edgeY(p.x);
+    if (up < -60) return 'chem';
+    if (up < 60 || Math.abs(p.x - edgeX(p.y)) < 60) return null;
+    return p.x < edgeX(p.y) ? 'math' : 'phys';
+  }
+
+  /* цвет, который тает вдали: у разделов нет внешних краёв */
+  function fade(id, color, radius, stops) {
+    const g = sv('radialGradient', { id: id, gradientUnits: 'userSpaceOnUse', cx: 0, cy: 0, r: radius });
+    stops.forEach((s) => g.appendChild(sv('stop', { offset: s[0], 'stop-color': color, 'stop-opacity': s[1] })));
+    return g;
+  }
+  /* граффити без слов: пятна, стрелки, росчерки */
+  const DOODLE = {
+    arrow: 'M0 0 C90 -140 260 -150 330 -10 M330 -10 L262 -42 M330 -10 L348 -84',
+    zig: 'M0 0 L70 -90 L110 10 L180 -80 L215 20 L290 -60',
+    cross: 'M-55 -55 L55 55 M55 -60 L-50 55',
+    loops: 'M0 0 c60 -90 150 -40 90 20 c-60 60 -150 -30 -40 -80 c130 -60 230 60 120 120'
+  };
+  const DECOR = [
+    ['chem', 'splat', -880, -420, 54], ['chem', 'arrow', 520, -1290, 1], ['chem', 'zig', -1250, -1180, 1], ['chem', 'loops', 880, -520, 1], ['ink', 'splat', 1500, -1180, 70], ['chem', 'cross', -1700, -520, 1],
+    ['math', 'splat', -1230, 340, 42], ['math', 'cross', -1280, 1120, 1], ['math', 'loops', -420, 1420, 1.2], ['math', 'arrow', -1850, 760, 1], ['ink', 'splat', -900, 1750, 56],
+    ['phys', 'zig', 960, 400, 1], ['phys', 'splat', 260, 1380, 46], ['phys', 'arrow', 1180, 1290, 1], ['phys', 'cross', 1720, 600, 1], ['ink', 'splat', 880, 1780, 50],
+    /* мелкие вблизи тем: видно, что карта движется, даже когда приблизился */
+    ['chem', 'zig', -560, -740, 0.6], ['chem', 'splat', 420, -320, 24], ['chem', 'cross', 310, -880, 0.55],
+    ['math', 'splat', -300, 330, 22], ['math', 'zig', -1080, 900, 0.6], ['math', 'cross', -390, 880, 0.55],
+    ['phys', 'loops', 350, 870, 0.65], ['phys', 'splat', 1030, 820, 24], ['phys', 'arrow', 420, 300, 0.55]
+  ];
+  function drawDecor() {
+    const g = sv('g', {});
+    DECOR.forEach((d) => {
+      const color = d[0] === 'ink' ? '#140802' : SEC[d[0]].color;
+      if (d[1] === 'splat') {
+        const x = d[2], y = d[3], r = d[4], dots = sv('g', { fill: color, opacity: d[0] === 'ink' ? 0.5 : 0.2 });
+        [[0, 0, 1], [1.4, -0.95, 0.38], [-1.3, 1.15, 0.26], [1.65, 0.7, 0.16], [-0.25, -1.7, 0.14], [2.15, -1.55, 0.1]].forEach((q) => dots.appendChild(sv('circle', { cx: x + q[0] * r, cy: y + q[1] * r, r: q[2] * r })));
+        g.appendChild(dots);
+      } else {
+        g.appendChild(sv('path', { d: DOODLE[d[1]], transform: 'translate(' + d[2] + ' ' + d[3] + ') scale(' + d[4] + ')', fill: 'none', stroke: color, 'stroke-width': 17, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.22 }));
+      }
+    });
+    svg.appendChild(g);
+  }
+  function drawGround() {
+    let far = 2500;
+    pos.forEach((p) => { far = Math.max(far, Math.hypot(p.x, p.y) + 900); });
+    const R = Math.round(far);
+    const defs = sv('defs', {});
+    SEC_IDS.forEach((k) => { defs.appendChild(fade('mf-' + k, TINT[k], R, FILL)); defs.appendChild(fade('ms-' + k, SEC[k].color, R, EDGE)); });
+    defs.appendChild(fade('ms-dark', '#140802', R, EDGE));
+    defs.appendChild(fade('ms-cream', '#FFF4E0', R, EDGE));
+    svg.appendChild(defs);
+
+    const across = (a, b, dy) => sample(a, b, (x) => [x, edgeY(x) + dy]);
+    const down = (a, b, dx) => sample(a, b, (y) => [edgeX(y) + dx, y]);
+    const stem = down(joint.y, R, 0);
+    const shape = {
+      chem: pathOf(across(-R, R, 0)) + ' L' + R + ' ' + -R + ' L' + -R + ' ' + -R + ' Z',
+      math: pathOf(across(-R, joint.x, 0).concat(stem)) + ' L' + -R + ' ' + R + ' Z',
+      phys: pathOf(stem.slice().reverse().concat(across(joint.x, R, 0))) + ' L' + R + ' ' + R + ' Z'
+    };
+    SEC_IDS.forEach((k) => svg.appendChild(sv('path', { d: shape[k], fill: 'url(#mf-' + k + ')' })));
+    drawDecor();
+    /* у каждого раздела своя цветная полоса вдоль границы */
+    const band = {
+      chem: pathOf(across(-R, R, -34)),
+      math: pathOf(across(-R, joint.x - 34, 34).concat(down(joint.y + 34, R, -34))),
+      phys: pathOf(across(R, joint.x + 34, 34).concat(down(joint.y + 34, R, 34)))
+    };
+    SEC_IDS.forEach((k) => svg.appendChild(sv('path', { d: band[k], fill: 'none', stroke: 'url(#ms-' + k + ')', 'stroke-linejoin': 'round', 'data-band': k })));
+    [pathOf(across(-R, R, 0)), pathOf(stem)].forEach((d) => {
+      svg.appendChild(sv('path', { d: d, fill: 'none', stroke: 'url(#ms-dark)', 'stroke-linejoin': 'round', 'data-w': 15 }));
+      svg.appendChild(sv('path', { d: d, fill: 'none', stroke: 'url(#ms-cream)', 'stroke-linecap': 'round', 'data-w': 5.5, 'data-dash': '20 15' }));
+    });
+  }
+
+  /* ---------- связи и темы ---------- */
+  const endOf = (id) => ({ x: pos.get(id).x, y: pos.get(id).y, sec: S.topics.get(id).section });
+  function linkPath(A, B) {
+    if (A.sec === B.sec) {
+      const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, dx = B.x - A.x, dy = B.y - A.y;
+      return 'M' + A.x + ' ' + A.y + ' Q' + (mx - dy * 0.16) + ' ' + (my + dx * 0.16) + ' ' + B.x + ' ' + B.y;
+    }
+    if (A.sec !== 'chem' && B.sec !== 'chem') {
+      const bend = -Math.min(260, 60 + Math.abs(B.x - A.x) * 0.12);
+      return 'M' + A.x + ' ' + A.y + ' C' + (A.x + (B.x - A.x) * 0.3) + ' ' + (A.y + bend) + ' ' + (A.x + (B.x - A.x) * 0.7) + ' ' + (B.y + bend) + ' ' + B.x + ' ' + B.y;
+    }
+    const k = (B.y - A.y) * 0.55;
+    return 'M' + A.x + ' ' + A.y + ' C' + A.x + ' ' + (A.y + k) + ' ' + B.x + ' ' + (B.y - k) + ' ' + B.x + ' ' + B.y;
+  }
+  function drawLinks() {
+    const inner = [], cross = [];
+    links.forEach((l) => (S.topics.get(l.a).section === S.topics.get(l.b).section ? inner : cross).push(l));
+    const put = (l, attrs) => {
+      const p = sv('path', Object.assign({ d: linkPath(endOf(l.a), endOf(l.b)), fill: 'none', 'stroke-linecap': 'round' }, attrs));
+      p.dataset.a = l.a; p.dataset.b = l.b;
+      svg.appendChild(p);
+    };
+    inner.forEach((l) => put(l, { stroke: '#E8A23C', 'data-w': 2.2 }));
+    cross.forEach((l) => put(l, { stroke: '#140802', 'data-w': 7 }));
+    cross.forEach((l) => put(l, { stroke: '#FFD23B', 'data-w': 3.4, 'data-dash': '6 9' }));
+  }
+  /* перерисовка при изменении тем и связей */
+  function draw() {
+    pos = placeTopics();
+    links = allLinks();
+    svg.replaceChildren();
+    drawGround();
+    drawLinks();
+    nodes.replaceChildren();
+    SEC_IDS.forEach((sec) => {
+      const at = TITLE_AT[sec];
+      const title = h('button', { class: 'ztitle', style: '--c:' + SEC[sec].color + ';--tilt:' + (sec === 'phys' ? '1.5deg' : '-1.6deg') + ';left:' + at.x + 'px;top:' + at.y + 'px', onclick: () => { if (!dragged) toZone(sec, true); } }, SEC[sec].name);
+      title.dataset.sec = sec;
+      nodes.appendChild(title);
+      if (!topicList(sec).length) nodes.appendChild(h('span', { class: 'zempty', style: 'left:' + HOME[sec].x + 'px;top:' + HOME[sec].y + 'px' }, ready() ? 'пока пусто' : 'загружаю…'));
+    });
+    topicList().forEach((t) => {
+      const p = pos.get(t.id);
+      const b = h('button', { class: 'node', 'aria-label': SEC[t.section].name + ': ' + t.title, style: 'left:' + p.x + 'px;top:' + p.y + 'px;--c:' + SEC[t.section].color, onclick: () => { if (!dragged && !noClick && !moving) pick(t.id); } }, h('i'), h('span', null, t.title));
+      b.dataset.id = t.id;
+      nodes.appendChild(b);
+    });
+  }
+
+  /* ---------- положение и масштаб ---------- */
+  function boxOf(points) {
+    const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
+    return { l: Math.min.apply(null, xs), r: Math.max.apply(null, xs), t: Math.min.apply(null, ys), b: Math.max.apply(null, ys) };
+  }
+  /* общий план: названия разделов и все темы */
+  function fitView(under) {
+    const sz = size(), top = 218, bottom = under || 142;
+    const availH = Math.max(160, sz.h - top - bottom), availW = Math.max(200, sz.w - 20);
+    const c = { l: -900, r: 900, t: -1140, b: 1140 };
+    pos.forEach((p) => { c.l = Math.min(c.l, p.x - 150); c.r = Math.max(c.r, p.x + 150); c.t = Math.min(c.t, p.y - 110); c.b = Math.max(c.b, p.y + 110); });
+    const s = Math.min(1, availW / (c.r - c.l), availH / (c.b - c.t));
+    return { s: s, x: sz.w / 2 - (c.l + c.r) / 2 * s, y: top + availH / 2 - (c.t + c.b) / 2 * s };
+  }
+  const clamp = (s) => Math.min(1.6, Math.max(Math.min(0.14, fitView().s * 0.8), s));
+  function setView(x, y, s, smooth) {
+    view = { x: x, y: y, s: s };
+    clearTimeout(smoothTimer);
+    world.classList.toggle('smooth', !!smooth);
+    paint();
+    if (smooth) smoothTimer = setTimeout(() => world.classList.remove('smooth'), 550);
+  }
+  function zoomAt(f, px, py, smooth) {
+    back = null;
+    const s = clamp(view.s * f);
+    touched = true;
+    setView(px - (px - view.x) * s / view.s, py - (py - view.y) * s / view.s, s, smooth);
+  }
+  function toZone(sec, smooth) {
+    const list = topicList(sec).map((t) => pos.get(t.id));
+    const box = boxOf(list.length ? list : [HOME[sec]]);
+    const sz = size();
+    const s = Math.max(0.5, Math.min(0.8, (sz.w - 40) / (box.r - box.l + 260), (sz.h - 330) / (box.b - box.t + 200)));
+    sel = null; look = null; back = null; touched = true;
+    setView(sz.w / 2 - (box.l + box.r) / 2 * s, sz.h * 0.55 - (box.t + box.b) / 2 * s, s, smooth);
+    drawInfo();
+  }
+  function pick(id) {
+    const p = pos.get(id);
+    if (!p) return;
+    sel = id; look = null; touched = true; quick = false;
+    const sz = size();
+    const px = view.x + p.x * view.s, py = view.y + p.y * view.s;
+    drawInfo();
+    /* на общем плане уменьшаем карту так, чтобы темы помещались над подсказкой */
+    if (view.s < NEAR) {
+      if (!back) back = view;
+      const v = fitView(info.offsetHeight + 98);
+      setView(v.x, v.y, v.s, true);
+      return;
+    }
+    const low = sz.h - 86 - info.offsetHeight - 40;
+    if (py > low || py < 226 || px < 48 || px > sz.w - 48) {
+      const nx = Math.min(sz.w - 70, Math.max(70, px)), ny = Math.max(244, Math.min(low, (226 + low) / 2));
+      setView(view.x + nx - px, view.y + ny - py, view.s, true);
+    } else paint();
+  }
+
+  /* всё, что зависит от масштаба и выбора */
+  function paint() {
+    const s = view.s, sz = size();
+    world.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + s + ')';
+    const near = s >= NEAR;
+    world.classList.toggle('labels', near || (moving && s >= 0.28));
+    world.classList.toggle('moving', moving);
+    const set = (k, v) => world.style.setProperty(k, v + 'px');
+    set('--dot', Math.max(22, 10 / s));
+    set('--hit', Math.max(44, 40 / s));
+    set('--lab', near ? Math.max(20, 11.5 / s) : 13 / s);
+    set('--gap', near ? 4 : 4 / s);
+    set('--r1', 3 / s);
+    set('--r2', 5 / s);
+    set('--title', Math.min(150, Math.max(26, 14 / s)));
+    here = near ? sectionAt(toWorld({ x: sz.w / 2, y: sz.h * 0.55 })) : null;
+
+    svg.querySelectorAll('[data-w]').forEach((p) => {
+      p.style.strokeWidth = (Number(p.getAttribute('data-w')) / s) + 'px';
+      const dash = p.getAttribute('data-dash');
+      if (dash) p.style.strokeDasharray = dash.split(' ').map((n) => n / s).join(' ');
+      if (p.dataset.a) p.style.opacity = !sel || p.dataset.a === sel || p.dataset.b === sel ? 1 : 0.2;
+    });
+    svg.querySelectorAll('[data-band]').forEach((p) => {
+      const on = here === p.getAttribute('data-band');
+      p.style.strokeWidth = ((on ? 10 : 4) / s) + 'px';
+      p.style.strokeDasharray = on ? 'none' : (3 / s) + ' ' + (9 / s);
+      p.style.strokeLinecap = 'round';
+      p.style.opacity = on ? 1 : 0.85;
+    });
+    nodes.querySelectorAll('.ztitle').forEach((n) => {
+      const at = TITLE_AT[n.dataset.sec], tx = view.x + at.x * s, ty = view.y + at.y * s;
+      n.classList.toggle('here', n.dataset.sec === here);
+      /* название, заехавшее под глаз и подпись, прячется, чтобы не наслаиваться */
+      const half = Math.max(26, 14 / s) * s * 0.95;
+      n.style.visibility = ty > -60 && ty - half < eye.offsetTop + 164 && Math.abs(tx - sz.w / 2) < 190 ? 'hidden' : '';
+    });
+    nodes.querySelectorAll('.node').forEach((n) => {
+      n.classList.toggle('sel', n.dataset.id === sel);
+      n.classList.toggle('lifted', !!carry && n.dataset.id === carry.id);
+      n.setAttribute('aria-pressed', String(n.dataset.id === sel));
+    });
+    status();
+  }
+  /* подпись под глазом и сам глаз */
+  function status() {
+    const near = view.s >= NEAR;
+    const id = carry ? carry.id : sel;
+    const t = id ? S.topics.get(id) : null;
+    $('place').textContent = carry && carry.hit ? 'Граница: раздел меняется в «Изменить тему»'
+      : carry && t ? 'Двигаю: ' + t.title
+      : t ? 'Смотрю на: ' + t.title
+      : here ? 'Ты здесь: ' + SEC[here].name
+      : near ? 'Между разделами'
+      : moving ? 'Режим передвижения'
+      : S.topics.size ? 'Вся карта · приблизь, чтобы видеть названия' : 'Вся карта';
+    const p = id ? pos.get(id) : null;
+    drawEye(p ? { x: view.x + p.x * view.s, y: view.y + p.y * view.s } : null);
+  }
+
+  /* ---------- глаз и луч ---------- */
+  function drawEye(target) {
+    const sz = size();
+    const E = { x: sz.w / 2, y: eye.offsetTop + 60 };
+    const aim = target || look;
+    let ox = 0, oy = 0, f = 1, a = 0;
+    if (aim) {
+      const dx = aim.x - E.x, dy = aim.y - E.y, len = Math.hypot(dx, dy, 190);
+      const vx = dx / len, vy = dy / len;
+      ox = vx * 27; oy = vy * 27;
+      f = Math.max(0.55, 190 / len);
+      a = Math.atan2(vy, vx) * 180 / Math.PI;
+    }
+    const n = (q) => Math.round(q * 100) / 100;
+    iris.style.transform = 'translate(' + n(60 + ox) + 'px,' + n(60 + oy) + 'px) rotate(' + n(a) + 'deg) scale(' + n(f) + ',1) rotate(' + n(-a) + 'deg)';
+    $('idle').setAttribute('class', aim ? '' : 'idle');
+    beam.replaceChildren();
+    if (!target) return;
+    const from = { x: E.x + ox, y: E.y + oy };
+    const dx = target.x - from.x, dy = target.y - from.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+    const quad = (w, e) => [[from.x + nx * e, from.y + ny * e], [target.x + nx * w, target.y + ny * w], [target.x - nx * w, target.y - ny * w], [from.x - nx * e, from.y - ny * e]].map((q) => Math.round(q[0]) + ',' + Math.round(q[1])).join(' ');
+    beam.appendChild(sv('polygon', { points: quad(29, 8), fill: '#FFF08A', opacity: 0.2 }));
+    beam.appendChild(sv('polygon', { points: quad(13, 3), fill: '#FFF8C4', opacity: 0.28 }));
+    beam.appendChild(sv('circle', { cx: target.x, cy: target.y, r: 27, fill: 'none', stroke: '#FFF08A', 'stroke-width': 3, 'stroke-dasharray': '14 6 3 6' }));
+    beam.appendChild(sv('circle', { cx: target.x, cy: target.y, r: 34, fill: 'none', stroke: '#FFF08A', 'stroke-width': 1.5, 'stroke-dasharray': '3 9', opacity: 0.8 }));
+  }
+
+  /* ---------- карточка выбранной темы и нижние кнопки ---------- */
+  function drawInfo() {
+    const t = sel ? S.topics.get(sel) : null;
+    info.hidden = !t;
+    info.replaceChildren();
+    bars();
+    if (!t) return;
+    const near = linksOf(t.id);
+    add(info, [
+      h('em', null, SEC[t.section].name),
+      h('h2', null, t.title),
+      t.about ? h('p', null, t.about) : null,
+      near.length ? near.slice(0, 4).map((l) => h('p', null, '↔ ' + S.topics.get(l.id).title + (l.why ? ': ' + l.why : ''))) : h('p', null, 'Связей пока нет. Добавить их можно внизу страницы темы.'),
+      near.length > 4 ? h('p', null, 'и ещё ' + (near.length - 4)) : null,
+      h('a', { class: 'btn yellow small', href: '#topic-' + t.id }, 'Открыть тему'),
+      h('button', { class: 'close', 'aria-label': 'Закрыть подсказку', onclick: () => {
+        sel = null; drawInfo();
+        if (back) { const v = back; back = null; setView(v.x, v.y, v.s, true); } else paint();
+      } }, '×')
+    ]);
+  }
+  function bars() {
+    const showBar = !carry && !sel && (moving || (quick && trail.length > 0));
+    bar.hidden = !showBar;
+    barText.textContent = moving ? 'Тяни тему на новое место. Пустое место двигает саму карту.' : 'Тема переехала. Место сохраняется.';
+    undoBtn.textContent = moving ? 'Отменить' : 'Вернуть назад';
+    undoBtn.disabled = !trail.length;
+    const plain = !showBar && !sel && !carry;
+    addBtn.hidden = !plain;
+    moveBtn.hidden = !plain || !S.topics.size;
+  }
+
+  /* ---------- передвижение тем ---------- */
+  function refresh() {
+    if (carry || press) { stale = true; return; }
+    stale = false;
+    if ($('map').hidden) return;
+    draw();
+    drawInfo();
+    paint();
+  }
+  /* пока палец на теме, карту не перерисовываем: иначе тема «выскочит из руки» */
+  function dropPress() {
+    if (!press) return;
+    clearTimeout(press.timer);
+    press = null;
+    if (stale) setTimeout(() => { if (stale) refresh(); }, 80);
+  }
+  function startPress(id, p, pointerId) {
+    press = { id: id, p: p, pointerId: pointerId, timer: moving ? 0 : setTimeout(pickUp, HOLD) };
+  }
+  function pickUp() {
+    const pr = press;
+    if (!pr) return;
+    clearTimeout(pr.timer);
+    press = null;
+    const t = S.topics.get(pr.id), at = pos.get(pr.id);
+    if (!t || !at) return;
+    const w = toWorld(pr.p);
+    carry = { id: pr.id, pointerId: pr.pointerId, sec: t.section, from: { x: at.x, y: at.y }, grab: { x: at.x - w.x, y: at.y - w.y }, at: pr.p, first: pr.p, hit: false, frame: 0 };
+    sel = null; back = null; look = null; quick = false; touched = true;
+    noClick = true; dragged = true;
+    try { stage.setPointerCapture(pr.pointerId); } catch (e) { /* палец уже отпущен */ }
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) { /* без вибрации */ }
+    stage.classList.add('carrying');
+    world.classList.remove('smooth');
+    drawInfo();
+    paint();
+    carry.frame = requestAnimationFrame(edgeScroll);
+  }
+  function follow() {
+    const w = toWorld(carry.at);
+    const raw = { x: w.x + carry.grab.x, y: w.y + carry.grab.y };
+    const to = clampPos(carry.sec, raw);
+    carry.hit = Math.abs(to.x - raw.x) > 24 || Math.abs(to.y - raw.y) > 24;
+    pos.set(carry.id, to);
+    const n = nodeOf(carry.id);
+    if (n) { n.style.left = to.x + 'px'; n.style.top = to.y + 'px'; }
+    svg.querySelectorAll('path[data-a="' + carry.id + '"],path[data-b="' + carry.id + '"]').forEach((l) => {
+      const a = l.dataset.a, b = l.dataset.b;
+      if (S.topics.has(a) && S.topics.has(b) && pos.has(a) && pos.has(b)) l.setAttribute('d', linkPath(endOf(a), endOf(b)));
+    });
+    status();
+  }
+  /* поднёс тему к краю экрана — карта едет сама */
+  function edgeScroll() {
+    if (!carry) return;
+    const sz = size(), p = carry.at;
+    if (Math.hypot(p.x - carry.first.x, p.y - carry.first.y) > 30) {
+      const vx = p.x < 34 ? 7 : p.x > sz.w - 34 ? -7 : 0;
+      const vy = p.y < 86 ? 7 : p.y > sz.h - 104 ? -7 : 0;
+      if (vx || vy) { view = { x: view.x + vx, y: view.y + vy, s: view.s }; paint(); follow(); }
+    }
+    carry.frame = requestAnimationFrame(edgeScroll);
+  }
+  function release(keep) {
+    const c = carry;
+    if (!c) return;
+    carry = null;
+    cancelAnimationFrame(c.frame);
+    stage.classList.remove('carrying');
+    const to = pos.get(c.id);
+    if (keep && to && S.topics.has(c.id) && Math.hypot(to.x - c.from.x, to.y - c.from.y) > 6) {
+      trail.push({ id: c.id, back: c.from });
+      if (!moving) showQuick();
+      save(c.id, to);
+    } else refresh();
+  }
+  function save(id, to) {
+    moveTopic(id, to).then((ok) => {
+      if (!ok) { trail = trail.filter((x) => x.id !== id); }
+      refresh();
+    });
+    refresh();
+  }
+  function hideQuick() {
+    clearTimeout(quickTimer);
+    quick = false;
+    if (!moving) trail = [];
+  }
+  function showQuick() {
+    clearTimeout(quickTimer);
+    quick = true;
+    quickTimer = setTimeout(() => { hideQuick(); bars(); }, 8000);
+  }
+  function undo() {
+    const last = trail.pop();
+    if (!last) return;
+    if (!moving) hideQuick();
+    if (S.topics.has(last.id)) save(last.id, last.back); else bars();
+  }
+  function setMoving(on) {
+    dropPress();
+    if (carry) release(false);
+    hideQuick();
+    moving = on; trail = [];
+    if (on) { sel = null; back = null; look = null; }
+    drawInfo();
+    paint();
+  }
+
+  /* ---------- пальцы и мышь ---------- */
+  const point = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.isPrimary) { pointers = new Map(); dragged = false; noClick = false; dropPress(); if (carry) release(false); }
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const p = point(e);
+    pointers.set(e.pointerId, p);
+    start = p;
+    if (pointers.size > 1) { dropPress(); if (carry) release(false); } /* два пальца — это масштаб */
+    else {
+      const b = e.target.closest && e.target.closest('.node');
+      if (b && S.topics.has(b.dataset.id)) startPress(b.dataset.id, p, e.pointerId);
+    }
+    if (!sel) { look = p; drawEye(null); }
+  });
+  stage.addEventListener('pointermove', (e) => {
+    const p = point(e);
+    const released = e.pointerType === 'mouse' && e.buttons === 0;
+    if (carry && e.pointerId === carry.pointerId) {
+      if (released) { pointers.delete(e.pointerId); release(true); return; }
+      pointers.set(e.pointerId, p);
+      carry.at = p;
+      follow();
+      return;
+    }
+    if (press && e.pointerId === press.pointerId) {
+      const far = Math.hypot(p.x - press.p.x, p.y - press.p.y);
+      if (released) dropPress();
+      else if (moving) {
+        if (far < 5) return;
+        pickUp();
+        if (carry) { pointers.set(e.pointerId, p); carry.at = p; follow(); return; }
+      } else if (far <= 9) return; /* ждём, пока палец полежит на месте */
+      else dropPress();            /* палец поехал: двигают саму карту */
+    }
+    if (!sel && !carry) look = p;
+    if (!pointers.has(e.pointerId)) { if (!sel && !carry) drawEye(null); return; }
+    if (released) { pointers.delete(e.pointerId); return; }
+    const old = pointers.get(e.pointerId);
+    let other = null;
+    pointers.forEach((v, id) => { if (id !== e.pointerId && !other) other = v; });
+    if (!other) {
+      if (!dragged && Math.hypot(p.x - start.x, p.y - start.y) < 6) return;
+      if (!dragged && stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
+      dragged = true; touched = true; back = null;
+      setView(view.x + p.x - old.x, view.y + p.y - old.y, view.s, false);
+    } else {
+      const d0 = Math.hypot(old.x - other.x, old.y - other.y), d1 = Math.hypot(p.x - other.x, p.y - other.y);
+      const s = clamp(view.s * (d0 > 0 ? d1 / d0 : 1));
+      const m0 = { x: (old.x + other.x) / 2, y: (old.y + other.y) / 2 }, m1 = { x: (p.x + other.x) / 2, y: (p.y + other.y) / 2 };
+      dragged = true; touched = true; back = null;
+      setView(m1.x - (m0.x - view.x) * s / view.s, m1.y - (m0.y - view.y) * s / view.s, s, false);
+    }
+    pointers.set(e.pointerId, p);
+  });
+  const lift = (e) => {
+    pointers.delete(e.pointerId);
+    if (carry && e.pointerId === carry.pointerId) release(e.type === 'pointerup');
+    else if (press && e.pointerId === press.pointerId) dropPress();
+    setTimeout(() => { if (!pointers.size) dragged = false; }, 0);
+  };
+  stage.addEventListener('pointerup', lift);
+  stage.addEventListener('pointercancel', lift);
+  stage.addEventListener('contextmenu', (e) => e.preventDefault()); /* долгое нажатие не должно открывать меню */
+  window.addEventListener('blur', () => { dropPress(); if (carry) release(false); });
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const p = point(e);
+    zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y, false);
+    if (carry) follow();
+  }, { passive: false });
+  /* переход по карте с клавиатуры: узел в фокусе должен быть виден */
+  nodes.addEventListener('focusin', (e) => {
+    const b = e.target.closest('.node');
+    if (!b || moving || carry || !b.matches(':focus-visible')) return;
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+    pick(b.dataset.id);
+  });
+  stage.addEventListener('scroll', () => { stage.scrollTop = 0; stage.scrollLeft = 0; });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || S.route.view !== 'map' || $('layers').childElementCount) return;
+    if (carry) release(false); else if (moving) setMoving(false);
+  });
+
+  $('zin').addEventListener('click', () => { const z = size(); zoomAt(1.4, z.w / 2, z.h * 0.55, true); });
+  $('zout').addEventListener('click', () => { const z = size(); zoomAt(1 / 1.4, z.w / 2, z.h * 0.55, true); });
+  $('zfit').addEventListener('click', () => { sel = null; look = null; back = null; touched = false; const v = fitView(); setView(v.x, v.y, v.s, true); drawInfo(); });
+  moveBtn.addEventListener('click', () => {
+    if (!ready()) { toast('Записи ещё не загрузились.'); return; }
+    setMoving(true);
+  });
+  $('movedone').addEventListener('click', () => setMoving(false));
+  undoBtn.addEventListener('click', undo);
+  addBtn.addEventListener('click', () => {
+    if (!ready()) { toast('Записи ещё не загрузились.'); return; }
+    const sz = size();
+    openTopicForm(null, here || 'chem', here ? toWorld({ x: sz.w / 2, y: sz.h * 0.55 }) : null);
+  });
+  window.addEventListener('resize', () => {
+    if ($('map').hidden) return;
+    if (!touched) { const v = fitView(); setView(v.x, v.y, v.s, false); } else paint();
+  });
+
+  return {
+    update: function () {
+      if (carry || press) { stale = true; return; }
+      stale = false;
+      draw();
+      if (sel && !S.topics.has(sel)) sel = null;
+      drawInfo();
+      if (wanted && ready()) { const k = wanted; wanted = null; fitted = true; toZone(k, false); return; }
+      if (!fitted || !touched) { const v = fitView(); fitted = ready(); setView(v.x, v.y, v.s, false); } else paint();
+    },
+    focusZone: function (sec) { wanted = sec; sel = null; back = null; },
+    /* уходим с карты: всё незаконченное отменяется, режим выключается */
+    leave: function () {
+      if (press) { clearTimeout(press.timer); press = null; }
+      if (carry) { cancelAnimationFrame(carry.frame); stage.classList.remove('carrying'); carry = null; }
+      hideQuick();
+      moving = false; trail = []; pointers = new Map();
+    }
+  };
+})();
+
+/* ---------- страница темы ---------- */
+function scrollToId(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function viewTopic(id) {
+  const t = S.topics.get(id);
+  if (!t) {
+    return h('div', { class: 'page' },
+      hero({ back: 'home', label: 'Тема', title: ready() ? 'Темы нет' : 'Тема' }),
+      h('div', { class: 'wrap col' }, statusBanner(),
+        ready() ? h('div', { style: 'margin-top:24px' }, emptyBox('Такой темы больше нет', 'Возможно, она удалена.', h('button', { class: 'btn', onclick: () => go('map') }, 'Открыть карту'))) : null));
+  }
+  const s = stats(id);
+  const quick = [
+    ['m-defs', '!', 'var(--tagred)', 'Определения', s.def ? 'дословно: ' + s.def : 'учить дословно'],
+    ['m-notes', String(s.note), 'var(--math)', 'Конспект', 'главное по теме'],
+    ['m-media', String(s.breakdown + s.video), 'var(--phys)', 'Разборы', 'и видео'],
+    ['m-hw', String(s.hwOpen), 'var(--yellow)', 'Домашка', s.hwOpen ? 'не сделано' : s.hw ? 'всё сделано' : 'пока пусто']
+  ];
+  return h('div', { class: 'page' },
+    hero({
+      back: 'section-' + t.section, label: SEC[t.section].name + (t.example ? ' · пример' : ''), title: t.title, about: t.about,
+      right: h('button', { class: 'btn line small', onclick: () => { S.ui.routeMode = 'z'; S.ui.routeAll = false; render(); scrollToId('sec-route'); } }, 'К зачёту'),
+      action: h('button', { class: 'btn', style: 'margin-top:10px;min-width:170px', onclick: () => scrollToId('sec-route') }, 'Продолжить')
+    }),
+    h('div', { class: 'wrap' },
+      h('nav', { class: 'strip', 'aria-label': 'Блоки темы' }, quick.map((q) => h('button', { onclick: () => scrollToId(q[0]) },
+        h('i', { 'aria-hidden': 'true', style: 'background:' + q[2] }, q[1]),
+        h('span', { class: 'grow' }, h('b', null, q[3]), h('small', null, q[4]))))),
+      topicRoute(t),
+      topicDefs(t),
+      topicNotes(t),
+      topicMedia(t),
+      topicHomework(t),
+      topicQuestions(t),
+      topicLinks(t),
+      h('div', { class: 'block row', style: 'flex-direction:row;justify-content:space-between' },
+        h('button', { class: 'btn line', onclick: () => openTopicForm(t) }, 'Изменить тему'),
+        armed('Удалить тему', 'Удалить вместе с записями?', 'btn danger', async () => {
+          if (await deleteTopic(id)) go('section-' + t.section);
+        }))));
+}
+
+/* ---------- маршрут: светящаяся линия ---------- */
+function themeSteps(t) {
+  const items = itemsOf(t.id);
+  const count = (kinds) => items.filter((x) => kinds.indexOf(x.kind) >= 0).length;
+  return STEPS.map((st) => {
+    const n = count(st.kinds);
+    let sub = 'пока пусто';
+    if (st.key === 'check') sub = 'определения и вопросы';
+    else if (n) {
+      sub = st.key === 'notes' ? plural(n, 'запись', 'записи', 'записей')
+        : st.key === 'video' ? plural(n, 'ролик', 'ролика', 'роликов')
+        : st.key === 'breakdown' ? plural(n, 'пример', 'примера', 'примеров')
+        : plural(n, 'задание', 'задания', 'заданий');
+    }
+    const done = t.steps[st.key] === true;
+    return {
+      title: st.title, sub: sub, done: done, tag: false,
+      toggle: () => updateTopic(t.id, { steps: { [st.key]: !done } }),
+      open: () => scrollToId(st.target)
+    };
+  });
+}
+function examSteps(t) {
+  return itemsOf(t.id, 'question').map((q, i) => ({
+    title: 'Вопрос ' + (i + 1), sub: str(q.text), done: q.learned === true, tag: q.verbatim === true, id: q.id,
+    toggle: () => patchItem(t.id, q.id, { learned: q.learned !== true }),
+    open: () => { S.ui.open[q.id] = true; render(); scrollToId('q-' + q.id); }
+  }));
+}
+function routeDrawing(shown, now, from) {
+  const n = shown.length, height = (n - 1) * 90 + 92;
+  const px = (i) => ((i + from) % 2 ? 96 : 38), py = (i) => 45 + i * 90;
+  const line = (a, b) => 'M' + px(a) + ' ' + py(a) + ' L' + px(b) + ' ' + py(b);
+  let base = 'M' + px(0) + ' ' + py(0);
+  for (let i = 1; i < n; i++) base += ' L' + px(i) + ' ' + py(i);
+  let lit = '';
+  for (let i = 0; i < n - 1; i++) {
+    if (!shown[i].done) continue;
+    const d = line(i, i + 1);
+    lit += '<path d="' + d + '" stroke="#FF8A0A" stroke-width="18" opacity="0.35"/><path d="' + d + '" stroke="#FFC21A" stroke-width="8"/><path d="' + d + '" stroke="#FFF6C8" stroke-width="3"/><path class="spark" d="' + d + '" stroke="#FFFFFF" stroke-width="5"/>';
+  }
+  const area = h('div', { class: 'route-area', style: 'height:' + height + 'px' },
+    art('<svg aria-hidden="true" width="140" height="' + height + '" viewBox="0 0 140 ' + height + '"><g fill="none" stroke-linecap="round" stroke-linejoin="round">' + (n > 1 ? '<path d="' + base + '" stroke="#8A5A2B" stroke-width="3" stroke-dasharray="4 9"/>' : '') + lit + '</g></svg>'));
+  shown.forEach((st, i) => {
+    const num = i + from, state = st.done ? ' done' : num === now ? ' now' : '';
+    area.appendChild(h('button', { class: 'dotbtn' + state, style: 'left:' + (px(i) - 22) + 'px;top:' + (py(i) - 22) + 'px', 'aria-pressed': String(st.done), 'aria-label': st.title + ': отметить пройденным или снять отметку', onclick: st.toggle }, h('i', null, st.done ? '✓' : String(num + 1))));
+    area.appendChild(h('button', { class: 'stepbtn' + state, style: 'top:' + (8 + i * 90) + 'px', onclick: st.open },
+      h('b', null, h('span', null, st.title), st.tag ? h('span', { class: 'tag' }, '! дословно') : null),
+      h('small', null, st.sub)));
+  });
+  return area;
+}
+function topicRoute(t) {
+  const exam = S.ui.routeMode === 'z';
+  const steps = exam ? examSteps(t) : themeSteps(t);
+  const done = steps.filter((x) => x.done).length;
+  const now = steps.findIndex((x) => !x.done);
+  const box = h('div', { class: 'route' });
+  if (!steps.length) {
+    add(box, [
+      h('p', null, 'Добавь вопросы к зачёту, и они выстроятся здесь в маршрут.'),
+      h('button', { class: 'btn yellow', onclick: () => openBulk(t.id) }, 'Вставить список вопросов')
+    ]);
+  } else {
+    const long = steps.length > 7;
+    const from = long && !S.ui.routeAll ? Math.max(0, Math.min((now < 0 ? steps.length : now) - 2, steps.length - 6)) : 0;
+    const shown = long && !S.ui.routeAll ? steps.slice(from, from + 6) : steps;
+    const progress = done === steps.length ? (exam ? 'Все вопросы выучены' : 'Тема пройдена')
+      : exam ? 'Выучено вопросов: ' + done + ' из ' + steps.length : 'Пройдено шагов: ' + done + ' из ' + steps.length;
+    add(box, [
+      h('p', { class: 'progress', 'aria-live': 'polite' }, progress),
+      routeDrawing(shown, now, from),
+      long ? h('button', { class: 'more', onclick: () => { S.ui.routeAll = !S.ui.routeAll; render(); } }, S.ui.routeAll ? 'Свернуть маршрут' : 'Показать все вопросы: ' + steps.length) : null,
+      now >= 0
+        ? h('button', { class: 'btn yellow', onclick: steps[now].toggle }, exam ? 'Выучил вопрос ' + (now + 1) : 'Готово: ' + steps[now].title)
+        : armed(exam ? 'Повторить все вопросы' : 'Пройти тему заново', 'Снять все отметки?', 'btn yellow', () => {
+          if (!exam) return updateTopic(t.id, { steps: { notes: false, video: false, breakdown: false, hw: false, check: false } });
+          const map = {};
+          steps.forEach((x) => { map[x.id] = { learned: false, updated: Date.now() }; });
+          return putItems(t.id, map);
+        }),
+      h('p', { class: 'hint' }, 'Кружок ставит или снимает отметку, карточка открывает материал.')
+    ]);
+  }
+  return h('section', { class: 'block', id: 'sec-route' },
+    h('h2', { class: 'h2' }, 'МАРШРУТ'),
+    segmented([['t', 'По теме'], ['z', 'К зачёту']], S.ui.routeMode, (v) => { S.ui.routeMode = v; S.ui.routeAll = false; render(); }, 'Режим маршрута'),
+    box);
+}
+
+/* ---------- определения преподавателя ---------- */
+function topicDefs(t) {
+  const defs = itemsOf(t.id, 'def');
+  return h('section', { class: 'block' },
+    h('div', null, h('h2', { class: 'h2' }, 'МАТЕРИАЛЫ'), h('p', { class: 'sub' }, 'Всё по теме в одном месте')),
+    h('div', { class: 'defs', id: 'm-defs' },
+      h('span', { class: 'stamp' }, '! УЧИТЬ ДОСЛОВНО'),
+      h('h3', null, 'Определения преподавателя'),
+      h('p', { class: 'hand' }, 'только его словами, не из интернета'),
+      defs.map((d) => {
+        const hidden = !!S.ui.shown['h:' + d.id], text = str(d.text).trim(), learned = d.learned === true;
+        return h('div', { class: 'def' },
+          h('b', null, str(d.term)),
+          !text ? h('p', { class: 'def-text none' }, 'Ещё не записано. Нажми «Изменить» и впиши слова преподавателя.')
+            : hidden ? h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i'))
+            : h('p', { class: 'def-text pre' }, h('mark', null, str(d.text))),
+          str(d.source) ? h('span', { class: 'meta' }, 'Откуда: ' + str(d.source)) : null,
+          hidden ? null : thumbs(photoIds(d)),
+          h('div', { class: 'row' },
+            text ? h('button', { class: 'btn line small', onclick: () => { S.ui.shown['h:' + d.id] = !hidden; render(); } }, hidden ? 'Показать' : 'Проверить себя') : null,
+            text ? h('button', { class: 'btn small ' + (learned ? 'yellow' : 'line'), 'aria-pressed': String(learned), onclick: () => patchItem(t.id, d.id, { learned: !learned }) }, learned ? 'Помню ✓' : 'Помню') : null,
+            h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'def', d.id) }, 'Изменить')));
+      }),
+      h('button', { class: 'btn wide', onclick: () => openItemForm(t.id, 'def') }, '+ Определение'),
+      h('p', { class: 'meta' }, 'Этот блок заполняешь только ты. Приложение и ИИ сюда ничего не подставляют.')));
+}
+
+/* ---------- конспект ---------- */
+function topicNotes(t) {
+  const notes = itemsOf(t.id, 'note');
+  return h('section', { class: 'block', id: 'm-notes' },
+    h('h2', { class: 'h2' }, 'КОНСПЕКТ'),
+    notes.map((n) => {
+      const text = str(n.text), open = !!S.ui.open[n.id];
+      const long = text.length > 320 || text.split('\n').length > 6;
+      return h('article', { class: 'note' },
+        h('b', null, str(n.title)),
+        text ? h('p', { class: 'pre' + (long && !open ? ' clamp' : '') }, text) : null,
+        thumbs(photoIds(n)),
+        h('div', { class: 'row', style: 'gap:18px' },
+          long ? h('button', { class: 'linkbtn', 'aria-expanded': String(open), onclick: () => { S.ui.open[n.id] = !open; render(); } }, open ? 'Свернуть' : 'Читать целиком') : null,
+          h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'note', n.id) }, 'Изменить')));
+    }),
+    h('button', { class: 'btn', onclick: () => openItemForm(t.id, 'note') }, '+ Конспект'));
+}
+
+/* ---------- разборы и видео ---------- */
+function topicMedia(t) {
+  const cards = itemsOf(t.id).filter((x) => x.kind === 'breakdown' || x.kind === 'video');
+  const track = h('div', { class: 'track' }, cards.map((c) => {
+    const video = c.kind === 'video', url = safeUrl(c.url);
+    const inner = [
+      video ? h('span', { class: 'play', 'aria-hidden': 'true' }, art(ICON.play)) : h('span'),
+      h('span', null, h('b', null, str(c.title)), h('small', null, video ? (str(c.comment) || (url ? new URL(url).hostname : 'ссылка не добавлена')) : (str(c.task) || str(c.text))))
+    ];
+    const open = video && url
+      ? h('a', { class: 'open', href: url, target: '_blank', rel: 'noopener noreferrer' }, inner)
+      : h('button', { class: 'open', onclick: () => (video ? openItemForm(t.id, 'video', c.id) : openReader(t.id, c.id)) }, inner);
+    return h('div', { class: 'mcard' },
+      h('em', { class: video ? 'video' : '' }, video ? 'Видео' : 'Разбор'),
+      open,
+      h('button', { class: 'edit', onclick: () => openItemForm(t.id, c.kind, c.id) }, 'Изменить'));
+  }));
+  const slide = (dir) => track.scrollBy({ left: dir * 188, behavior: 'smooth' });
+  return h('section', { class: 'media', id: 'm-media' },
+    h('div', null, h('h2', { class: 'h2' }, 'РАЗБОРЫ', h('br'), 'И ВИДЕО'), h('p', { style: 'font-weight:500;font-size:14px;margin-top:6px' }, 'Примеры из домашки и ролики с YouTube')),
+    cards.length ? track : h('p', { style: 'font-weight:600' }, 'Пока пусто. Добавь разбор задания или ссылку на ролик.'),
+    cards.length > 1 ? h('div', { class: 'arrows' }, h('button', { 'aria-label': 'Назад по карточкам', onclick: () => slide(-1) }, '‹'), h('button', { 'aria-label': 'Вперёд по карточкам', onclick: () => slide(1) }, '›')) : null,
+    h('div', { class: 'row' },
+      h('button', { class: 'btn light grow', onclick: () => openItemForm(t.id, 'breakdown') }, '+ Разбор'),
+      h('button', { class: 'btn grow', onclick: () => openItemForm(t.id, 'video') }, '+ Видео')));
+}
+
+/* ---------- домашка ---------- */
+function today() {
+  const d = new Date(), p = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function topicHomework(t) {
+  const draft = S.ui.hwDraft[t.id] || (S.ui.hwDraft[t.id] = { title: lsGet('hw-title:' + t.id) || '', unclear: lsGet('hw-unclear:' + t.id) || '', photos: [], busy: false });
+  const keep = (field) => (e) => { draft[field] = e.target.value; lsSet('hw-' + field + ':' + t.id, e.target.value || null); };
+  const file = h('input', { id: 'hw-file', type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: async (e) => {
+    const files = Array.from(e.target.files);
+    e.target.value = '';
+    draft.busy = true; render();
+    await uploadPhotos(files, (pid) => { draft.photos.push(pid); render(); });
+    draft.busy = false; render();
+  } });
+  const save = async (openAfter) => {
+    if (draft.busy) { toast('Подожди, фото ещё загружается.'); return; }
+    if (!draft.title.trim() && !draft.unclear.trim() && !draft.photos.length) { toast('Впиши номер задания или прикрепи фото решения.'); return; }
+    const iid = newId(), now = Date.now();
+    const item = { kind: 'hw', title: draft.title.trim() || 'Задание без номера', text: '', unclear: draft.unclear.trim(), due: '', done: false, photos: draft.photos.slice(), created: now, updated: now };
+    if (!(await putItems(t.id, { [iid]: item }))) return;
+    delete S.ui.hwDraft[t.id];
+    lsSet('hw-title:' + t.id, null); lsSet('hw-unclear:' + t.id, null);
+    markReal(t.id);
+    if (document.activeElement) document.activeElement.blur();
+    render();
+    toast('Задание сохранено');
+    if (openAfter) openItemForm(t.id, 'hw', iid);
+  };
+  const list = itemsOf(t.id, 'hw').sort((a, b) => (a.done === true) - (b.done === true) || (str(a.due) || '9999').localeCompare(str(b.due) || '9999') || byAge(a, b));
+  return h('section', { class: 'block', id: 'm-hw' },
+    h('button', { class: 'hw-photo', disabled: !S.assets, onclick: () => file.click() },
+      art('<svg aria-hidden="true" width="200" height="166" viewBox="160 0 200 176"><g fill="#FF7A0A"><circle cx="270" cy="70" r="26"/><circle cx="304" cy="48" r="9"/><circle cx="236" cy="98" r="7"/><circle cx="312" cy="92" r="5"/><circle cx="244" cy="40" r="4"/><path d="M262 90 q-4 36 2 58 q6 8 9 -2 q-4 -26 1 -52 Z"/></g><path d="M178 56 C218 18 206 92 256 60 C288 44 284 84 320 64" fill="none" stroke="#FFD23B" stroke-width="4" stroke-linecap="round"/></svg>'),
+      h('span', null, !S.assets ? 'ФОТО ЗДЕСЬ СЕЙЧАС НЕДОСТУПНЫ' : draft.busy ? 'ЗАГРУЖАЮ ФОТО…' : ['СФОТКАЙ РЕШЕНИЕ', h('br'), 'И ПРИКРЕПИ СЮДА'])),
+    file,
+    draft.photos.length ? h('div', { class: 'thumbs' }, draft.photos.map((pid) => h('div', { class: 'thumb' },
+      h('button', { 'aria-label': 'Открыть фото', onclick: () => openPhoto(photoUrl(pid)) }, h('img', { src: photoUrl(pid), alt: 'Фото решения' })),
+      h('button', { class: 'x', 'aria-label': 'Убрать фото', onclick: () => { draft.photos = draft.photos.filter((x) => x !== pid); dropPhotos([pid]); render(); } }, '×')))) : null,
+    h('div', null, h('h2', { class: 'h2' }, 'ДОМАШКА'), h('p', { class: 'sub' }, 'Быстрая запись. Срок и условие можно добавить потом.')),
+    h('label', { class: 'line-field' }, 'Номер задания', h('input', { id: 'hw-title', type: 'text', maxlength: 200, value: draft.title, oninput: keep('title') })),
+    h('label', { class: 'line-field' }, 'Что осталось непонятным', h('input', { id: 'hw-unclear', type: 'text', maxlength: 1000, value: draft.unclear, oninput: keep('unclear') })),
+    h('div', { class: 'row', style: 'justify-content:flex-end' },
+      h('button', { class: 'btn', style: 'min-width:170px', onclick: () => save(false) }, 'Сохранить'),
+      h('button', { class: 'round', style: 'border-radius:25px', 'aria-label': 'Сохранить и дописать подробности', onclick: () => save(true) }, '↗')),
+    list.map((w) => {
+      const done = w.done === true, late = !done && str(w.due) && str(w.due) < today();
+      return h('div', { class: 'item' + (done ? ' isdone' : '') },
+        h('button', { class: 'tick', 'aria-pressed': String(done), 'aria-label': done ? 'Сделано. Снять отметку' : 'Отметить сделанным', onclick: () => patchItem(t.id, w.id, { done: !done }) }, h('i', null, done ? '✓' : '')),
+        h('div', { class: 'grow col', style: 'gap:6px' },
+          h('p', { class: 'item-title' }, str(w.title)),
+          str(w.due) ? h('p', { class: 'row', style: 'gap:8px' }, h('span', { class: 'meta' }, 'Сдать до ' + dateRu(w.due)), late ? h('span', { class: 'tag' }, 'срок прошёл') : null) : null,
+          str(w.text) ? h('p', { class: 'pre' }, str(w.text)) : null,
+          str(w.unclear) ? h('p', { class: 'unclear pre' }, 'Непонятно: ' + str(w.unclear)) : null,
+          thumbs(photoIds(w)),
+          h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'hw', w.id) }, 'Изменить')));
+    }));
+}
+
+/* ---------- вопросы и связи ---------- */
+function topicQuestions(t) {
+  return h('section', { class: 'block', id: 'm-q' },
+    h('div', null, h('h2', { class: 'h2' }, 'ВОПРОСЫ'), h('p', { class: 'sub' }, 'К зачёту и сессии')),
+    itemsOf(t.id, 'question').map((q) => { const row = questionRow(t.id, q); row.id = 'q-' + q.id; return row; }),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn grow', onclick: () => openItemForm(t.id, 'question') }, '+ Вопрос'),
+      h('button', { class: 'btn line grow', onclick: () => openBulk(t.id) }, 'Вставить списком')));
+}
+function topicLinks(t) {
+  const links = linksOf(t.id);
+  return h('section', { class: 'block', id: 'm-links' },
+    h('h2', { class: 'h2 small' }, 'СВЯЗАННЫЕ ТЕМЫ'),
+    links.length ? null : h('p', { class: 'sub' }, 'Свяжи эту тему с другой, из любого раздела, и на карте между ними появится линия.'),
+    links.map((l) => {
+      const o = S.topics.get(l.id);
+      return h('div', { class: 'link-row' },
+        h('a', { href: '#topic-' + o.id, style: '--c:' + SEC[o.section].color }, h('b', null, o.title), h('small', null, SEC[o.section].name + (l.why ? ' · ' + l.why : ''))),
+        armed('×', 'Убрать?', 'btn line small', () => removeLink(t.id, o.id)));
+    }),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn grow', onclick: () => openLinkForm(t.id) }, '+ Связать с темой'),
+      h('button', { class: 'btn line', onclick: () => { MapView.focusZone(t.section); go('map'); } }, 'На карте')));
+}
+
+/* ---------- шторки поверх экрана ---------- */
+const layers = [];
+function pushLayer(el, extra) {
+  const layer = Object.assign({
+    el: el, guard: null,
+    close: function () {
+      const i = layers.indexOf(layer);
+      if (i < 0) return;
+      layers.splice(i, 1);
+      el.remove();
+      if (!layers.length) document.body.classList.toggle('locked', S.route.view === 'map');
+    },
+    ask: function () { if (!layer.guard || layer.guard()) layer.close(); }
+  }, extra || {});
+  layers.push(layer);
+  $('layers').appendChild(el);
+  document.body.classList.add('locked');
+  return layer;
+}
+function closeLayers() { while (layers.length) layers[layers.length - 1].close(); }
+function openSheet(title) {
+  const body = h('div', { class: 'col' });
+  let layer = null;
+  const panel = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: '-1' },
+    h('div', { class: 'sheet-head' }, h('h2', null, title), h('button', { class: 'round', 'aria-label': 'Закрыть', onclick: () => layer.ask() }, '×')),
+    body);
+  let downOnShade = false;
+  const shade = h('div', { class: 'shade', onpointerdown: (e) => { downOnShade = e.target === shade; }, onclick: (e) => { if (downOnShade && e.target === shade) layer.ask(); } }, panel);
+  layer = pushLayer(shade, { body: body });
+  panel.focus({ preventScroll: true });
+  return layer;
+}
+function openPhoto(url) {
+  let layer = null;
+  const box = h('div', { class: 'light-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Фото' },
+    h('img', { src: url, alt: 'Фото крупно', onclick: () => box.classList.toggle('big') }),
+    h('button', { class: 'round', 'aria-label': 'Закрыть фото', onclick: () => layer.close() }, '×'));
+  layer = pushLayer(box);
+}
+
+/* ---------- фото ---------- */
+async function shrinkPhoto(file) {
+  const src = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k));
+    c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej({ code: 'decode' })), 'image/jpeg', 0.84));
+  } catch (e) {
+    throw { code: 'decode' };
+  } finally {
+    URL.revokeObjectURL(src);
+  }
+}
+async function uploadPhotos(files, onEach) {
+  if (!S.assets) { toast('Фото здесь сейчас загрузить нельзя.'); return; }
+  for (const f of files.slice(0, 10)) {
+    try {
+      const r = await S.assets.upload(await shrinkPhoto(f), { type: 'image/jpeg' });
+      S.urls[r.id] = r.url;
+      onEach(r.id);
+    } catch (e) {
+      toast(e && e.code === 'decode' ? 'Не получилось открыть это фото. Попробуй JPG или PNG.' : e && e.code === 'quota_or_state' ? 'Место для фото закончилось. Удали ненужные.' : 'Фото не загрузилось. Проверь интернет и попробуй ещё раз.');
+    }
+  }
+}
+
+/* ---------- одна форма на все случаи ---------- */
+function openForm(o) {
+  const layer = openSheet(o.title);
+  const draftName = 'draft:' + o.draftKey;
+  const initial = {};
+  o.fields.forEach((f) => { initial[f.key] = o.values[f.key] !== undefined ? o.values[f.key] : f.type === 'check' ? false : f.type === 'select' ? f.options[0][0] : ''; });
+  const startPhotos = (o.photos || []).slice();
+  let saved = null;
+  try { saved = JSON.parse(lsGet(draftName) || 'null'); } catch (e) { saved = null; }
+  if (saved && saved.base !== (o.base || 0)) saved = null;
+  const values = Object.assign({}, initial, saved ? obj(saved.values) : {});
+  let photos = saved && Array.isArray(saved.photos) ? saved.photos.filter(goodId) : startPhotos.slice();
+  let uploading = false, saving = false;
+  const dirty = () => JSON.stringify([values, photos]) !== JSON.stringify([initial, startPhotos]);
+  const remember = () => lsSet(draftName, dirty() ? JSON.stringify({ base: o.base || 0, values: values, photos: photos }) : null);
+  const error = h('p', { class: 'error', role: 'alert', hidden: true });
+  const fail = (text) => { error.textContent = text; error.hidden = !text; };
+  const discard = () => {
+    dropPhotos(photos.filter((p) => startPhotos.indexOf(p) < 0));
+    lsSet(draftName, null);
+  };
+
+  if (saved && dirty()) {
+    layer.body.appendChild(h('div', { class: 'row' }, h('span', { class: 'sub grow' }, 'Вернул то, что не было сохранено.'),
+      h('button', { class: 'linkbtn', onclick: () => { discard(); layer.close(); openForm(o); } }, 'Сбросить')));
+  }
+  o.fields.forEach((f) => {
+    const id = 'f-' + f.key;
+    const change = (e) => { values[f.key] = f.type === 'check' ? e.target.checked : e.target.value; fail(''); remember(); if (o.onChange) o.onChange(values); };
+    let input;
+    if (f.type === 'area') input = h('textarea', { id: id, class: f.tall ? 'tall' : '', maxlength: f.max || 60000, placeholder: f.placeholder, oninput: change });
+    else if (f.type === 'select') {
+      input = h('select', { id: id, onchange: change }, f.groups
+        ? f.groups.map((g) => h('optgroup', { label: g[0] }, g[1].map((p) => h('option', { value: p[0] }, p[1]))))
+        : f.options.map((p) => h('option', { value: p[0] }, p[1])));
+    } else if (f.type === 'check') input = h('input', { id: id, type: 'checkbox', checked: values[f.key] === true, onchange: change });
+    else input = h('input', { id: id, type: f.type === 'date' ? 'date' : 'text', inputmode: f.type === 'url' ? 'url' : null, maxlength: f.max || (f.type === 'url' ? 2000 : 300), placeholder: f.placeholder, autocomplete: 'off', oninput: change });
+    if (f.type !== 'check') input.value = str(values[f.key]);
+    layer.body.appendChild(f.type === 'check'
+      ? h('label', { class: 'field check' }, input, h('span', null, f.label))
+      : h('label', { class: 'field' }, f.label + (f.required ? ' *' : ''), input, f.hint ? h('small', null, f.hint) : null));
+  });
+
+  if (o.photos) {
+    const grid = h('div', { class: 'thumbs' });
+    const picker = h('input', { id: 'f-photos', type: 'file', accept: 'image/*', multiple: true, hidden: true });
+    const button = h('button', { class: 'btn line small', disabled: !S.assets, onclick: () => picker.click() }, 'Прикрепить фото');
+    const drawPhotos = () => {
+      grid.replaceChildren.apply(grid, photos.map((pid) => h('div', { class: 'thumb' },
+        h('button', { 'aria-label': 'Открыть фото', onclick: () => openPhoto(photoUrl(pid)) }, h('img', { src: photoUrl(pid), alt: 'Фото' })),
+        h('button', { class: 'x', 'aria-label': 'Убрать фото', onclick: () => {
+          photos = photos.filter((x) => x !== pid);
+          if (startPhotos.indexOf(pid) < 0) dropPhotos([pid]);
+          drawPhotos(); remember();
+        } }, '×'))));
+    };
+    picker.addEventListener('change', async () => {
+      const files = Array.from(picker.files);
+      picker.value = '';
+      uploading = true; button.disabled = true; button.textContent = 'Загружаю фото…';
+      await uploadPhotos(files, (pid) => { photos.push(pid); drawPhotos(); remember(); });
+      uploading = false; button.disabled = false; button.textContent = 'Прикрепить фото';
+    });
+    drawPhotos();
+    add(layer.body, [grid, button, picker]);
+  }
+
+  const askBox = h('div', { class: 'ask', hidden: true },
+    h('p', null, 'Закрыть без сохранения? Введённое пропадёт.'),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn danger small', onclick: () => { discard(); layer.close(); } }, 'Закрыть'),
+      h('button', { class: 'btn small', onclick: () => { askBox.hidden = true; } }, 'Остаться')));
+  layer.guard = () => {
+    if (!dirty()) { lsSet(draftName, null); return true; }
+    askBox.hidden = false;
+    askBox.scrollIntoView({ block: 'nearest' });
+    return false;
+  };
+
+  const label = o.submit || 'Сохранить';
+  const submit = h('button', { class: 'btn' + (o.onDelete ? '' : ' wide'), onclick: async () => {
+    if (saving) return;
+    if (uploading) { fail('Подожди, фото ещё загружается.'); return; }
+    const out = {};
+    for (const f of o.fields) {
+      let v = values[f.key];
+      if (typeof v === 'string' && f.type !== 'area') v = v.trim();
+      if (f.required && !str(v).trim()) { fail('Заполни поле «' + f.label + '».'); return; }
+      if (f.type === 'url' && str(v).trim()) {
+        v = safeUrl(v);
+        if (!v) { fail('Это не похоже на ссылку. Скопируй адрес целиком и вставь ещё раз.'); return; }
+      }
+      out[f.key] = v;
+    }
+    saving = true; submit.disabled = true; submit.textContent = 'Сохраняю…';
+    const result = await o.onSave(out, photos.slice(), fail);
+    saving = false; submit.disabled = false; submit.textContent = label;
+    if (!result) return;
+    dropPhotos(startPhotos.filter((p) => photos.indexOf(p) < 0));
+    lsSet(draftName, null);
+    layer.close();
+    if (typeof result === 'function') result();
+  } }, label);
+  add(layer.body, [error, askBox, h('div', { class: 'sheet-foot' },
+    o.onDelete ? armed('Удалить', 'Точно удалить?', 'btn danger', async () => {
+      if (await o.onDelete()) { dropPhotos(photos.filter((p) => startPhotos.indexOf(p) < 0)); lsSet(draftName, null); layer.close(); }
+    }) : null,
+    submit)]);
+  return layer;
+}
+
+/* ---------- формы тем и записей ---------- */
+const SEC_OPTIONS = SEC_IDS.map((k) => [k, SEC[k].name]);
+function markReal(tid) {
+  const t = S.topics.get(tid);
+  if (t && t.example) updateTopic(tid, { example: false });
+}
+/* near — место на карте, куда смотрит пользователь: там и появится новая тема */
+function openTopicForm(t, section, near) {
+  if (!ready()) { toast('Записи ещё не загрузились.'); return; }
+  openForm({
+    title: t ? 'Тема' : 'Новая тема',
+    draftKey: t ? 'topic:' + t.id : 'topic:new',
+    values: t ? { title: t.title, about: t.about, section: t.section } : { section: section || 'chem' },
+    fields: [
+      { key: 'title', label: 'Название темы', type: 'text', required: true, max: 90 },
+      { key: 'section', label: 'Раздел', type: 'select', options: SEC_OPTIONS },
+      { key: 'about', label: 'Коротко о теме', type: 'area', max: 500, hint: 'Необязательно' }
+    ],
+    submit: t ? 'Сохранить' : 'Создать тему',
+    onSave: async (v) => {
+      const data = { section: v.section, title: v.title, about: v.about.trim() };
+      if (!t) {
+        if (near && v.section === section) data.near = near;
+        const id = await createTopic(data);
+        return id ? () => go('topic-' + id) : false;
+      }
+      if (v.section !== t.section) { data.slot = nextSlot(v.section); data.pos = freeSpot(v.section, t.id); }
+      data.example = false;
+      return updateTopic(t.id, data);
+    }
+  });
+}
+
+const FORMS = {
+  def: { add: 'Новое определение', edit: 'Определение', photos: true, fields: [
+    { key: 'term', label: 'Что определяем', type: 'text', required: true, placeholder: 'Термин или вопрос' },
+    { key: 'text', label: 'Словами преподавателя', type: 'area', tall: true, hint: 'Переписывай слово в слово. Можно прикрепить фото тетради или доски.' },
+    { key: 'source', label: 'Откуда', type: 'text', placeholder: 'Лекция, дата' }] },
+  note: { add: 'Новый конспект', edit: 'Конспект', photos: true, fields: [
+    { key: 'title', label: 'Заголовок', type: 'text', required: true },
+    { key: 'text', label: 'Текст', type: 'area', tall: true }] },
+  breakdown: { add: 'Новый разбор', edit: 'Разбор', photos: true, fields: [
+    { key: 'title', label: 'Название разбора', type: 'text', required: true },
+    { key: 'task', label: 'Условие задачи', type: 'area' },
+    { key: 'text', label: 'Решение по шагам', type: 'area', tall: true },
+    { key: 'url', label: 'Видео с этим разбором', type: 'url', hint: 'Если есть' }] },
+  video: { add: 'Новое видео', edit: 'Видео', photos: false, fields: [
+    { key: 'title', label: 'Название', type: 'text', required: true },
+    { key: 'url', label: 'Ссылка на ролик', type: 'url', required: true, hint: 'Скопируй ссылку в YouTube и вставь сюда' },
+    { key: 'comment', label: 'Заметка к ролику', type: 'text', placeholder: 'Например: с какой минуты смотреть' }] },
+  hw: { add: 'Новое задание', edit: 'Задание', photos: true, fields: [
+    { key: 'title', label: 'Номер задания', type: 'text', required: true },
+    { key: 'text', label: 'Что задано и как решал', type: 'area' },
+    { key: 'unclear', label: 'Что осталось непонятным', type: 'area' },
+    { key: 'due', label: 'Срок сдачи', type: 'date' },
+    { key: 'done', label: 'Сделано', type: 'check' }] },
+  question: { add: 'Новый вопрос', edit: 'Вопрос', photos: false, fields: [
+    { key: 'text', label: 'Вопрос', type: 'area', required: true, max: 2000 },
+    { key: 'answer', label: 'Мой ответ', type: 'area', tall: true },
+    { key: 'exam', label: 'К чему вопрос', type: 'select', options: [['zachet', 'Зачёт'], ['session', 'Сессия']] },
+    { key: 'verbatim', label: 'Нужно определение преподавателя дословно', type: 'check' },
+    { key: 'learned', label: 'Выучил', type: 'check' }] }
+};
+function openItemForm(tid, kind, iid) {
+  if (!ready()) { toast('Записи ещё не загрузились.'); return; }
+  const item = iid ? itemOf(tid, iid) : null;
+  if (iid && !item) { toast('Этой записи уже нет.'); return; }
+  const f = FORMS[kind];
+  const key = iid || newId();
+  openForm({
+    title: item ? f.edit : f.add,
+    draftKey: tid + ':' + kind + ':' + (iid || 'new'),
+    base: item ? num(item.updated) : 0,
+    values: item || {},
+    fields: f.fields,
+    photos: f.photos ? photoIds(item) : null,
+    onSave: async (v, photos) => {
+      const now = Date.now();
+      const data = Object.assign({ kind: kind, updated: now }, v);
+      if (f.photos) data.photos = photos;
+      if (!item) data.created = now;
+      /* поменялся текст определения: учить придётся заново */
+      if (kind === 'def' && (!item || str(item.text) !== v.text)) data.learned = false;
+      const ok = await putItems(tid, { [key]: data });
+      if (ok) markReal(tid);
+      return ok;
+    },
+    onDelete: item ? () => removeItem(tid, iid) : null
+  });
+}
+function splitQuestions(text) {
+  return str(text).split('\n').map((l) => l.trim().replace(/^(\d{1,3}\s*[.)](?=\s)|[-•–—*](?=\s))\s*/, '').trim()).filter(Boolean);
+}
+function openBulk(tid) {
+  if (!ready()) { toast('Записи ещё не загрузились.'); return; }
+  const counter = h('p', { class: 'sub', 'aria-live': 'polite' });
+  const count = (v) => { counter.textContent = 'Получится вопросов: ' + splitQuestions(v.list).length; };
+  const layer = openForm({
+    title: 'Список вопросов',
+    draftKey: tid + ':bulk',
+    values: {},
+    fields: [
+      { key: 'list', label: 'Каждый вопрос с новой строки', type: 'area', tall: true, required: true, hint: 'Номера в начале строк уберутся сами' },
+      { key: 'exam', label: 'К чему вопросы', type: 'select', options: [['zachet', 'Зачёт'], ['session', 'Сессия']] }
+    ],
+    submit: 'Добавить вопросы',
+    onChange: count,
+    onSave: async (v, photos, fail) => {
+      const lines = splitQuestions(v.list);
+      if (lines.length > 150) { fail('За один раз можно добавить не больше 150 вопросов.'); return false; }
+      const now = Date.now(), map = {};
+      lines.forEach((text, i) => { map[newId() + i] = { kind: 'question', text: text.slice(0, 2000), answer: '', exam: v.exam, verbatim: false, learned: false, created: now + i, updated: now }; });
+      const ok = await putItems(tid, map);
+      if (ok) markReal(tid);
+      return ok;
+    }
+  });
+  count({ list: layer.el.querySelector('textarea').value });
+  layer.body.appendChild(counter);
+}
+function openLinkForm(tid) {
+  if (!ready()) { toast('Записи ещё не загрузились.'); return; }
+  const taken = new Set(linksOf(tid).map((l) => l.id).concat(tid));
+  const groups = SEC_IDS.map((k) => [SEC[k].name, topicList(k).filter((t) => !taken.has(t.id)).map((t) => [t.id, t.title])]).filter((g) => g[1].length);
+  if (!groups.length) {
+    openSheet('Связать с темой').body.appendChild(h('p', null, 'Связывать пока не с чем. Создай ещё одну тему.'));
+    return;
+  }
+  openForm({
+    title: 'Связать с темой',
+    draftKey: tid + ':link',
+    values: { other: groups[0][1][0][0] },
+    fields: [
+      { key: 'other', label: 'С какой темой', type: 'select', groups: groups, options: groups[0][1] },
+      { key: 'why', label: 'Почему они связаны', type: 'area', max: 300, hint: 'Необязательно. Эта подпись видна на карте.' }
+    ],
+    submit: 'Связать',
+    onSave: async (v, photos, fail) => {
+      if (!S.topics.has(v.other)) { fail('Выбери тему из списка.'); return false; }
+      const ok = await setLink(tid, v.other, v.why.trim());
+      if (ok) markReal(tid);
+      return ok;
+    }
+  });
+}
+function openReader(tid, iid) {
+  const b = itemOf(tid, iid);
+  if (!b) return;
+  const layer = openSheet(str(b.title));
+  const url = safeUrl(b.url);
+  add(layer.body, [
+    str(b.task) ? h('div', { class: 'note' }, h('b', null, 'Условие'), h('p', { class: 'pre' }, str(b.task))) : null,
+    str(b.text) ? h('div', null, h('b', null, 'Решение'), h('p', { class: 'pre', style: 'margin-top:6px;font-size:16px;line-height:1.6' }, str(b.text))) : null,
+    thumbs(photoIds(b)),
+    url ? h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Открыть видео') : null,
+    h('button', { class: 'btn line', onclick: () => { layer.close(); openItemForm(tid, 'breakdown', iid); } }, 'Изменить')
+  ]);
+}
+
+/* ---------- поиск ---------- */
+const KIND_NAME = { def: 'определение', note: 'конспект', breakdown: 'разбор', video: 'видео', hw: 'домашка', question: 'вопрос' };
+function findAll(query) {
+  const q = query.trim().toLowerCase(), out = [];
+  if (q.length < 2) return out;
+  topicList().forEach((t) => {
+    if ((t.title + '\n' + t.about).toLowerCase().includes(q)) out.push({ t: t, main: t.title, kind: 'тема' });
+    itemsOf(t.id).forEach((x) => {
+      const all = [x.term, x.title, x.text, x.task, x.comment, x.unclear, x.answer, x.source].map(str).join('\n');
+      if (all.toLowerCase().includes(q)) out.push({ t: t, main: str(x.term) || str(x.title) || str(x.text).slice(0, 90), kind: KIND_NAME[x.kind] });
+    });
+  });
+  return out;
+}
+function openSearch() {
+  const layer = openSheet('Поиск');
+  const list = h('div', { class: 'col', style: 'gap:8px' });
+  const input = h('input', { id: 'search-q', type: 'search', placeholder: 'Тема, термин, слово из конспекта', autocomplete: 'off', oninput: () => {
+    const found = findAll(input.value);
+    list.replaceChildren.apply(list, found.slice(0, 40).map((r) => h('a', { class: 'hit', href: '#topic-' + r.t.id, onclick: () => layer.close() },
+      h('b', null, r.main), h('small', null, SEC[r.t.section].name + ' → ' + r.t.title + ' · ' + r.kind))));
+    if (input.value.trim().length >= 2 && !found.length) list.appendChild(h('p', { class: 'sub' }, 'Ничего не нашлось.'));
+    if (found.length > 40) list.appendChild(h('p', { class: 'sub' }, 'Показаны первые 40 совпадений. Уточни запрос.'));
+  } });
+  add(layer.body, [h('label', { class: 'field' }, 'Что найти', input), list]);
+  input.focus();
+}
+
+/* ---------- примеры ---------- */
+async function removeExamples() {
+  for (const t of topicList().filter((x) => x.example)) {
+    if (!(await deleteTopic(t.id))) return;
+  }
+}
+
+/* ---------- копия записей ---------- */
+function backupData() {
+  const content = {};
+  topicList().forEach((t) => { content[t.id] = S.content.get(t.id) || {}; });
+  return {
+    app: 'moya-ucheba', version: 1, saved: new Date().toISOString(),
+    topics: topicList().map((t) => ({ id: t.id, section: t.section, title: t.title, about: t.about, slot: t.slot, pos: savedPos(t) || undefined, links: t.links, steps: t.steps, created: t.created })),
+    content: content
+  };
+}
+function backupText() {
+  const out = ['# Моя учёба', '', 'Копия от ' + dateRu(today()) + '. Фото в этот файл не входят.', ''];
+  const line = (...a) => out.push.apply(out, a);
+  SEC_IDS.forEach((sec) => {
+    const topics = topicList(sec);
+    if (!topics.length) return;
+    line('## ' + SEC[sec].name, '');
+    topics.forEach((t) => {
+      line('### ' + t.title, '');
+      if (t.about) line(t.about, '');
+      const of = (k) => itemsOf(t.id, k);
+      if (of('def').length) {
+        line('#### Учить дословно', '');
+        of('def').forEach((d) => line('**' + str(d.term) + '**', str(d.text) || '(ещё не записано)', str(d.source) ? '(' + str(d.source) + ')' : '', ''));
+      }
+      if (of('note').length) { line('#### Конспект', ''); of('note').forEach((n) => line('**' + str(n.title) + '**', str(n.text), '')); }
+      if (of('breakdown').length) { line('#### Разборы', ''); of('breakdown').forEach((b) => line('**' + str(b.title) + '**', str(b.task) ? 'Условие: ' + str(b.task) : '', str(b.text), str(b.url), '')); }
+      if (of('video').length) { line('#### Видео', ''); of('video').forEach((v) => line('- ' + str(v.title) + ': ' + str(v.url) + (str(v.comment) ? ' (' + str(v.comment) + ')' : ''))); line(''); }
+      if (of('hw').length) { line('#### Домашка', ''); of('hw').forEach((w) => line((w.done === true ? '- [x] ' : '- [ ] ') + str(w.title) + (str(w.due) ? ', до ' + dateRu(w.due) : ''), str(w.text), str(w.unclear) ? 'Непонятно: ' + str(w.unclear) : '')); line(''); }
+      if (of('question').length) { line('#### Вопросы', ''); of('question').forEach((q, i) => line((i + 1) + '. ' + str(q.text) + (q.verbatim === true ? ' (нужно определение дословно)' : ''), str(q.answer) ? 'Ответ: ' + str(q.answer) : '')); line(''); }
+    });
+  });
+  return out.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+async function saveFile(filename, data) {
+  try {
+    await S.downloads.save({ filename: filename, data: data });
+  } catch (e) {
+    if (e && e.code === 'declined') return;
+    toast(e && e.code === 'host_unavailable' ? 'Это приложение не умеет сохранять файлы. Открой сайт в браузере или на компьютере.' : 'Не получилось скачать файл. Попробуй ещё раз.');
+  }
+}
+/* проверяет файл копии и приводит его к тому виду, в котором записи лежат на сайте */
+function readBackup(textValue) {
+  let data;
+  try { data = JSON.parse(textValue); } catch (e) { return null; }
+  if (!data || data.app !== 'moya-ucheba' || !Array.isArray(data.topics)) return null;
+  return data.topics.filter((r) => r && goodId(r.id)).map((r) => {
+    const t = normTopic(r.id, r), links = {}, steps = {};
+    for (const k in t.links) if (goodId(k) && t.links[k]) links[k] = { why: str(obj(t.links[k]).why) };
+    STEPS.forEach((st) => { steps[st.key] = t.steps[st.key] === true; });
+    const topic = { section: t.section, title: t.title, about: t.about, slot: t.slot, links: links, steps: steps, example: false, created: t.created, updated: Date.now() };
+    if (t.pos) topic.pos = t.pos;
+    return {
+      id: r.id,
+      topic: topic,
+      items: normItems({ items: obj(data.content)[r.id] })
+    };
+  });
+}
+async function restore(list, progress) {
+  let n = 0;
+  for (const r of list) {
+    const ok = await attempt(async () => {
+      await ref('content/' + r.id).set({ items: r.items });
+      await ref('topics/' + r.id).set(r.topic);
+    });
+    if (!ok) return n;
+    progress(++n);
+    await sleep(150);
+  }
+  return n;
+}
+function openData() {
+  const layer = openSheet('Копия записей');
+  const status = h('div', { class: 'col', 'aria-live': 'polite' });
+  const file = h('input', { id: 'backup-file', type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => {
+    const f = file.files[0];
+    if (!f) return;
+    const list = readBackup(await f.text());
+    file.value = '';
+    status.replaceChildren();
+    if (!list || !list.length) { status.appendChild(h('p', { class: 'error' }, 'Это не копия с этого сайта, или в ней нет тем.')); return; }
+    const same = list.filter((r) => S.topics.has(r.id)).length;
+    const go1 = h('button', { class: 'btn', onclick: async () => {
+      go1.disabled = true;
+      const done = await restore(list, (n) => { go1.textContent = 'Загружаю: ' + n + ' из ' + list.length; });
+      status.replaceChildren(h('p', null, done === list.length ? 'Готово. Загружено тем: ' + done : 'Загрузка остановилась. Успели загрузиться темы: ' + done + ' из ' + list.length + '. Выбери файл ещё раз.'));
+    } }, 'Загрузить');
+    status.appendChild(h('div', { class: 'ask' },
+      h('p', null, 'В копии тем: ' + list.length + '.' + (same ? ' Из них уже есть на сайте: ' + same + '. Их заменит версия из файла.' : '') + ' Остальные темы сайта не изменятся.'), go1));
+  } });
+  const day = today();
+  add(layer.body, [
+    h('p', null, window.studyCloud ? window.studyCloud.storageNote : 'Записи хранятся вместе с сайтом в Claude. Иногда скачивай копию, чтобы она была и у тебя.'),
+    S.downloads
+      ? [h('button', { class: 'btn', disabled: !ready() || !S.topics.size, onclick: () => saveFile('moya-ucheba-' + day + '.md', backupText()) }, 'Скачать всё текстом (.md)'),
+        h('button', { class: 'btn line', disabled: !ready() || !S.topics.size, onclick: () => saveFile('moya-ucheba-' + day + '.json', JSON.stringify(backupData(), null, 1)) }, 'Копия для восстановления (.json)')]
+      : h('p', { class: 'sub' }, 'Скачивание в этом окне сейчас недоступно.'),
+    h('p', { class: 'sub' }, 'Фото в копию не входят.'),
+    h('button', { class: 'btn line', disabled: !ready(), onclick: () => file.click() }, 'Загрузить из копии'),
+    file, status,
+    window.studyCloud ? h('button', { class: 'btn line small', onclick: () => window.studyCloud.signOut() }, 'Выйти из аккаунта') : null
+  ]);
+}
+
+/* ---------- запуск ---------- */
+waves($('bg'), 960, [[270, 65, '#F25C00'], [410, -75, '#A63700'], [540, 70, '#481600'], [650, -60, '#080402']]);
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented) return;
+  e.preventDefault();
+  go(a.getAttribute('href').slice(1));
+});
+window.addEventListener('hashchange', () => applyRoute(parseHash(location.hash.slice(1))));
+document.addEventListener('focusout', () => {
+  setTimeout(() => {
+    if (S.pendingRender && !isTyping()) { S.pendingRender = false; render(); }
+  }, 350);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && layers.length) layers[layers.length - 1].ask();
+});
+applyRoute(parseHash(location.hash.slice(1)));
+connect();
+})();
+</script>
+</body>
+</html>

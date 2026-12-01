@@ -1,0 +1,381 @@
+/* Связь сайта с твоей базой Supabase: вход, записи, фото. Настройки лежат в config.js. */
+(function () {
+'use strict';
+const LIBS = [
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.97.0/dist/umd/supabase.js',
+  'https://unpkg.com/@supabase/supabase-js@2.97.0/dist/umd/supabase.js'
+];
+const BUCKET = 'photos';
+const cfg = window.STUDY_CONFIG || {};
+const address = String(cfg.url || '').trim().replace(/\/+$/, '');
+const key = String(cfg.key || '').trim();
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const copy = (v) => JSON.parse(JSON.stringify(v));
+const goodId = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(id);
+function limit(p, ms) {
+  return new Promise((res, rej) => {
+    const t = setTimeout(() => rej({ code: 'unavailable', message: 'timeout' }), ms);
+    Promise.resolve(p).then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); });
+  });
+}
+/* ответ Supabase с ошибкой -> код, который понимает сам сайт */
+function toError(res) {
+  const e = (res && res.error) || {};
+  const status = Number((res && res.status) || e.status || e.statusCode || 0);
+  const text = String(e.message || '');
+  let code = 'unknown';
+  if (e.code === '42P01' || e.code === 'PGRST205' || e.code === 'PGRST202' || /bucket not found/i.test(text)) code = 'setup';
+  else if (e.code === 'P0002') code = 'not_found';
+  else if (e.code === '23514') code = 'invalid_argument';
+  else if (e.code === '53100' || e.code === '25006') code = 'quota_exceeded';
+  else if (status === 413 || /too large|exceeded the maximum/i.test(text)) code = 'too_large';
+  else if (status === 429) code = 'rate_limited';
+  else if (status === 401 || status === 403 || e.code === '42501' || e.code === 'PGRST301') code = 'revoked';
+  else if (!status || status >= 500 || /failed to fetch|networkerror|load failed|timeout/i.test(text)) code = 'unavailable';
+  return { code: code, message: text };
+}
+/* секретный ключ даёт полный доступ ко всей базе: с ним сайт не запускается */
+function isSecret(k) {
+  if (/^sb_secret_/i.test(k)) return true;
+  const part = k.split('.')[1];
+  if (!part) return false;
+  try { return JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))).role === 'service_role'; } catch (e) { return false; }
+}
+
+/* ---------- экран входа ---------- */
+const CSS = '.cloud{position:fixed;inset:0;z-index:200;overflow-y:auto;display:flex;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(172deg,#FF8A0A 0%,#F25C00 26%,#A63700 46%,#481600 66%,#080402 88%)}' +
+  '.cloud[hidden]{display:none}' +
+  '.cloud form,.cloud .box{margin:auto;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;padding:22px 18px 24px;background:var(--page,#FBEFDC);color:var(--ink,#1F0C00);border:3px solid var(--ink,#1F0C00);border-radius:14px 30px 16px 34px;box-shadow:8px 9px 0 rgba(10,4,0,.55);font-family:var(--body,system-ui,sans-serif)}' +
+  '.cloud h1{margin:0;font-family:var(--head,system-ui,sans-serif);font-size:30px;line-height:1.1}' +
+  '.cloud p{margin:0;font-size:15px;line-height:1.45;overflow-wrap:anywhere}' +
+  '.cloud .say{font-weight:600}.cloud .bad{color:var(--red,#B3141D)}';
+let screen = null;
+function el(tag, attrs, text) {
+  const n = document.createElement(tag);
+  for (const k in attrs || {}) n.setAttribute(k, attrs[k]);
+  if (text) n.textContent = text;
+  return n;
+}
+function show(node) {
+  if (!screen) {
+    document.head.appendChild(el('style', null, CSS));
+    screen = el('div', { class: 'cloud', id: 'cloud' });
+    document.body.appendChild(screen);
+  }
+  screen.hidden = false;
+  screen.replaceChildren(node);
+}
+const hide = () => { if (screen) { screen.hidden = true; screen.replaceChildren(); } };
+function message(text, again) {
+  const box = el('div', { class: 'box' });
+  box.append(el('h1', null, 'Моя учёба'), el('p', { class: 'say', role: 'alert' }, text));
+  if (again) {
+    const b = el('button', { type: 'button', class: 'btn' }, 'Обновить страницу');
+    b.addEventListener('click', () => location.reload());
+    box.appendChild(b);
+  }
+  show(box);
+}
+
+/* проверка связи: скачивает заметный объём, потому что маленький ответ проходит и там, где большие обрываются */
+async function testLink(client) {
+  const from = Date.now();
+  try {
+    const res = await limit(client.rpc('connection_test'), 20000);
+    if (res.error) throw toError(res);
+    if (typeof res.data !== 'string' || res.data.length < 60000) return { ok: false, text: 'Supabase ответил, но пробные данные пришли не полностью.' };
+    return { ok: true, text: 'Связь есть: ' + Math.round(res.data.length / 1000) + ' КБ получены за ' + ((Date.now() - from) / 1000).toFixed(1).replace('.', ',') + ' с.' };
+  } catch (e) {
+    if (e && e.code === 'setup') return { ok: false, text: 'До Supabase достучаться получается, но setup.sql ещё не запускали.' };
+    if (e && e.code === 'revoked') return { ok: false, text: 'Supabase не принял ключ. Проверь адрес и ключ в config.js.' };
+    return { ok: false, text: 'Пробные данные не дошли. Проверь интернет, config.js и не стоит ли проект на паузе. Если с VPN получается, а без него нет, значит Supabase режут по пути к тебе.' };
+  }
+}
+
+function askPassword(client) {
+  return new Promise((done) => {
+    const form = el('form', { novalidate: '' });
+    const field = (label, type, name, auto) => {
+      const l = el('label', { class: 'field' }, label);
+      const i = el('input', { type: type, name: name, id: 'cloud-' + name, autocomplete: auto });
+      l.appendChild(i);
+      return { label: l, input: i };
+    };
+    const mail = field('Почта', 'email', 'email', 'username');
+    const pass = field('Пароль', 'password', 'password', 'current-password');
+    const enter = el('button', { type: 'submit', class: 'btn' }, 'Войти');
+    const check = el('button', { type: 'button', class: 'btn line small' }, 'Проверить связь');
+    const say = el('p', { class: 'say', role: 'status', 'aria-live': 'polite' });
+    const tell = (text, bad) => { say.textContent = text; say.className = bad ? 'say bad' : 'say'; };
+    check.addEventListener('click', async () => {
+      check.disabled = true; tell('Проверяю связь…');
+      const r = await testLink(client);
+      tell(r.text, !r.ok); check.disabled = false;
+    });
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!mail.input.value.trim() || !pass.input.value) { tell('Впиши почту и пароль.', true); return; }
+      enter.disabled = true; tell('Вхожу…');
+      let res;
+      try { res = await limit(client.auth.signInWithPassword({ email: mail.input.value.trim(), password: pass.input.value }), 20000); }
+      catch (e) { res = { error: { message: 'Failed to fetch' } }; }
+      enter.disabled = false;
+      if (res.error) {
+        const t = String(res.error.message || '');
+        tell(/invalid login/i.test(t) ? 'Неверная почта или пароль.'
+          : /not confirmed/i.test(t) ? 'Почта не подтверждена. Создай пользователя заново с галочкой Auto Confirm User.'
+          : /fetch|network|load failed|timeout/i.test(t) ? 'Нет связи с Supabase. Нажми «Проверить связь».'
+          : 'Войти не получилось: ' + t, true);
+        return;
+      }
+      pass.input.value = '';
+      done(res.data.session);
+    });
+    form.append(el('h1', null, 'Моя учёба'), el('p', null, 'Вход в твои записи.'), mail.label, pass.label, enter, check, say);
+    show(form);
+  });
+}
+
+/* ---------- записи ---------- */
+function makeStore(client, userId) {
+  const cache = new Map();   /* путь -> { data, rev } */
+  const listeners = { topics: new Set(), content: new Set() };
+  const wrote = new Map();   /* путь -> номер нашей последней записи */
+  const signed = new Map();  /* фото -> временная ссылка */
+  let seq = 0, loaded = false, running = null, again = false, retry = 0;
+  const table = () => client.from('docs');
+  const groupOf = (path) => path.slice(0, path.indexOf('/'));
+  const folder = userId + '/';
+
+  function snapshot(name) {
+    const docs = [];
+    cache.forEach((v, path) => { if (groupOf(path) === name) docs.push({ id: path.slice(name.length + 1), data: () => copy(v.data) }); });
+    return { docs: docs, empty: !docs.length, metadata: { fromCache: false } };
+  }
+  function emit(name) {
+    listeners[name].forEach((l) => { try { l.next(snapshot(name)); } catch (e) { setTimeout(() => { throw e; }, 0); } });
+  }
+
+  /* фото лежат в закрытом хранилище: чтобы показать, нужна временная ссылка */
+  async function sign(ids) {
+    if (!ids.length) return;
+    try {
+      const res = await limit(client.storage.from(BUCKET).createSignedUrls(ids.map((id) => folder + id), 86400), 10000);
+      if (res.error) return;
+      res.data.forEach((r, i) => { if (r.signedUrl && !r.error) signed.set(ids[i], { url: r.signedUrl, at: Date.now() }); });
+    } catch (e) { /* ссылки подпишутся при следующей сверке */ }
+  }
+  function photosIn(rows) {
+    const out = new Set();
+    rows.forEach((r) => {
+      const items = (r.data && r.data.items) || {};
+      for (const k in items) if (items[k] && Array.isArray(items[k].photos)) items[k].photos.forEach((id) => { if (goodId(id)) out.add(id); });
+    });
+    return Array.from(out);
+  }
+  const needsLink = (id) => !signed.has(id) || Date.now() - signed.get(id).at > 12 * 3600 * 1000;
+
+  async function readIndex() {
+    const rows = [];
+    for (let from = 0; ; from += 500) {
+      const res = await limit(table().select('path, updated_at').order('path').range(from, from + 499), 15000);
+      if (res.error) throw toError(res);
+      rows.push.apply(rows, res.data);
+      if (res.data.length < 500) return rows;
+    }
+  }
+  /* сверка с базой: качаются только изменившиеся записи */
+  async function syncOnce() {
+    const mark = seq;
+    const index = await readIndex();
+    const want = index.filter((r) => !cache.has(r.path) || cache.get(r.path).rev !== r.updated_at).map((r) => r.path);
+    const got = [];
+    for (let i = 0; i < want.length; i += 60) {
+      const res = await limit(table().select('path, data, updated_at').in('path', want.slice(i, i + 60)), 30000);
+      if (res.error) throw toError(res);
+      got.push.apply(got, res.data);
+    }
+    const all = got.concat(Array.from(cache, ([path, v]) => ({ path: path, data: v.data })));
+    const links = photosIn(all).filter(needsLink);
+    await sign(links);
+    const changed = new Set(links.length ? ['content'] : []);
+    /* то, что мы сами записали, пока шла сверка, старым ответом не затираем */
+    const mine = (path) => (wrote.get(path) || 0) > mark;
+    got.forEach((r) => {
+      if (mine(r.path) || !listeners[groupOf(r.path)]) return;
+      cache.set(r.path, { data: r.data, rev: r.updated_at });
+      changed.add(groupOf(r.path));
+    });
+    const alive = new Set(index.map((r) => r.path));
+    cache.forEach((v, path) => { if (!alive.has(path) && !mine(path)) { cache.delete(path); changed.add(groupOf(path)); } });
+    if (!loaded) { loaded = true; emit('content'); emit('topics'); }
+    else ['content', 'topics'].forEach((n) => { if (changed.has(n)) emit(n); });
+  }
+  function sync() {
+    if (running) { again = true; return running; }
+    clearTimeout(retry);
+    running = syncOnce().then(
+      () => { hide(); },
+      async (e) => {
+        if (e && e.code === 'setup') { message('В базе нет таблицы для записей. Запусти setup.sql в Supabase (шаг 2 инструкции) и обнови страницу.', true); return; }
+        if (e && e.code === 'revoked') {
+          const s = await client.auth.getSession();
+          if (!s.data.session) location.reload();
+        }
+        if (!loaded) retry = setTimeout(sync, 5000);
+      }
+    ).then(() => {
+      running = null;
+      if (again) { again = false; sync(); }
+    });
+    return running;
+  }
+
+  async function apply(path, row) {
+    wrote.set(path, ++seq);
+    if (row) cache.set(path, { data: row.data, rev: row.updated_at });
+    else cache.delete(path);
+    if (row) await sign(photosIn([{ data: row.data }]).filter(needsLink));
+    if (loaded) emit(groupOf(path));
+  }
+  const checked = async (request) => {
+    const res = await request;
+    if (res.error) throw toError(res);
+    return res;
+  };
+  const db = {
+    doc: (path) => ({
+      get: async () => {
+        const res = await checked(table().select('data').eq('path', path).maybeSingle());
+        return { exists: !!res.data, data: () => (res.data ? copy(res.data.data) : undefined) };
+      },
+      set: async (value) => {
+        const res = await checked(table().upsert({ owner: userId, path: path, data: value }, { onConflict: 'owner,path' }).select('data, updated_at').single());
+        await apply(path, res.data);
+      },
+      update: async (patch) => {
+        const res = await checked(client.rpc('merge_doc', { p_path: path, p_patch: patch }));
+        await apply(path, res.data[0]);
+      },
+      delete: async () => {
+        await checked(table().delete().eq('path', path));
+        await apply(path, null);
+      }
+    }),
+    collection: (name) => {
+      const api = {
+        limit: () => api,
+        onSnapshot: (next, error) => {
+          const l = { next: next, error: error };
+          listeners[name].add(l);
+          if (loaded) setTimeout(() => next(snapshot(name)), 0);
+          else setTimeout(sync, 0);
+          return () => listeners[name].delete(l);
+        }
+      };
+      return api;
+    }
+  };
+
+  const assets = {
+    urlFor: (id) => (signed.has(id) ? signed.get(id).url : ''),
+    upload: async (blob, opts) => {
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      const type = (opts && opts.type) || blob.type || 'image/jpeg';
+      const res = await client.storage.from(BUCKET).upload(folder + id, blob, { contentType: type, upsert: false });
+      if (res.error) {
+        const e = toError(res);
+        throw e.code === 'quota_exceeded' ? { code: 'quota_or_state' } : e;
+      }
+      await sign([id]);
+      return { id: id, url: assets.urlFor(id) || URL.createObjectURL(blob), sizeBytes: blob.size, contentType: type };
+    },
+    delete: async (id) => {
+      const res = await client.storage.from(BUCKET).remove([folder + id]);
+      if (res.error) throw toError(res);
+      signed.delete(id);
+    }
+  };
+
+  /* изменения с другого устройства: при возвращении на вкладку и раз в минуту */
+  let last = 0;
+  const refresh = () => {
+    if (document.visibilityState !== 'visible' || !loaded || Date.now() - last < 4000) return;
+    last = Date.now();
+    sync();
+  };
+  document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('focus', refresh);
+  window.addEventListener('online', () => { last = 0; if (loaded) refresh(); else sync(); });
+  setInterval(refresh, 60000);
+
+  return { db: db, assets: assets };
+}
+
+const downloads = {
+  save: async ({ filename, data }) => {
+    const type = /\.json$/.test(filename) ? 'application/json' : 'text/markdown;charset=utf-8';
+    const url = URL.createObjectURL(new Blob([data], { type: type }));
+    const a = el('a', { href: url, download: filename });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+};
+
+/* ---------- запуск ---------- */
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const s = el('script', { src: src });
+    s.onload = () => (window.supabase ? res() : rej(new Error('empty')));
+    s.onerror = () => { s.remove(); rej(new Error('network')); };
+    document.head.appendChild(s);
+  });
+}
+let client = null;
+async function start() {
+  if (!/^https:\/\/[^\s/]+$/i.test(address) || !key || /ВСТАВЬ/i.test(address + key)) {
+    message('Сайт ещё не подключён к базе: впиши адрес проекта и ключ в файл config.js (шаг 4 инструкции).');
+    return new Promise(() => {});
+  }
+  if (isSecret(key)) {
+    message('Стоп: в config.js секретный ключ. Он открывает всю базу любому, кто его увидит. Замени его на publishable key, а секретный в Supabase удали и выпусти новый.');
+    return new Promise(() => {});
+  }
+  for (let i = 0; !window.supabase && i < LIBS.length; i++) {
+    try { await limit(loadScript(LIBS[i]), 20000); } catch (e) { /* пробуем запасной адрес */ }
+  }
+  if (!window.supabase) {
+    message('Не загрузилась библиотека Supabase. Проверь интернет и обнови страницу.', true);
+    return new Promise(() => {});
+  }
+  client = window.supabase.createClient(address, key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'study:auth' } });
+  const found = await client.auth.getSession();
+  const session = (found.data && found.data.session) || await askPassword(client);
+  hide();
+  client.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') location.reload(); });
+  const store = makeStore(client, session.user.id);
+  return { db: store.db, assets: store.assets, downloads: downloads };
+}
+const started = new Promise((res) => {
+  const go = () => start().then(res, (e) => { message('Сайт не запустился: ' + ((e && e.message) || 'неизвестная ошибка'), true); });
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+});
+
+window.studyCloud = {
+  use: async (name) => {
+    await wait(0);
+    const api = await started;
+    return api[name] || null;
+  },
+  storageNote: 'Записи хранятся в твоей базе Supabase. Иногда скачивай копию, чтобы она была и у тебя.',
+  signOut: async () => {
+    try {
+      Object.keys(localStorage).filter((k) => k.indexOf('study:draft:') === 0).forEach((k) => localStorage.removeItem(k));
+    } catch (e) { /* черновиков нет */ }
+    if (client) await client.auth.signOut({ scope: 'local' });
+    location.reload();
+  }
+};
+})();
