@@ -201,7 +201,6 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .hero::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;background:repeating-linear-gradient(0deg,rgba(125,249,255,.13) 0 2px,transparent 2px 5px),linear-gradient(100deg,transparent 30%,rgba(181,140,255,.35) 45%,rgba(125,249,255,.45) 50%,rgba(255,122,217,.3) 55%,transparent 70%);background-size:100% 100%,260% 100%;mix-blend-mode:screen}
 .enter .hero::before{animation:holoScan 1.5s .1s ease-out both}
 @keyframes holoScan{0%{opacity:0;background-position:0 0,130% 0}20%{opacity:1}100%{opacity:0;background-position:0 0,-130% 0}}
-.page .wrap > .block{content-visibility:auto;contain-intrinsic-size:auto 700px}
 .imp-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-weight:600}
 .nh{margin:12px 0 0;font:400 19px/1.2 var(--head);overflow-wrap:anywhere}
 .nfig{margin:4px 0;display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -408,7 +407,6 @@ body:not(.on-wave)::before{content:'';position:fixed;left:50%;top:-260px;width:m
 .tgrid{display:flex;flex-direction:column}
 .tcol{display:contents}
 .enter .tcol > *{animation:openUp .5s cubic-bezier(.22,1,.36,1) both;animation-delay:.5s}
-.page .tcol > .block{content-visibility:auto;contain-intrinsic-size:auto 700px}
 
 @media (min-width:1000px){
   body:not(.on-wave) .nav{top:0;bottom:auto;padding-top:12px;padding-bottom:0}
@@ -1093,6 +1091,14 @@ function render() {
   MapView.leave();
   if (isTyping()) { S.pendingRender = true; return; }
   const key = r.view + ':' + r.arg, y = window.scrollY, app = $('app');
+  let anchor = null;
+  if (S.renderedKey === key) {
+    const els = app.querySelectorAll('[data-k], section[id], article[id]');
+    for (let i = 0; i < els.length; i++) {
+      const rc = els[i].getBoundingClientRect();
+      if (rc.bottom > 70 && rc.height) { anchor = { k: els[i].dataset.k || els[i].id, top: rc.top }; break; }
+    }
+  }
   const oldTrack = app.querySelector('.track'), x = oldTrack ? oldTrack.scrollLeft : 0;
   const node = r.view === 'section' ? viewSection(r.arg)
     : r.view === 'exam' ? viewExam()
@@ -1104,7 +1110,9 @@ function render() {
   if (!same && glass) opening(node);
   const track = app.querySelector('.track');
   if (track && same) track.scrollLeft = x;
-  window.scrollTo(0, same ? y : 0);
+  const ae = anchor && same ? Array.from(app.querySelectorAll('[data-k], section[id], article[id]')).find((el) => (el.dataset.k || el.id) === anchor.k) : null;
+  if (ae) window.scrollTo(0, window.scrollY + ae.getBoundingClientRect().top - anchor.top);
+  else window.scrollTo(0, same ? y : 0);
   S.renderedKey = key;
 }
 
@@ -2268,7 +2276,7 @@ function topicDefs(t) {
       h('p', { class: 'hand' }, 'только его словами, не из интернета'),
       defs.map((d) => {
         const hidden = !!S.ui.shown['h:' + d.id], words = str(d.text).trim(), sym = str(d.sym).trim(), text = words || sym, learned = d.learned === true;
-        return h('div', { class: 'def' + (d.red ? ' red' : '') },
+        return h('div', { class: 'def' + (d.red ? ' red' : ''), 'data-k': 'd:' + d.id },
           h('b', null, str(d.term)),
           d.red ? h('span', { class: 'redtag' }, 'выделено красным в тетради') : null,
           !text ? h('p', { class: 'def-text none' }, 'Ещё не записано. Нажми «Изменить» и впиши слова преподавателя.')
@@ -2388,12 +2396,16 @@ function topicNotes(t) {
     notes.map((n) => {
       const text = str(n.text), open = !!S.ui.open[n.id];
       const long = text.length > 320 || text.split('\n').length > 6 || text.indexOf('[[') >= 0;
-      return h('article', { class: 'note' },
+      return h('article', { class: 'note', 'data-k': 'n:' + n.id },
         h('b', null, str(n.title)),
         text ? h('div', { class: 'nbody' + (long && !open ? ' fold' : '') }, noteBody(n)) : null,
         thumbs(photoIds(n)),
         h('div', { class: 'row', style: 'gap:18px' },
-          long ? h('button', { class: 'linkbtn', 'aria-expanded': String(open), onclick: () => { S.ui.open[n.id] = !open; render(); } }, open ? 'Свернуть' : 'Читать целиком') : null,
+          long ? h('button', { class: 'linkbtn', 'aria-expanded': String(open), onclick: () => {
+            S.ui.open[n.id] = !open; render();
+            const el = open ? $('app').querySelector('[data-k="n:' + n.id + '"]') : null;
+            if (el && el.getBoundingClientRect().top < 70) window.scrollBy(0, el.getBoundingClientRect().top - 80);
+          } }, open ? 'Свернуть' : 'Читать целиком') : null,
           h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'note', n.id) }, 'Изменить')));
     }),
     h('button', { class: 'btn', onclick: () => openItemForm(t.id, 'note') }, '+ Конспект'));
@@ -2470,7 +2482,7 @@ function topicHomework(t) {
       h('button', { class: 'round', style: 'border-radius:25px', 'aria-label': 'Сохранить и дописать подробности', onclick: () => save(true) }, '↗')),
     list.map((w) => {
       const done = w.done === true, late = !done && str(w.due) && str(w.due) < today();
-      return h('div', { class: 'item' + (done ? ' isdone' : '') },
+      return h('div', { class: 'item' + (done ? ' isdone' : ''), 'data-k': 'w:' + w.id },
         h('button', { class: 'tick', 'aria-pressed': String(done), 'aria-label': done ? 'Сделано. Снять отметку' : 'Отметить сделанным', onclick: () => patchItem(t.id, w.id, { done: !done }) }, h('i', null, done ? '✓' : '')),
         h('div', { class: 'grow col', style: 'gap:6px' },
           h('p', { class: 'item-title' }, str(w.title)),

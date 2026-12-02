@@ -376,6 +376,16 @@ function render() {
   MapView.leave();
   if (isTyping()) { S.pendingRender = true; return; }
   const key = r.view + ':' + r.arg, y = window.scrollY, app = $('app');
+  /* при перерисовке того же экрана держимся за запись, которая была наверху экрана:
+     блоки вне экрана браузер не рисует и угадывает их высоту, поэтому одна только прокрутка уводит не туда */
+  let anchor = null;
+  if (S.renderedKey === key) {
+    const els = app.querySelectorAll('[data-k], section[id], article[id]');
+    for (let i = 0; i < els.length; i++) {
+      const rc = els[i].getBoundingClientRect();
+      if (rc.bottom > 70 && rc.height) { anchor = { k: els[i].dataset.k || els[i].id, top: rc.top }; break; }
+    }
+  }
   const oldTrack = app.querySelector('.track'), x = oldTrack ? oldTrack.scrollLeft : 0;
   const node = r.view === 'section' ? viewSection(r.arg)
     : r.view === 'exam' ? viewExam()
@@ -387,6 +397,8 @@ function render() {
   if (!same && glass) opening(node);
   const track = app.querySelector('.track');
   if (track && same) track.scrollLeft = x;
-  window.scrollTo(0, same ? y : 0);
+  const ae = anchor && same ? Array.from(app.querySelectorAll('[data-k], section[id], article[id]')).find((el) => (el.dataset.k || el.id) === anchor.k) : null;
+  if (ae) window.scrollTo(0, window.scrollY + ae.getBoundingClientRect().top - anchor.top);
+  else window.scrollTo(0, same ? y : 0);
   S.renderedKey = key;
 }

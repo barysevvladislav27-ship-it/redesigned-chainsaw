@@ -186,7 +186,7 @@ function topicDefs(t) {
       h('p', { class: 'hand' }, 'только его словами, не из интернета'),
       defs.map((d) => {
         const hidden = !!S.ui.shown['h:' + d.id], words = str(d.text).trim(), sym = str(d.sym).trim(), text = words || sym, learned = d.learned === true;
-        return h('div', { class: 'def' + (d.red ? ' red' : '') },
+        return h('div', { class: 'def' + (d.red ? ' red' : ''), 'data-k': 'd:' + d.id },
           h('b', null, str(d.term)),
           d.red ? h('span', { class: 'redtag' }, 'выделено красным в тетради') : null,
           !text ? h('p', { class: 'def-text none' }, 'Ещё не записано. Нажми «Изменить» и впиши слова преподавателя.')
@@ -313,12 +313,16 @@ function topicNotes(t) {
     notes.map((n) => {
       const text = str(n.text), open = !!S.ui.open[n.id];
       const long = text.length > 320 || text.split('\n').length > 6 || text.indexOf('[[') >= 0;
-      return h('article', { class: 'note' },
+      return h('article', { class: 'note', 'data-k': 'n:' + n.id },
         h('b', null, str(n.title)),
         text ? h('div', { class: 'nbody' + (long && !open ? ' fold' : '') }, noteBody(n)) : null,
         thumbs(photoIds(n)),
         h('div', { class: 'row', style: 'gap:18px' },
-          long ? h('button', { class: 'linkbtn', 'aria-expanded': String(open), onclick: () => { S.ui.open[n.id] = !open; render(); } }, open ? 'Свернуть' : 'Читать целиком') : null,
+          long ? h('button', { class: 'linkbtn', 'aria-expanded': String(open), onclick: () => {
+            S.ui.open[n.id] = !open; render();
+            const el = open ? $('app').querySelector('[data-k="n:' + n.id + '"]') : null;
+            if (el && el.getBoundingClientRect().top < 70) window.scrollBy(0, el.getBoundingClientRect().top - 80);
+          } }, open ? 'Свернуть' : 'Читать целиком') : null,
           h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'note', n.id) }, 'Изменить')));
     }),
     h('button', { class: 'btn', onclick: () => openItemForm(t.id, 'note') }, '+ Конспект'));
@@ -397,7 +401,7 @@ function topicHomework(t) {
       h('button', { class: 'round', style: 'border-radius:25px', 'aria-label': 'Сохранить и дописать подробности', onclick: () => save(true) }, '↗')),
     list.map((w) => {
       const done = w.done === true, late = !done && str(w.due) && str(w.due) < today();
-      return h('div', { class: 'item' + (done ? ' isdone' : '') },
+      return h('div', { class: 'item' + (done ? ' isdone' : ''), 'data-k': 'w:' + w.id },
         h('button', { class: 'tick', 'aria-pressed': String(done), 'aria-label': done ? 'Сделано. Снять отметку' : 'Отметить сделанным', onclick: () => patchItem(t.id, w.id, { done: !done }) }, h('i', null, done ? '✓' : '')),
         h('div', { class: 'grow col', style: 'gap:6px' },
           h('p', { class: 'item-title' }, str(w.title)),
