@@ -432,7 +432,6 @@ body:not(.on-wave)::before{content:'';position:fixed;left:50%;top:-260px;width:m
 .stage.carrying,.stage.carrying .node{cursor:grabbing}
 .world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;--dot:22px;--lab:20px;--gap:4px;--r1:8px;--r2:14px;--title:40px;--hit:44px}
 .world.smooth{transition:transform .5s ease}
-.world.live{will-change:transform}
 body.panning .wl,body.panning .wl > *{animation-play-state:paused}
 .world svg{position:absolute;left:0;top:0;overflow:visible}
 .node{position:absolute;width:var(--hit);height:var(--hit);margin:calc(var(--hit) / -2) 0 0 calc(var(--hit) / -2);padding:0;border:0;background:transparent;overflow:visible;color:var(--cream)}
@@ -486,9 +485,8 @@ body.panning .exnode{animation-play-state:paused}
 .info .close{position:absolute;right:6px;top:6px;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--cream);font-size:24px}
 
 body.on-wave{background:#060302}
-#map{background:radial-gradient(120% 70% at 50% 0%,#140803 0%,#060302 60%)}
-.skybox{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.sky{position:absolute;left:0;top:0;width:calc(100% + 1024px);height:calc(100% + 1024px);background-repeat:repeat;pointer-events:none;will-change:transform}
+#map{background:#060302}
+.skycv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .node i{width:calc(var(--dot) * (0.62 + 0.5 * var(--g,0)));height:calc(var(--dot) * (0.62 + 0.5 * var(--g,0)));background:radial-gradient(circle,#FFFFFF 0,#FFF3E0 22%,var(--c) 62%);box-shadow:0 0 calc(var(--dot) * (0.35 + 1.1 * var(--g,0))) calc(var(--dot) * 0.3 * var(--g,0)) var(--c)}
 .node span{background:rgba(6,3,2,.78)}
 .node.sel i{box-shadow:0 0 0 var(--r1) rgba(6,3,2,.9),0 0 0 var(--r2) #FFF1C2,0 0 calc(var(--dot) * 1.6) calc(var(--dot) * .4) var(--c)}
@@ -502,6 +500,16 @@ body.on-wave{background:#060302}
 @keyframes dustfly{0%{transform:translateX(0);opacity:0}15%{opacity:.95}85%{opacity:.7}100%{transform:translateX(var(--len,200px));opacity:0}}
 .eye-wrap svg{filter:drop-shadow(0 0 16px rgba(255,170,60,.45))}
 @media (prefers-reduced-motion:reduce){#beam .dust{display:none}}
+
+.exnode{padding:0;border:0;border-radius:0;background:transparent;color:#FFE7A0;box-shadow:none;animation:none;transform:translate(-50%,-1.7em);gap:.18em;font-size:calc(var(--title) * .72)}
+.exnode::before{content:'';position:absolute;left:50%;top:1.7em;width:7.5em;height:7.5em;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,226,130,.7),rgba(255,170,40,.22) 42%,rgba(255,150,30,0) 70%);pointer-events:none;z-index:-1;animation:expulse 3.2s ease-in-out infinite}
+.exnode i{display:block;width:3.4em;height:3.4em;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);background:radial-gradient(circle,#FFFFFF 0,#FFF6C8 22%,#FFD23B 50%,#FF9A1F 100%)}
+.exnode b{font-family:var(--head);font-weight:400;font-size:.95em;letter-spacing:.08em;text-shadow:0 0 .4em rgba(255,190,60,.9),0 .08em 0 #000}
+.exnode small{font-size:.6em;color:#FFE2B0;text-shadow:0 .08em .3em #000}
+@keyframes expulse{50%{transform:translate(-50%,-50%) scale(1.18);opacity:.8}}
+body.panning .exnode::before{animation-play-state:paused}
+.zsem{position:absolute;transform:translate(-50%,-50%);font-family:var(--head);font-size:calc(var(--title) * .6);letter-spacing:.06em;color:var(--c);opacity:.6;white-space:nowrap;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.exnode::before{animation:none}}
 </style>
 
 <div id="bg" class="waves" aria-hidden="true" hidden></div>
@@ -747,6 +755,7 @@ function normTopic(id, raw) {
     example: d.example === true,
     kind: d.kind === 'exam' ? 'exam' : 'topic',
     date: /^\d{4}-\d{2}-\d{2}$/.test(str(d.date)) ? d.date : '',
+    sem: d.sem === 2 ? 2 : 1,
     created: num(d.created)
   };
 }
@@ -766,8 +775,9 @@ function topicList(section) {
 function examList(section) {
   return Array.from(S.topics.values()).filter((t) => t.kind === 'exam' && (!section || t.section === section)).sort(byAge);
 }
-const EXAM_AT = { chem: { x: 0, y: -1250 }, math: { x: -1000, y: 1150 }, phys: { x: 1000, y: 1150 } };
-const examPos = (x) => x.pos || EXAM_AT[x.section];
+const CLUSTER = { chem: [{ x: -1150, y: -1300 }, { x: 1150, y: -1300 }], math: [{ x: -1450, y: 1350 }, { x: -3750, y: 1350 }], phys: [{ x: 1450, y: 1350 }, { x: 3750, y: 1350 }] };
+const homeOf = (sec, sem) => CLUSTER[sec][sem === 2 ? 1 : 0];
+const examPos = (x) => homeOf(x.section, x.sem);
 function examQs(x) {
   return itemsOf(x.id, 'question').sort((a, b) => (num(a.n) || 1e9) - (num(b.n) || 1e9) || byAge(a, b));
 }
@@ -822,8 +832,8 @@ function nextSlot(section) {
   return k;
 }
 
-const HOME = { chem: { x: 0, y: -1250 }, math: { x: -1000, y: 1150 }, phys: { x: 1000, y: 1150 } };
-const TITLE_AT = { chem: { x: 0, y: -2150 }, math: { x: -1000, y: 2050 }, phys: { x: 1000, y: 2050 } };
+const HOME = { chem: CLUSTER.chem[0], math: CLUSTER.math[0], phys: CLUSTER.phys[0] };
+const TITLE_AT = { chem: { x: 0, y: -2450 }, math: { x: -1450, y: 2450 }, phys: { x: 1450, y: 2450 } };
 const CELL_W = 380, CELL_H = 270, FAR = 7000, EDGE_GAP_X = 260, EDGE_GAP_Y = 260;
 
 function normPos(v) {
@@ -866,7 +876,7 @@ function findSpot(sec, center, taken, from, jitter) {
     const q = clampPos(sec, p);
     if (q.x !== p.x || q.y !== p.y) continue;
     if (Math.abs(p.x - title.x) < 520 && Math.abs(p.y - title.y) < 200) continue;
-    if (Math.abs(p.x - EXAM_AT[sec].x) < 300 && Math.abs(p.y - EXAM_AT[sec].y) < 190) continue;
+    if (CLUSTER[sec].some((e) => Math.abs(p.x - e.x) < 300 && Math.abs(p.y - e.y) < 190)) continue;
     if (taken.some((o) => Math.abs(o.x - p.x) < 300 && Math.abs(o.y - p.y) < 200)) continue;
     return p;
   }
@@ -881,13 +891,25 @@ function placeTopics() {
     const p = savedPos(t);
     if (p) put(t, clampPos(t.section, p)); else loose.push(t);
   });
-  loose.forEach((t) => put(t, findSpot(t.section, HOME[t.section], taken[t.section], t.slot, jitterOf(t.id))));
+  loose.forEach((t) => put(t, findSpot(t.section, homeOf(t.section, t.sem), taken[t.section], 0, jitterOf(t.id))));
   return out;
 }
-function freeSpot(section, id, near) {
-  const placed = placeTopics();
+function freeSpot(section, id, near, sem) {
+  const placed = placeTopics(), t0 = S.topics.get(id);
   const taken = topicList(section).filter((t) => t.id !== id).map((t) => placed.get(t.id));
-  return findSpot(section, near ? clampPos(section, near) : HOME[section], taken, 0, near ? { x: 0, y: 0 } : jitterOf(id));
+  return findSpot(section, near ? clampPos(section, near) : homeOf(section, sem || (t0 ? t0.sem : 1)), taken, 0, near ? { x: 0, y: 0 } : jitterOf(id));
+}
+function freezeLayout(except) {
+  const placed = placeTopics(), jobs = [];
+  topicList().forEach((t) => {
+    if (t.id === except || savedPos(t)) return;
+    const p = placed.get(t.id);
+    pendingPos.set(t.id, p);
+    jobs.push(updateTopic(t.id, { pos: p }).then((ok) => {
+      if (pendingPos.get(t.id) === p) { pendingPos.delete(t.id); if (ok) t.pos = p; }
+    }));
+  });
+  return Promise.all(jobs);
 }
 
 const chains = new Map();
@@ -907,7 +929,8 @@ function ref(path) {
 }
 async function createTopic(data) {
   const id = newId(), now = Date.now();
-  const doc = { section: data.section, title: data.title, about: data.about || '', slot: nextSlot(data.section), pos: freeSpot(data.section, id, data.near), links: {}, steps: {}, example: false, created: now, updated: now };
+  const sem = data.sem === 2 ? 2 : 1;
+  const doc = { section: data.section, sem: sem, title: data.title, about: data.about || '', slot: nextSlot(data.section), pos: freeSpot(data.section, id, data.near, sem), links: {}, steps: {}, example: false, created: now, updated: now };
   const ok = await attempt(async () => {
     await ref('content/' + id).set({ items: {} });
     await ref('topics/' + id).set(doc);
@@ -918,8 +941,10 @@ function updateTopic(id, patch) {
   return attempt(() => ref('topics/' + id).update(Object.assign({ updated: Date.now() }, patch)));
 }
 async function moveTopic(id, pos) {
+  const frozen = freezeLayout(id);
   pendingPos.set(id, pos);
   const ok = await updateTopic(id, { pos: pos });
+  await frozen;
   if (pendingPos.get(id) === pos) {
     pendingPos.delete(id);
     const t = S.topics.get(id);
@@ -1418,21 +1443,17 @@ const MapView = (function () {
     stops.forEach((s) => g.appendChild(sv('stop', { offset: s[0], 'stop-color': color, 'stop-opacity': s[1] })));
     return g;
   }
+  let nebulae = [];
   function drawGround() {
-    const defs = sv('defs', {});
-    svg.appendChild(defs);
+    nebulae = [];
     SEC_IDS.forEach((k) => {
-      const pts = topicList(k).map((t) => pos.get(t.id)).concat([HOME[k]]);
+      const used2 = topicList(k).some((t) => t.sem === 2) || examList(k).some((x) => x.sem === 2);
+      const pts = topicList(k).map((t) => pos.get(t.id)).concat(used2 ? CLUSTER[k] : [CLUSTER[k][0]]);
       const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
       let r = 900;
       pts.forEach((p) => { r = Math.max(r, Math.hypot(p.x - cx, p.y - cy) + 650); });
-      const blobs = [[0, 0, 1, 1, 0, 0.5], [0.32, -0.22, 0.62, 0.52, 1, 0.42], [-0.3, 0.26, 0.55, 0.48, 0, 0.36], [0.05, 0.05, 0.3, 0.26, 1, 0.3]];
-      blobs.forEach((q, i) => {
-        const id = 'neb-' + k + i;
-        const g = sv('radialGradient', { id: id });
-        [[0, q[5]], [0.45, q[5] * 0.45], [1, 0]].forEach((st) => g.appendChild(sv('stop', { offset: st[0], 'stop-color': NEB[k][q[4]], 'stop-opacity': st[1] })));
-        defs.appendChild(g);
-        svg.appendChild(sv('ellipse', { cx: Math.round(cx + q[0] * r), cy: Math.round(cy + q[1] * r), rx: Math.round(r * q[2] * 1.15), ry: Math.round(r * q[3] * 0.9), fill: 'url(#' + id + ')' }));
+      [[0, 0, 1, 1, 0, 0.5], [0.32, -0.22, 0.62, 0.52, 1, 0.42], [-0.3, 0.26, 0.55, 0.48, 0, 0.36], [0.05, 0.05, 0.3, 0.26, 1, 0.3]].forEach((q) => {
+        nebulae.push({ x: cx + q[0] * r, y: cy + q[1] * r, rx: r * q[2] * 1.15, ry: r * q[3] * 0.9, c: NEB[k][q[4]], a: q[5] });
       });
     });
   }
@@ -1471,7 +1492,11 @@ const MapView = (function () {
       const title = h('button', { class: 'ztitle', style: '--c:' + SEC[sec].color + ';--tilt:' + (sec === 'phys' ? '1.5deg' : '-1.6deg') + ';left:' + at.x + 'px;top:' + at.y + 'px', onclick: () => { if (!dragged) toZone(sec, true); } }, SEC[sec].name);
       title.dataset.sec = sec;
       nodes.appendChild(title);
-      if (!topicList(sec).length) nodes.appendChild(h('span', { class: 'zempty', style: 'left:' + HOME[sec].x + 'px;top:' + HOME[sec].y + 'px' }, ready() ? 'пока пусто' : 'загружаю…'));
+      [1, 2].forEach((sem) => {
+        const c = homeOf(sec, sem), any = topicList(sec).some((t) => t.sem === sem), ex = examList(sec).some((x) => x.sem === sem);
+        if (any || ex) nodes.appendChild(h('span', { class: 'zsem', style: '--c:' + SEC[sec].color + ';left:' + c.x + 'px;top:' + (c.y - 470) + 'px' }, sem + ' семестр'));
+        else nodes.appendChild(h('span', { class: 'zempty', style: 'left:' + c.x + 'px;top:' + c.y + 'px' }, !ready() ? (sem === 1 ? 'загружаю…' : '') : sem === 1 ? 'пока пусто' : '2 семестр · пока пусто'));
+      });
     });
     topicList().forEach((t) => {
       const p = pos.get(t.id);
@@ -1486,7 +1511,7 @@ const MapView = (function () {
       const c = examStats(e.x);
       nodes.appendChild(h('button', { class: 'exnode', style: 'left:' + e.p.x + 'px;top:' + e.p.y + 'px', 'aria-label': e.x.title + '. Открыть экзамен',
         onclick: () => { if (!dragged && !noClick && !moving) go('topic-' + e.x.id); } },
-        h('b', null, '★ ЭКЗАМЕН ★'), h('span', null, e.x.title), c.q ? h('small', null, 'конспект есть: ' + c.full + ' из ' + c.q) : null));
+        h('i', { 'aria-hidden': 'true' }), h('b', null, 'ЭКЗАМЕН · ' + e.x.sem + ' сем.'), c.q ? h('small', null, 'в конспектах ' + c.full + ' из ' + c.q) : null));
     });
   }
 
@@ -1497,7 +1522,7 @@ const MapView = (function () {
   function fitView(under) {
     const sz = size(), top = 218, bottom = under || 142;
     const availH = Math.max(160, sz.h - top - bottom), availW = Math.max(200, sz.w - 20);
-    const c = { l: -1500, r: 1500, t: TITLE_AT.chem.y - 120, b: TITLE_AT.math.y + 120 };
+    const c = { l: -2050, r: 2050, t: TITLE_AT.chem.y - 150, b: TITLE_AT.math.y + 150 };
     pos.forEach((p) => { c.l = Math.min(c.l, p.x - 150); c.r = Math.max(c.r, p.x + 150); c.t = Math.min(c.t, p.y - 110); c.b = Math.max(c.b, p.y + 110); });
     exams.forEach((e) => { c.t = Math.min(c.t, e.p.y - 150); c.b = Math.max(c.b, e.p.y + 150); });
     const s = Math.min(1, availW / (c.r - c.l), availH / (c.b - c.t));
@@ -1505,6 +1530,7 @@ const MapView = (function () {
   }
   const clamp = (s) => Math.min(1.6, Math.max(Math.min(0.14, fitView().s * 0.8), s));
   function setView(x, y, s, smooth, later) {
+    if (!isFinite(x) || !isFinite(y) || !isFinite(s) || s <= 0) return;
     view = { x: x, y: y, s: s };
     clearTimeout(smoothTimer);
     world.classList.toggle('smooth', !!smooth);
@@ -1565,13 +1591,12 @@ const MapView = (function () {
   }
 
   const STAR_T = 512;
-  const skyBox = document.createElement('div');
-  skyBox.className = 'skybox';
-  $('map').insertBefore(skyBox, stage);
-  const skies = [[0.035, 170, 11, 0.55], [0.09, 70, 29, 0.95]].map((q) => {
-    const el = document.createElement('div');
-    el.className = 'sky';
-    el.setAttribute('aria-hidden', 'true');
+  const skyCv = document.createElement('canvas');
+  skyCv.className = 'skycv';
+  skyCv.setAttribute('aria-hidden', 'true');
+  $('map').insertBefore(skyCv, stage);
+  const skyG = skyCv.getContext('2d');
+  const tiles = [[0.035, 170, 11, 0.55], [0.09, 70, 29, 0.95]].map((q) => {
     try {
       const c = document.createElement('canvas');
       c.width = c.height = STAR_T;
@@ -1580,21 +1605,51 @@ const MapView = (function () {
       const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
       for (let i = 0; i < q[1]; i++) {
         const x = rnd() * STAR_T, y = rnd() * STAR_T, big = rnd() < 0.08, r = big ? 1.5 : rnd() < 0.5 ? 0.9 : 0.6;
-        const warm = rnd() < 0.35;
-        g.fillStyle = (warm ? 'rgba(255,196,140,' : 'rgba(255,246,232,') + (q[3] * (0.4 + rnd() * 0.6)).toFixed(2) + ')';
+        g.fillStyle = (rnd() < 0.35 ? 'rgba(255,196,140,' : 'rgba(255,246,232,') + (q[3] * (0.4 + rnd() * 0.6)).toFixed(2) + ')';
         if (big) { g.shadowColor = 'rgba(255,220,170,.9)'; g.shadowBlur = 5; } else g.shadowBlur = 0;
         g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
       }
-      el.style.backgroundImage = 'url(' + c.toDataURL() + ')';
-    } catch (e) { /* без звёзд карта всё равно работает */ }
-    skyBox.appendChild(el);
-    return { el: el, k: q[0] };
+      return { k: q[0], pat: skyG ? skyG.createPattern(c, 'repeat') : null };
+    } catch (e) { return { k: q[0], pat: null }; }
   });
+  let skyW = 0, skyH = 0, skyR = 1;
   function sky() {
-    skies.forEach((l) => {
-      const m = (v) => ((v * l.k) % STAR_T + STAR_T) % STAR_T - STAR_T;
-      l.el.style.transform = 'translate3d(' + m(view.x).toFixed(1) + 'px,' + m(view.y).toFixed(1) + 'px,0)';
+    if (!skyG) return;
+    const sz = size(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (sz.w !== skyW || sz.h !== skyH || dpr !== skyR) {
+      skyW = sz.w; skyH = sz.h; skyR = dpr;
+      skyCv.width = Math.round(sz.w * dpr); skyCv.height = Math.round(sz.h * dpr);
+    }
+    const g = skyG, s = view.s;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.globalAlpha = 1;
+    g.fillStyle = '#060302';
+    g.fillRect(0, 0, sz.w, sz.h);
+    nebulae.forEach((n) => {
+      const x = view.x + n.x * s, y = view.y + n.y * s, rx = n.rx * s, ry = n.ry * s;
+      if (x + rx < 0 || x - rx > sz.w || y + ry < 0 || y - ry > sz.h) return;
+      g.save();
+      g.translate(x, y); g.scale(rx, ry);
+      const st = [[0, n.a], [0.45, n.a * 0.45], [1, 0]];
+      const gr2 = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      st.forEach((q) => gr2.addColorStop(q[0], hexA(n.c, q[1])));
+      g.fillStyle = gr2;
+      g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill();
+      g.restore();
     });
+    tiles.forEach((l) => {
+      if (!l.pat) return;
+      const ox = ((view.x * l.k) % STAR_T + STAR_T) % STAR_T, oy = ((view.y * l.k) % STAR_T + STAR_T) % STAR_T;
+      g.save();
+      g.translate(ox - STAR_T, oy - STAR_T);
+      g.fillStyle = l.pat;
+      g.fillRect(0, 0, sz.w + STAR_T, sz.h + STAR_T);
+      g.restore();
+    });
+  }
+  function hexA(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a.toFixed(3) + ')';
   }
 
   function paint() {
@@ -2705,24 +2760,28 @@ function markReal(tid) {
 }
 function openTopicForm(t, section, near) {
   if (!ready()) { toast('Записи ещё не загрузились.'); return; }
+  const sec0 = section || 'chem';
+  const nearSem = near && Math.hypot(near.x - homeOf(sec0, 2).x, near.y - homeOf(sec0, 2).y) < Math.hypot(near.x - homeOf(sec0, 1).x, near.y - homeOf(sec0, 1).y) ? 2 : 1;
   openForm({
     title: t ? 'Тема' : 'Новая тема',
     draftKey: t ? 'topic:' + t.id : 'topic:new',
-    values: t ? { title: t.title, about: t.about, section: t.section } : { section: section || 'chem' },
+    values: t ? { title: t.title, about: t.about, section: t.section, sem: String(t.sem) } : { section: section || 'chem', sem: String(nearSem) },
     fields: [
       { key: 'title', label: 'Название темы', type: 'text', required: true, max: 90 },
       { key: 'section', label: 'Раздел', type: 'select', options: SEC_OPTIONS },
+      { key: 'sem', label: 'Семестр', type: 'select', options: [['1', '1 семестр'], ['2', '2 семестр']] },
       { key: 'about', label: 'Коротко о теме', type: 'area', max: 500, hint: 'Необязательно' }
     ],
     submit: t ? 'Сохранить' : 'Создать тему',
     onSave: async (v) => {
-      const data = { section: v.section, title: v.title, about: v.about.trim() };
+      const sem = v.sem === '2' ? 2 : 1;
+      const data = { section: v.section, sem: sem, title: v.title, about: v.about.trim() };
       if (!t) {
-        if (near && v.section === section) data.near = near;
+        if (near && v.section === section && sem === nearSem) data.near = near;
         const id = await createTopic(data);
         return id ? () => go('topic-' + id) : false;
       }
-      if (v.section !== t.section) { data.slot = nextSlot(v.section); data.pos = freeSpot(v.section, t.id); }
+      if (v.section !== t.section || sem !== t.sem) { data.slot = nextSlot(v.section); data.pos = freeSpot(v.section, t.id, null, sem); }
       data.example = false;
       return updateTopic(t.id, data);
     }

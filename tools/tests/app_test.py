@@ -219,7 +219,7 @@ with sync_playwright() as p:
     def fly(name):
         pg.locator('#zfit').click(); wait(700); pg.locator('.ztitle', has_text=name).click(); wait(800)
     check('new topics get a saved place inside their section', P(a)['y'] <= -130 and P(m)['x'] <= -150 and P(m)['y'] >= 130 and P(c)['x'] >= 150 and P(c)['y'] >= 130, (P(a), P(m), P(c)))
-    check('sections are nebulae, no borders drawn', pg.locator('#mapsvg path[data-zone]').count() == 0 and pg.locator('#mapsvg ellipse').count() == 12 and pg.locator('#mapsvg path[data-band]').count() == 0)
+    check('sections are nebulae on the sky canvas, no borders drawn', pg.locator('#map canvas.skycv').count() == 1 and pg.locator('#mapsvg path[data-zone]').count() == 0 and pg.locator('#mapsvg path[data-band]').count() == 0)
 
     fly('Физика')
     check('current section is highlighted', pg.locator('.ztitle.here').get_attribute('data-sec') == 'phys')
@@ -418,7 +418,7 @@ with sync_playwright() as p:
     old.goto(test_file.as_uri() + '#map', wait_until='domcontentloaded'); old.wait_for_timeout(800)
     spot = old.evaluate("(() => { const n = document.querySelector('.node'); return [parseFloat(n.style.left), parseFloat(n.style.top)]; })()")
     untouched = old.evaluate("window.__store.get('topics/old1')")
-    check('old topic is shown in its section without rewriting it', abs(abs(spot[0]) - 380) <= 25 and abs(spot[1] + 1250) <= 25 and untouched == seed['topics/old1'], (spot, untouched))
+    check('old topic is shown in its section without rewriting it', abs(abs(spot[0] + 1150) - 380) <= 25 and abs(spot[1] + 1300) <= 25 and untouched == seed['topics/old1'], (spot, untouched))
     old.close()
 
     if not GH:

@@ -194,24 +194,28 @@ function markReal(tid) {
 /* near — место на карте, куда смотрит пользователь: там и появится новая тема */
 function openTopicForm(t, section, near) {
   if (!ready()) { toast('Записи ещё не загрузились.'); return; }
+  const sec0 = section || 'chem';
+  const nearSem = near && Math.hypot(near.x - homeOf(sec0, 2).x, near.y - homeOf(sec0, 2).y) < Math.hypot(near.x - homeOf(sec0, 1).x, near.y - homeOf(sec0, 1).y) ? 2 : 1;
   openForm({
     title: t ? 'Тема' : 'Новая тема',
     draftKey: t ? 'topic:' + t.id : 'topic:new',
-    values: t ? { title: t.title, about: t.about, section: t.section } : { section: section || 'chem' },
+    values: t ? { title: t.title, about: t.about, section: t.section, sem: String(t.sem) } : { section: section || 'chem', sem: String(nearSem) },
     fields: [
       { key: 'title', label: 'Название темы', type: 'text', required: true, max: 90 },
       { key: 'section', label: 'Раздел', type: 'select', options: SEC_OPTIONS },
+      { key: 'sem', label: 'Семестр', type: 'select', options: [['1', '1 семестр'], ['2', '2 семестр']] },
       { key: 'about', label: 'Коротко о теме', type: 'area', max: 500, hint: 'Необязательно' }
     ],
     submit: t ? 'Сохранить' : 'Создать тему',
     onSave: async (v) => {
-      const data = { section: v.section, title: v.title, about: v.about.trim() };
+      const sem = v.sem === '2' ? 2 : 1;
+      const data = { section: v.section, sem: sem, title: v.title, about: v.about.trim() };
       if (!t) {
-        if (near && v.section === section) data.near = near;
+        if (near && v.section === section && sem === nearSem) data.near = near;
         const id = await createTopic(data);
         return id ? () => go('topic-' + id) : false;
       }
-      if (v.section !== t.section) { data.slot = nextSlot(v.section); data.pos = freeSpot(v.section, t.id); }
+      if (v.section !== t.section || sem !== t.sem) { data.slot = nextSlot(v.section); data.pos = freeSpot(v.section, t.id, null, sem); }
       data.example = false;
       return updateTopic(t.id, data);
     }

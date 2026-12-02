@@ -17,6 +17,7 @@ function normTopic(id, raw) {
     example: d.example === true,
     kind: d.kind === 'exam' ? 'exam' : 'topic',
     date: /^\d{4}-\d{2}-\d{2}$/.test(str(d.date)) ? d.date : '',
+    sem: d.sem === 2 ? 2 : 1,
     created: num(d.created)
   };
 }
@@ -38,8 +39,10 @@ function topicList(section) {
 function examList(section) {
   return Array.from(S.topics.values()).filter((t) => t.kind === 'exam' && (!section || t.section === section)).sort(byAge);
 }
-const EXAM_AT = { chem: { x: 0, y: -1250 }, math: { x: -1000, y: 1150 }, phys: { x: 1000, y: 1150 } };
-const examPos = (x) => x.pos || EXAM_AT[x.section];
+/* у каждого предмета два скопления тем: 1 и 2 семестр, в центре каждого — звезда экзамена */
+const CLUSTER = { chem: [{ x: -1150, y: -1300 }, { x: 1150, y: -1300 }], math: [{ x: -1450, y: 1350 }, { x: -3750, y: 1350 }], phys: [{ x: 1450, y: 1350 }, { x: 3750, y: 1350 }] };
+const homeOf = (sec, sem) => CLUSTER[sec][sem === 2 ? 1 : 0];
+const examPos = (x) => homeOf(x.section, x.sem);
 /* вопросы экзамена по порядку; у каждого: n, text, topics (где учить), cover: full | part | none, gap (чего нет) */
 function examQs(x) {
   return itemsOf(x.id, 'question').sort((a, b) => (num(a.n) || 1e9) - (num(b.n) || 1e9) || byAge(a, b));
@@ -97,8 +100,8 @@ function nextSlot(section) {
 
 /* ---------- где стоят темы на карте ---------- */
 /* отсчёт идёт от точки, где сходятся три раздела: химия выше, математика ниже слева, физика ниже справа */
-const HOME = { chem: { x: 0, y: -1250 }, math: { x: -1000, y: 1150 }, phys: { x: 1000, y: 1150 } };
-const TITLE_AT = { chem: { x: 0, y: -2150 }, math: { x: -1000, y: 2050 }, phys: { x: 1000, y: 2050 } };
+const HOME = { chem: CLUSTER.chem[0], math: CLUSTER.math[0], phys: CLUSTER.phys[0] };
+const TITLE_AT = { chem: { x: 0, y: -2450 }, math: { x: -1450, y: 2450 }, phys: { x: 1450, y: 2450 } };
 const CELL_W = 380, CELL_H = 270, FAR = 7000, EDGE_GAP_X = 260, EDGE_GAP_Y = 260;
 
 function normPos(v) {
@@ -145,7 +148,7 @@ function findSpot(sec, center, taken, from, jitter) {
     const q = clampPos(sec, p);
     if (q.x !== p.x || q.y !== p.y) continue;
     if (Math.abs(p.x - title.x) < 520 && Math.abs(p.y - title.y) < 200) continue;
-    if (Math.abs(p.x - EXAM_AT[sec].x) < 300 && Math.abs(p.y - EXAM_AT[sec].y) < 190) continue;
+    if (CLUSTER[sec].some((e) => Math.abs(p.x - e.x) < 300 && Math.abs(p.y - e.y) < 190)) continue;
     if (taken.some((o) => Math.abs(o.x - p.x) < 300 && Math.abs(o.y - p.y) < 200)) continue;
     return p;
   }
@@ -162,13 +165,26 @@ function placeTopics() {
     if (p) put(t, clampPos(t.section, p)); else loose.push(t);
   });
   /* темы без сохранённого места (созданные раньше) встают вокруг середины своего раздела */
-  loose.forEach((t) => put(t, findSpot(t.section, HOME[t.section], taken[t.section], t.slot, jitterOf(t.id))));
+  loose.forEach((t) => put(t, findSpot(t.section, homeOf(t.section, t.sem), taken[t.section], 0, jitterOf(t.id))));
   return out;
 }
-function freeSpot(section, id, near) {
-  const placed = placeTopics();
+function freeSpot(section, id, near, sem) {
+  const placed = placeTopics(), t0 = S.topics.get(id);
   const taken = topicList(section).filter((t) => t.id !== id).map((t) => placed.get(t.id));
-  return findSpot(section, near ? clampPos(section, near) : HOME[section], taken, 0, near ? { x: 0, y: 0 } : jitterOf(id));
+  return findSpot(section, near ? clampPos(section, near) : homeOf(section, sem || (t0 ? t0.sem : 1)), taken, 0, near ? { x: 0, y: 0 } : jitterOf(id));
+}
+/* перед первым перетаскиванием места всех тем записываются: иначе темы без места пересчитываются и прыгают */
+function freezeLayout(except) {
+  const placed = placeTopics(), jobs = [];
+  topicList().forEach((t) => {
+    if (t.id === except || savedPos(t)) return;
+    const p = placed.get(t.id);
+    pendingPos.set(t.id, p);
+    jobs.push(updateTopic(t.id, { pos: p }).then((ok) => {
+      if (pendingPos.get(t.id) === p) { pendingPos.delete(t.id); if (ok) t.pos = p; }
+    }));
+  });
+  return Promise.all(jobs);
 }
 
 /* ---------- запись ---------- */
@@ -190,7 +206,8 @@ function ref(path) {
 }
 async function createTopic(data) {
   const id = newId(), now = Date.now();
-  const doc = { section: data.section, title: data.title, about: data.about || '', slot: nextSlot(data.section), pos: freeSpot(data.section, id, data.near), links: {}, steps: {}, example: false, created: now, updated: now };
+  const sem = data.sem === 2 ? 2 : 1;
+  const doc = { section: data.section, sem: sem, title: data.title, about: data.about || '', slot: nextSlot(data.section), pos: freeSpot(data.section, id, data.near, sem), links: {}, steps: {}, example: false, created: now, updated: now };
   const ok = await attempt(async () => {
     await ref('content/' + id).set({ items: {} });
     await ref('topics/' + id).set(doc);
@@ -202,8 +219,10 @@ function updateTopic(id, patch) {
 }
 /* новое место видно сразу; если сохранить не вышло, тема вернётся туда, где записана */
 async function moveTopic(id, pos) {
+  const frozen = freezeLayout(id);
   pendingPos.set(id, pos);
   const ok = await updateTopic(id, { pos: pos });
+  await frozen;
   if (pendingPos.get(id) === pos) {
     pendingPos.delete(id);
     const t = S.topics.get(id);

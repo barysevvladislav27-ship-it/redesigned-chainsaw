@@ -63,22 +63,18 @@ const MapView = (function () {
     stops.forEach((s) => g.appendChild(sv('stop', { offset: s[0], 'stop-color': color, 'stop-opacity': s[1] })));
     return g;
   }
-  /* туманность раздела: несколько мягких облаков вокруг его тем */
+  /* туманность раздела: несколько мягких облаков вокруг его тем (рисуются на холсте неба) */
+  let nebulae = [];
   function drawGround() {
-    const defs = sv('defs', {});
-    svg.appendChild(defs);
+    nebulae = [];
     SEC_IDS.forEach((k) => {
-      const pts = topicList(k).map((t) => pos.get(t.id)).concat([HOME[k]]);
+      const used2 = topicList(k).some((t) => t.sem === 2) || examList(k).some((x) => x.sem === 2);
+      const pts = topicList(k).map((t) => pos.get(t.id)).concat(used2 ? CLUSTER[k] : [CLUSTER[k][0]]);
       const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
       let r = 900;
       pts.forEach((p) => { r = Math.max(r, Math.hypot(p.x - cx, p.y - cy) + 650); });
-      const blobs = [[0, 0, 1, 1, 0, 0.5], [0.32, -0.22, 0.62, 0.52, 1, 0.42], [-0.3, 0.26, 0.55, 0.48, 0, 0.36], [0.05, 0.05, 0.3, 0.26, 1, 0.3]];
-      blobs.forEach((q, i) => {
-        const id = 'neb-' + k + i;
-        const g = sv('radialGradient', { id: id });
-        [[0, q[5]], [0.45, q[5] * 0.45], [1, 0]].forEach((st) => g.appendChild(sv('stop', { offset: st[0], 'stop-color': NEB[k][q[4]], 'stop-opacity': st[1] })));
-        defs.appendChild(g);
-        svg.appendChild(sv('ellipse', { cx: Math.round(cx + q[0] * r), cy: Math.round(cy + q[1] * r), rx: Math.round(r * q[2] * 1.15), ry: Math.round(r * q[3] * 0.9), fill: 'url(#' + id + ')' }));
+      [[0, 0, 1, 1, 0, 0.5], [0.32, -0.22, 0.62, 0.52, 1, 0.42], [-0.3, 0.26, 0.55, 0.48, 0, 0.36], [0.05, 0.05, 0.3, 0.26, 1, 0.3]].forEach((q) => {
+        nebulae.push({ x: cx + q[0] * r, y: cy + q[1] * r, rx: r * q[2] * 1.15, ry: r * q[3] * 0.9, c: NEB[k][q[4]], a: q[5] });
       });
     });
   }
@@ -119,7 +115,11 @@ const MapView = (function () {
       const title = h('button', { class: 'ztitle', style: '--c:' + SEC[sec].color + ';--tilt:' + (sec === 'phys' ? '1.5deg' : '-1.6deg') + ';left:' + at.x + 'px;top:' + at.y + 'px', onclick: () => { if (!dragged) toZone(sec, true); } }, SEC[sec].name);
       title.dataset.sec = sec;
       nodes.appendChild(title);
-      if (!topicList(sec).length) nodes.appendChild(h('span', { class: 'zempty', style: 'left:' + HOME[sec].x + 'px;top:' + HOME[sec].y + 'px' }, ready() ? 'пока пусто' : 'загружаю…'));
+      [1, 2].forEach((sem) => {
+        const c = homeOf(sec, sem), any = topicList(sec).some((t) => t.sem === sem), ex = examList(sec).some((x) => x.sem === sem);
+        if (any || ex) nodes.appendChild(h('span', { class: 'zsem', style: '--c:' + SEC[sec].color + ';left:' + c.x + 'px;top:' + (c.y - 470) + 'px' }, sem + ' семестр'));
+        else nodes.appendChild(h('span', { class: 'zempty', style: 'left:' + c.x + 'px;top:' + c.y + 'px' }, !ready() ? (sem === 1 ? 'загружаю…' : '') : sem === 1 ? 'пока пусто' : '2 семестр · пока пусто'));
+      });
     });
     topicList().forEach((t) => {
       const p = pos.get(t.id);
@@ -135,7 +135,7 @@ const MapView = (function () {
       const c = examStats(e.x);
       nodes.appendChild(h('button', { class: 'exnode', style: 'left:' + e.p.x + 'px;top:' + e.p.y + 'px', 'aria-label': e.x.title + '. Открыть экзамен',
         onclick: () => { if (!dragged && !noClick && !moving) go('topic-' + e.x.id); } },
-        h('b', null, '★ ЭКЗАМЕН ★'), h('span', null, e.x.title), c.q ? h('small', null, 'конспект есть: ' + c.full + ' из ' + c.q) : null));
+        h('i', { 'aria-hidden': 'true' }), h('b', null, 'ЭКЗАМЕН · ' + e.x.sem + ' сем.'), c.q ? h('small', null, 'в конспектах ' + c.full + ' из ' + c.q) : null));
     });
   }
 
@@ -148,7 +148,7 @@ const MapView = (function () {
   function fitView(under) {
     const sz = size(), top = 218, bottom = under || 142;
     const availH = Math.max(160, sz.h - top - bottom), availW = Math.max(200, sz.w - 20);
-    const c = { l: -1500, r: 1500, t: TITLE_AT.chem.y - 120, b: TITLE_AT.math.y + 120 };
+    const c = { l: -2050, r: 2050, t: TITLE_AT.chem.y - 150, b: TITLE_AT.math.y + 150 };
     pos.forEach((p) => { c.l = Math.min(c.l, p.x - 150); c.r = Math.max(c.r, p.x + 150); c.t = Math.min(c.t, p.y - 110); c.b = Math.max(c.b, p.y + 110); });
     exams.forEach((e) => { c.t = Math.min(c.t, e.p.y - 150); c.b = Math.max(c.b, e.p.y + 150); });
     const s = Math.min(1, availW / (c.r - c.l), availH / (c.b - c.t));
@@ -156,6 +156,7 @@ const MapView = (function () {
   }
   const clamp = (s) => Math.min(1.6, Math.max(Math.min(0.14, fitView().s * 0.8), s));
   function setView(x, y, s, smooth, later) {
+    if (!isFinite(x) || !isFinite(y) || !isFinite(s) || s <= 0) return;
     view = { x: x, y: y, s: s };
     clearTimeout(smoothTimer);
     world.classList.toggle('smooth', !!smooth);
@@ -217,15 +218,14 @@ const MapView = (function () {
     } else paint();
   }
 
-  /* звёзды: два слоя плитки, сдвигаются медленнее карты, поэтому кажутся далёкими */
+  /* небо: один холст размером с экран — звёзды двумя слоями (медленнее карты, поэтому далёкие) и туманности */
   const STAR_T = 512;
-  const skyBox = document.createElement('div');
-  skyBox.className = 'skybox';
-  $('map').insertBefore(skyBox, stage);
-  const skies = [[0.035, 170, 11, 0.55], [0.09, 70, 29, 0.95]].map((q) => {
-    const el = document.createElement('div');
-    el.className = 'sky';
-    el.setAttribute('aria-hidden', 'true');
+  const skyCv = document.createElement('canvas');
+  skyCv.className = 'skycv';
+  skyCv.setAttribute('aria-hidden', 'true');
+  $('map').insertBefore(skyCv, stage);
+  const skyG = skyCv.getContext('2d');
+  const tiles = [[0.035, 170, 11, 0.55], [0.09, 70, 29, 0.95]].map((q) => {
     try {
       const c = document.createElement('canvas');
       c.width = c.height = STAR_T;
@@ -234,21 +234,51 @@ const MapView = (function () {
       const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
       for (let i = 0; i < q[1]; i++) {
         const x = rnd() * STAR_T, y = rnd() * STAR_T, big = rnd() < 0.08, r = big ? 1.5 : rnd() < 0.5 ? 0.9 : 0.6;
-        const warm = rnd() < 0.35;
-        g.fillStyle = (warm ? 'rgba(255,196,140,' : 'rgba(255,246,232,') + (q[3] * (0.4 + rnd() * 0.6)).toFixed(2) + ')';
+        g.fillStyle = (rnd() < 0.35 ? 'rgba(255,196,140,' : 'rgba(255,246,232,') + (q[3] * (0.4 + rnd() * 0.6)).toFixed(2) + ')';
         if (big) { g.shadowColor = 'rgba(255,220,170,.9)'; g.shadowBlur = 5; } else g.shadowBlur = 0;
         g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
       }
-      el.style.backgroundImage = 'url(' + c.toDataURL() + ')';
-    } catch (e) { /* без звёзд карта всё равно работает */ }
-    skyBox.appendChild(el);
-    return { el: el, k: q[0] };
+      return { k: q[0], pat: skyG ? skyG.createPattern(c, 'repeat') : null };
+    } catch (e) { return { k: q[0], pat: null }; }
   });
+  let skyW = 0, skyH = 0, skyR = 1;
   function sky() {
-    skies.forEach((l) => {
-      const m = (v) => ((v * l.k) % STAR_T + STAR_T) % STAR_T - STAR_T;
-      l.el.style.transform = 'translate3d(' + m(view.x).toFixed(1) + 'px,' + m(view.y).toFixed(1) + 'px,0)';
+    if (!skyG) return;
+    const sz = size(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (sz.w !== skyW || sz.h !== skyH || dpr !== skyR) {
+      skyW = sz.w; skyH = sz.h; skyR = dpr;
+      skyCv.width = Math.round(sz.w * dpr); skyCv.height = Math.round(sz.h * dpr);
+    }
+    const g = skyG, s = view.s;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.globalAlpha = 1;
+    g.fillStyle = '#060302';
+    g.fillRect(0, 0, sz.w, sz.h);
+    nebulae.forEach((n) => {
+      const x = view.x + n.x * s, y = view.y + n.y * s, rx = n.rx * s, ry = n.ry * s;
+      if (x + rx < 0 || x - rx > sz.w || y + ry < 0 || y - ry > sz.h) return;
+      g.save();
+      g.translate(x, y); g.scale(rx, ry);
+      const st = [[0, n.a], [0.45, n.a * 0.45], [1, 0]];
+      const gr2 = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      st.forEach((q) => gr2.addColorStop(q[0], hexA(n.c, q[1])));
+      g.fillStyle = gr2;
+      g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill();
+      g.restore();
     });
+    tiles.forEach((l) => {
+      if (!l.pat) return;
+      const ox = ((view.x * l.k) % STAR_T + STAR_T) % STAR_T, oy = ((view.y * l.k) % STAR_T + STAR_T) % STAR_T;
+      g.save();
+      g.translate(ox - STAR_T, oy - STAR_T);
+      g.fillStyle = l.pat;
+      g.fillRect(0, 0, sz.w + STAR_T, sz.h + STAR_T);
+      g.restore();
+    });
+  }
+  function hexA(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a.toFixed(3) + ')';
   }
 
   /* всё, что зависит от масштаба и выбора */
