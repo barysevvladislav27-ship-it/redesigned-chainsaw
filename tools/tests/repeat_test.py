@@ -168,6 +168,23 @@ try:
         pg.locator('button', has_text='символы → слова').click(); wait()
         check('symbols: reverse direction shows a name', pg.locator('.symq.words').count() == 1)
 
+        # не больше 30 новых в день
+        many = {'topics/big': T('Много определений', 'chem'), 'content/big': {'items': {('n%02d' % i): {'kind': 'def', 'term': 'Термин %d' % i, 'text': 'Текст определения номер %d.' % i, 'created': i} for i in range(40)}}}
+        pg2 = b.new_page(viewport={'width': 390, 'height': 844})
+        pg2.on('pageerror', lambda e: errs.append(str(e)))
+        pg2.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1') or not r.request.url.startswith('http') else r.abort())
+        pg2.add_init_script("localStorage.setItem('fake:session','1'); window.__seed = %s" % json.dumps(many, ensure_ascii=False))
+        pg2.goto('http://127.0.0.1:%d/' % port); pg2.wait_for_timeout(2500)
+        check('limit: only 30 new cards a day', pg2.locator('a.replink .rep-n').inner_text() == '30', pg2.locator('a.replink').inner_text())
+        pg2.locator('a.replink').click(); pg2.wait_for_timeout(700)
+        check('limit: says how many wait', 'Ещё 10 ждут' in pg2.locator('#app').inner_text())
+        pg2.get_by_role('button', name='Начать повторять').click(); pg2.wait_for_timeout(300)
+        pg2.get_by_role('button', name='Показать ответ').click(); pg2.wait_for_timeout(300)
+        pg2.locator('.rbtn.r2').click(); pg2.wait_for_timeout(700)
+        first = [v for v in pg2.evaluate("Object.fromEntries(window.__store)")['content/big']['items'].values() if (v.get('rep') or {}).get('first') == D(0)]
+        check('limit: started card counts toward today', len(first) == 1)
+        pg2.evaluate("location.hash = ''"); pg2.wait_for_timeout(800)
+        check('limit: a new card is not added in its place', pg2.locator('a.replink .rep-n').inner_text() == '29', pg2.locator('a.replink').inner_text())
         check('no page errors', not errs, errs)
         b.close()
 finally:

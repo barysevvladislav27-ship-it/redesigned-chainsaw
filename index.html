@@ -3099,10 +3099,20 @@ function repItems(sec) {
   return out;
 }
 const REP_RANK = { forgot: 0, due: 1, new: 2 };
+const NEW_PER_DAY = 30;
 function toRepeat(sec) {
   const k = (r) => REP_RANK[r.st] * 10 + (r.st === 'new' && !r.red ? 1 : 0);
   const soon = (r) => (r.near ? daysTo(r.near) : 999);
-  return repItems(sec).filter((r) => r.st !== 'ok').sort((a, b) => k(a) - k(b) || soon(a) - soon(b));
+  const all = repItems(), t = today();
+  let left = Math.max(0, NEW_PER_DAY - all.filter((r) => obj(r.it.rep).first === t).length), waiting = 0;
+  const out = all.filter((r) => r.st !== 'ok').sort((a, b) => k(a) - k(b) || soon(a) - soon(b)).filter((r) => {
+    if (r.st !== 'new') return true;
+    if (left > 0) { left--; return true; }
+    if (!sec || r.sec === sec) waiting++;
+    return false;
+  }).filter((r) => !sec || r.sec === sec);
+  out.waiting = waiting;
+  return out;
 }
 function repCounts(list) {
   const c = { all: list.length, forgot: 0, due: 0, new: 0 };
@@ -3116,10 +3126,12 @@ function repGaps(it) {
 function rateItem(tid, iid, r) {
   const it = itemOf(tid, iid);
   if (!it) return Promise.resolve(false);
-  const t = today();
-  if (r === 0) return patchItem(tid, iid, { learned: false, rep: { step: 0, last: t, due: t } });
+  const t = today(), was = obj(it.rep);
+  const first = isoDay(was.first) ? was.first : it.learned !== true && !repOf(it).last ? t : '';
+  const keep = first ? { first: first } : {};
+  if (r === 0) return patchItem(tid, iid, { learned: false, rep: Object.assign({ step: 0, last: t, due: t }, keep) });
   const s = it.learned === true ? repOf(it).step : 0, gap = repGaps(it)[r - 1];
-  return patchItem(tid, iid, { learned: true, rep: { step: r === 2 ? s + 1 : s, last: t, due: addDays(t, gap) } });
+  return patchItem(tid, iid, { learned: true, rep: Object.assign({ step: r === 2 ? s + 1 : s, last: t, due: addDays(t, gap) }, keep) });
 }
 function setLearned(tid, iid, on) {
   return on ? rateItem(tid, iid, 2) : patchItem(tid, iid, { learned: false, rep: null });
@@ -3149,7 +3161,7 @@ function homeRepeat() {
   return h('a', { class: 'panel replink', href: '#repeat' },
     h('span', { class: 'rep-row' },
       h('span', { class: 'grow' }, h('h2', { class: 'h2 small' }, 'Сегодня повторить'),
-        h('small', null, c.all ? parts.join(' · ') : 'Всё повторено. Новое появится, когда придёт срок.')),
+        h('small', null, c.all ? parts.join(' · ') : list.waiting ? 'На сегодня всё. Завтра будут новые карточки.' : 'Всё повторено. Новое появится, когда придёт срок.')),
       c.all ? h('strong', { class: 'rep-n' }, String(c.all)) : null,
       h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→')),
     c.all ? h('span', { class: 'rep-mix', 'aria-hidden': 'true' }, SEC_IDS.filter((s) => by[s]).map((s) => h('i', { style: 'flex:' + by[s] + ';background:' + SEC[s].color }))) : null);
@@ -3194,7 +3206,7 @@ function viewRepeat() {
   body.appendChild(segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], st.sec, (v) => { st.sec = v; render(); }, 'Какой предмет'));
   if (!c.all) {
     const later = repItems(st.sec === 'all' ? null : st.sec).filter((r) => r.st === 'ok').map((r) => repOf(r.it).due).sort();
-    body.appendChild(emptyBox('Сегодня всё повторено', later.length ? 'Следующий повтор: ' + shortDate(later[0]) + '. Пока можно потренироваться на пробном билете.' : 'Добавь определения в темы или вопросы к экзамену, и они появятся здесь.'));
+    body.appendChild(emptyBox('Сегодня всё повторено', list.waiting ? 'Новые на сегодня закончились (не больше ' + NEW_PER_DAY + ' в день). Завтра будут ещё, а пока можно потренироваться на пробном билете.' : later.length ? 'Следующий повтор: ' + shortDate(later[0]) + '. Пока можно потренироваться на пробном билете.' : 'Добавь определения в темы или вопросы к экзамену, и они появятся здесь.'));
     return page;
   }
   body.appendChild(h('div', { class: 'rep-big' }, h('strong', null, String(c.all)), h('span', null, plural(c.all, 'карточка', 'карточки', 'карточек').replace(/^\d+ /, '') + ' на сегодня')));
@@ -3206,6 +3218,7 @@ function viewRepeat() {
     h('span', { class: 'grow' }, h('b', null, r.title), h('small', null, r.sub)),
     h('span', { class: 'rtag ' + r.st }, r.st === 'forgot' ? 'забыл' : r.st === 'new' ? 'новое' : r.near && repOf(r.it).due > today() ? 'экзамен скоро' : 'пора'))));
   if (list.length > show.length) body.appendChild(h('button', { class: 'linkbtn', style: 'align-self:center', onclick: () => { st.all = true; render(); } }, 'Показать все (ещё ' + (list.length - show.length) + ')'));
+  if (list.waiting) body.appendChild(h('p', { class: 'sub' }, 'Новых карточек в день не больше ' + NEW_PER_DAY + ', чтобы не завалить себя. Ещё ' + list.waiting + ' ждут следующих дней.'))
   body.appendChild(h('button', { class: 'btn yellow wide', style: 'margin-top:6px', onclick: () => {
     Object.assign(st, { on: true, queue: list.map((r) => ({ tid: r.tid, id: r.id })), i: 0, reveal: false, done: 0 });
     render(); window.scrollTo(0, 0);
