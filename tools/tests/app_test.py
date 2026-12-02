@@ -418,7 +418,7 @@ with sync_playwright() as p:
     old.goto(test_file.as_uri() + '#map', wait_until='domcontentloaded'); old.wait_for_timeout(800)
     spot = old.evaluate("(() => { const n = document.querySelector('.node'); return [parseFloat(n.style.left), parseFloat(n.style.top)]; })()")
     untouched = old.evaluate("window.__store.get('topics/old1')")
-    check('old topic is shown in its section without rewriting it', abs(abs(spot[0] + 1150) - 380) <= 25 and abs(spot[1] + 1300) <= 25 and untouched == seed['topics/old1'], (spot, untouched))
+    check('old topic is shown in its section without rewriting it', abs(spot[0] + 1150) <= 25 and abs(spot[1] + 1300) <= 25 and untouched == seed['topics/old1'], (spot, untouched))
     old.close()
 
     if not GH:

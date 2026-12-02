@@ -86,6 +86,51 @@ body.on-wave{background:#060302}
 body.panning .exnode::before{animation-play-state:paused}
 .zsem{position:absolute;transform:translate(-50%,-50%);font-family:var(--head);font-size:calc(var(--title) * .6);letter-spacing:.06em;color:var(--c);opacity:.6;white-space:nowrap;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.exnode::before{animation:none}}
+
+.semnav{position:absolute;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;align-items:center;gap:6px;z-index:5}
+.semnav .round{width:40px;height:40px;border-radius:20px;font-size:20px;background:rgba(27,16,10,.88);color:var(--cream);border:1px solid #3D2618}
+.semnav .round:disabled{opacity:.35}
+#semname{min-height:44px;min-width:150px;padding:2px 14px;border-radius:22px;border:1px solid #6A3A12;background:rgba(27,16,10,.88);color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+#semname b{font-size:13.5px;white-space:nowrap}
+#semname small{font-size:11px;color:var(--yellow);font-weight:600}
+.eye-wrap{top:calc(60px + env(safe-area-inset-top,0px))}
+.place{top:calc(188px + env(safe-area-inset-top,0px))}
+.portal{position:absolute;width:calc(var(--dot) * 2.2);height:calc(var(--dot) * 2.2);margin:calc(var(--dot) * -1.1) 0 0 calc(var(--dot) * -1.1);padding:0;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle,#FFFFFF 0,rgba(255,236,190,.95) 9%,rgba(255,190,110,.35) 26%,rgba(0,0,0,0) 52%),conic-gradient(from 0deg,rgba(255,200,120,0),rgba(255,200,120,.65),rgba(255,200,120,0) 22%,rgba(200,170,255,.55) 40%,rgba(200,170,255,0) 55%,rgba(255,200,120,.6) 72%,rgba(255,200,120,0) 90%);-webkit-mask:radial-gradient(circle,#000 38%,rgba(0,0,0,.6) 55%,transparent 70%);mask:radial-gradient(circle,#000 38%,rgba(0,0,0,.6) 55%,transparent 70%);animation:galaxy 14s linear infinite;z-index:1}
+@keyframes galaxy{to{transform:rotate(360deg)}}
+body.panning .portal{animation-play-state:paused}
+.warp{position:absolute;inset:0;z-index:30;pointer-events:none;background:radial-gradient(circle at 50% 46%,rgba(42,18,4,.9),rgba(6,3,2,.96) 60%);opacity:0}
+.warp.go{animation:warpbg 1s ease both}
+@keyframes warpbg{0%{opacity:0}18%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.streaks{position:absolute;left:50%;top:46%;width:0;height:0}
+.streaks span{position:absolute;left:0;top:0;height:1.6px;border-radius:2px;transform-origin:0 50%}
+.warp.go .streaks{animation:warpzoom 1s cubic-bezier(.5,0,.2,1) both}
+@keyframes warpzoom{0%{transform:scale(.15)}55%{transform:scale(1.6)}100%{transform:scale(2.6)}}
+.warptext{position:absolute;left:0;right:0;top:58%;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--cream)}
+.warptext small{font-size:12px;font-weight:700;letter-spacing:.14em;color:#FFB25C}
+.warptext b{font:400 28px/1.1 var(--head)}
+.courses{position:absolute;inset:0;z-index:25;background:radial-gradient(70% 50% at 50% 50%,rgba(255,150,40,.16),rgba(5,2,3,.97) 75%),#050203;color:var(--cream)}
+.courses[hidden]{display:none}
+.chead{position:absolute;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px}
+.chead .round{background:var(--orange);color:#1F0C00;border:0}
+.chead b{display:block;font:400 20px/1.2 var(--head)}
+.chead small{font-size:12px;color:#BFA48E}
+.cbox{position:absolute;left:50%;top:calc(84px + env(safe-area-inset-top,0px));bottom:calc(250px + env(safe-area-inset-bottom,0px));aspect-ratio:390/520;max-width:calc(100% - 24px);transform:translateX(-50%)}
+.cbox svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.clabel{position:absolute;transform:translate(-50%,-50%);font:400 11px/1 var(--head);letter-spacing:.1em;color:rgba(255,178,92,.6);white-space:nowrap}
+.cstop{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:transparent;color:#9A8573;font-size:11px;font-weight:600;min-width:56px;min-height:56px}
+.cstop i{position:relative;width:30px;height:30px;border-radius:50%;border:1.5px dashed rgba(255,226,170,.35);background:radial-gradient(circle,rgba(255,240,220,.14),rgba(0,0,0,0) 70%);display:flex;align-items:center;justify-content:center;gap:2px}
+.cstop em{width:5px;height:5px;border-radius:50%}
+.cstop.used{color:#E8D7C6}
+.cstop.used i{border-style:solid;border-color:rgba(255,226,170,.6)}
+.cstop.here i{width:42px;height:42px;border:2px solid var(--yellow);box-shadow:0 0 22px 6px rgba(255,170,60,.45);background:radial-gradient(circle,rgba(255,214,120,.5),rgba(255,150,30,.12) 60%,rgba(0,0,0,0))}
+.cstop.here{color:#FFE7A0}
+.cstop.picked i{outline:2px solid #FFF1C2;outline-offset:4px}
+.ccard{position:absolute;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:460px;margin:0 auto;padding:14px 16px;border-radius:10px 26px 12px 28px;background:rgba(27,16,10,.95);border:1px solid #6A3A12;display:flex;flex-direction:column;gap:6px}
+.ccard em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.04em;color:#FFB25C}
+.ccard h2{font:400 17px/1.25 var(--head)}
+.ccard p{font-size:13px;color:#BFA48E}
+.ccard .btn{align-self:stretch}
+@media (prefers-reduced-motion:reduce){.portal{animation:none}}
 </style>
 
 <div id="bg" class="waves" aria-hidden="true" hidden></div>
@@ -122,6 +167,17 @@ body.panning .exnode::before{animation-play-state:paused}
     </svg>
   </div>
   <div class="place" aria-live="polite"><span id="place">Вся карта</span></div>
+  <div class="semnav">
+    <button type="button" class="round" id="semprev" aria-label="Прошлый семестр">‹</button>
+    <button type="button" id="semname" aria-label="Все курсы и семестры"><b>1 курс · 1 семестр</b><small>все курсы</small></button>
+    <button type="button" class="round" id="semnext" aria-label="Следующий семестр">›</button>
+  </div>
+  <div class="warp" id="warp" aria-hidden="true" hidden><div class="streaks" id="warpstreaks"></div><div class="warptext"><small>ПРЫЖОК</small><b id="warpname"></b></div></div>
+  <div class="courses" id="courses" role="dialog" aria-label="Все курсы" hidden>
+    <div class="chead"><button type="button" class="round" id="cback" aria-label="Назад к карте">‹</button><div><b>Все курсы</b><small>путь через галактику: 4 курса, 8 семестров</small></div></div>
+    <div class="cbox" id="cbox"></div>
+    <div class="ccard" id="ccard" aria-live="polite"></div>
+  </div>
   <div class="zoom">
     <button type="button" class="round" id="zin" aria-label="Приблизить">+</button>
     <button type="button" class="round" id="zout" aria-label="Отдалить">−</button>

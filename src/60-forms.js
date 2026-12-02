@@ -194,8 +194,7 @@ function markReal(tid) {
 /* near — место на карте, куда смотрит пользователь: там и появится новая тема */
 function openTopicForm(t, section, near) {
   if (!ready()) { toast('Записи ещё не загрузились.'); return; }
-  const sec0 = section || 'chem';
-  const nearSem = near && Math.hypot(near.x - homeOf(sec0, 2).x, near.y - homeOf(sec0, 2).y) < Math.hypot(near.x - homeOf(sec0, 1).x, near.y - homeOf(sec0, 1).y) ? 2 : 1;
+  const nearSem = S.ui.mapSem;
   openForm({
     title: t ? 'Тема' : 'Новая тема',
     draftKey: t ? 'topic:' + t.id : 'topic:new',
@@ -203,12 +202,12 @@ function openTopicForm(t, section, near) {
     fields: [
       { key: 'title', label: 'Название темы', type: 'text', required: true, max: 90 },
       { key: 'section', label: 'Раздел', type: 'select', options: SEC_OPTIONS },
-      { key: 'sem', label: 'Семестр', type: 'select', options: [['1', '1 семестр'], ['2', '2 семестр']] },
+      { key: 'sem', label: 'Семестр', type: 'select', options: Array.from({ length: SEMS }, (_, i) => [String(i + 1), semName(i + 1)]) },
       { key: 'about', label: 'Коротко о теме', type: 'area', max: 500, hint: 'Необязательно' }
     ],
     submit: t ? 'Сохранить' : 'Создать тему',
     onSave: async (v) => {
-      const sem = v.sem === '2' ? 2 : 1;
+      const sem = Math.min(SEMS, Math.max(1, parseInt(v.sem, 10) || 1));
       const data = { section: v.section, sem: sem, title: v.title, about: v.about.trim() };
       if (!t) {
         if (near && v.section === section && sem === nearSem) data.near = near;

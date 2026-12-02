@@ -32,7 +32,10 @@ const MapView = (function () {
     for (const k in attrs) el.setAttribute(k, attrs[k]);
     return el;
   };
-  const nodeOf = (id) => nodes.querySelector('.node[data-id="' + id + '"]');
+  const nodeOf = (id) => nodes.querySelector('.node[data-id="' + id + '"],.exnode[data-id="' + id + '"]');
+  const sem = () => S.ui.mapSem;
+  const semTopics = (k) => topicList(k).filter(inSem(sem()));
+  const semExams = (k) => examList(k).filter(inSem(sem()));
   const size = () => ({ w: stage.clientWidth || window.innerWidth, h: stage.clientHeight || window.innerHeight });
   const toWorld = (p) => ({ x: (p.x - view.x) / view.s, y: (p.y - view.y) / view.s });
 
@@ -68,8 +71,7 @@ const MapView = (function () {
   function drawGround() {
     nebulae = [];
     SEC_IDS.forEach((k) => {
-      const used2 = topicList(k).some((t) => t.sem === 2) || examList(k).some((x) => x.sem === 2);
-      const pts = topicList(k).map((t) => pos.get(t.id)).concat(used2 ? CLUSTER[k] : [CLUSTER[k][0]]);
+      const pts = semTopics(k).map((t) => pos.get(t.id)).concat(semExams(k).map((x) => pos.get(x.id)), [CLUSTER[k]]);
       const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
       let r = 900;
       pts.forEach((p) => { r = Math.max(r, Math.hypot(p.x - cx, p.y - cy) + 650); });
@@ -103,8 +105,15 @@ const MapView = (function () {
   }
   /* перерисовка при изменении тем и связей */
   function draw() {
-    pos = placeTopics();
-    links = allLinks();
+    pos = placeTopics(sem());
+    semExams().forEach((x) => pos.set(x.id, savedPos(x) ? clampPos(x.section, savedPos(x)) : examPos(x)));
+    const all = allLinks().filter((l) => S.topics.get(l.a).kind !== 'exam' && S.topics.get(l.b).kind !== 'exam');
+    links = all.filter((l) => pos.has(l.a) && pos.has(l.b));
+    portals = [];
+    all.forEach((l) => {
+      const a = pos.has(l.a), b = pos.has(l.b);
+      if (a !== b) portals.push({ from: a ? l.a : l.b, to: a ? l.b : l.a });
+    });
     styled = {};
     svg.replaceChildren();
     drawGround();
@@ -115,13 +124,9 @@ const MapView = (function () {
       const title = h('button', { class: 'ztitle', style: '--c:' + SEC[sec].color + ';--tilt:' + (sec === 'phys' ? '1.5deg' : '-1.6deg') + ';left:' + at.x + 'px;top:' + at.y + 'px', onclick: () => { if (!dragged) toZone(sec, true); } }, SEC[sec].name);
       title.dataset.sec = sec;
       nodes.appendChild(title);
-      [1, 2].forEach((sem) => {
-        const c = homeOf(sec, sem), any = topicList(sec).some((t) => t.sem === sem), ex = examList(sec).some((x) => x.sem === sem);
-        if (any || ex) nodes.appendChild(h('span', { class: 'zsem', style: '--c:' + SEC[sec].color + ';left:' + c.x + 'px;top:' + (c.y - 470) + 'px' }, sem + ' семестр'));
-        else nodes.appendChild(h('span', { class: 'zempty', style: 'left:' + c.x + 'px;top:' + c.y + 'px' }, !ready() ? (sem === 1 ? 'загружаю…' : '') : sem === 1 ? 'пока пусто' : '2 семестр · пока пусто'));
-      });
+      if (!semTopics(sec).length && !semExams(sec).length) nodes.appendChild(h('span', { class: 'zempty', style: 'left:' + homeOf(sec).x + 'px;top:' + homeOf(sec).y + 'px' }, ready() ? 'пока пусто' : 'загружаю…'));
     });
-    topicList().forEach((t) => {
+    topicList().filter(inSem(sem())).forEach((t) => {
       const p = pos.get(t.id);
       const st = stats(t.id), doneSteps = STEPS.filter((x) => t.steps[x.key] === true).length;
       const g = Math.round((st.defLearned + st.qLearned + doneSteps) / (st.def + st.question + STEPS.length) * 100) / 100;
@@ -130,14 +135,133 @@ const MapView = (function () {
       nodes.appendChild(b);
     });
     /* экзамен: яркая плашка над разделом, открывается сразу */
-    exams = examList().map((x) => ({ x: x, p: examPos(x) }));
+    exams = semExams().map((x) => ({ x: x, p: pos.get(x.id) }));
     exams.forEach((e) => {
       const c = examStats(e.x);
-      nodes.appendChild(h('button', { class: 'exnode', style: 'left:' + e.p.x + 'px;top:' + e.p.y + 'px', 'aria-label': e.x.title + '. Открыть экзамен',
+      nodes.appendChild(h('button', { class: 'exnode', 'data-id': e.x.id, style: 'left:' + e.p.x + 'px;top:' + e.p.y + 'px', 'aria-label': e.x.title + '. Открыть экзамен',
         onclick: () => { if (!dragged && !noClick && !moving) go('topic-' + e.x.id); } },
-        h('i', { 'aria-hidden': 'true' }), h('b', null, 'ЭКЗАМЕН · ' + e.x.sem + ' сем.'), c.q ? h('small', null, 'в конспектах ' + c.full + ' из ' + c.q) : null));
+        h('i', { 'aria-hidden': 'true' }), h('b', null, 'ЭКЗАМЕН'), c.q ? h('small', null, 'в конспектах ' + c.full + ' из ' + c.q) : null));
+    });
+    drawPortals();
+    semUi();
+  }
+
+  /* связь с темой другого семестра: маленькая галактика рядом с темой */
+  let portals = [];
+  function portalAt(p, i, n) {
+    const t = S.topics.get(p.from), c = homeOf(t.section), at = pos.get(p.from);
+    let vx = at.x - c.x, vy = at.y - c.y;
+    const l = Math.hypot(vx, vy) || 1;
+    vx /= l; vy /= l;
+    if (l < 2) { vx = 0.7; vy = -0.7; }
+    const a = (i - (n - 1) / 2) * 0.6, cs = Math.cos(a), sn = Math.sin(a);
+    return { x: Math.round(at.x + (vx * cs - vy * sn) * 175), y: Math.round(at.y + (vx * sn + vy * cs) * 175) };
+  }
+  function drawPortals() {
+    nodes.querySelectorAll('.portal').forEach((n) => n.remove());
+    svg.querySelectorAll('[data-portal]').forEach((n) => n.remove());
+    const by = new Map();
+    portals.forEach((p) => { if (!by.has(p.from)) by.set(p.from, []); by.get(p.from).push(p); });
+    by.forEach((list) => list.forEach((p, i) => {
+      const o = S.topics.get(p.to), q = portalAt(p, i, list.length), at = pos.get(p.from);
+      const line = sv('path', { d: 'M' + at.x + ' ' + at.y + ' L' + q.x + ' ' + q.y, fill: 'none', stroke: '#FFE7A0', 'stroke-opacity': 0.35, 'data-w': 1.2, 'data-dash': '3 6', 'data-portal': p.from });
+      svg.appendChild(line);
+      const b = h('button', { class: 'portal', 'data-from': p.from, 'aria-label': 'Связано: ' + o.title + ' (' + semName(o.sem) + ')', style: 'left:' + q.x + 'px;top:' + q.y + 'px', onclick: () => { if (!dragged && !noClick && !moving) jumpSem(o.sem, o.id); } });
+      b.dataset.i = i; b.dataset.n = list.length; b.dataset.to = p.to;
+      nodes.appendChild(b);
+    }));
+  }
+  function movePortals(id) {
+    const list = portals.filter((p) => p.from === id);
+    nodes.querySelectorAll('.portal[data-from="' + id + '"]').forEach((b) => {
+      const p = list.find((x) => x.to === b.dataset.to);
+      if (!p) return;
+      const q = portalAt(p, Number(b.dataset.i), Number(b.dataset.n)), at = pos.get(id);
+      b.style.left = q.x + 'px'; b.style.top = q.y + 'px';
+      svg.querySelectorAll('[data-portal="' + id + '"]').forEach((l, k) => { if (k === Number(b.dataset.i)) l.setAttribute('d', 'M' + at.x + ' ' + at.y + ' L' + q.x + ' ' + q.y); });
     });
   }
+
+  /* ---------- семестры: переключатель, прыжок, все курсы ---------- */
+  const semLabel = $('semname'), warp = $('warp');
+  function semUi() {
+    const n = sem();
+    semLabel.querySelector('b').textContent = semName(n);
+    $('semprev').disabled = n <= 1;
+    $('semnext').disabled = n >= SEMS;
+  }
+  let jumping = false;
+  function jumpSem(n, target) {
+    n = Math.min(SEMS, Math.max(1, n));
+    if (jumping || (n === sem() && !target)) return;
+    const swap = () => {
+      S.ui.mapSem = n; lsSet('mapSem', String(n));
+      sel = null; look = null; back = null; touched = false; fitted = false;
+      draw(); semUi(); drawInfo();
+      const v = fitView(); setView(v.x, v.y, v.s, false);
+      if (target && pos.has(target)) pick(target);
+    };
+    if (n === sem()) { swap(); return; }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { swap(); return; }
+    jumping = true;
+    $('warpname').textContent = semName(n);
+    warp.hidden = false;
+    warp.classList.remove('go'); void warp.offsetWidth; warp.classList.add('go');
+    setTimeout(swap, 380);
+    setTimeout(() => { warp.hidden = true; warp.classList.remove('go'); jumping = false; }, 1000);
+  }
+  (function buildWarp() {
+    let seed = 17;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const box = $('warpstreaks');
+    for (let i = 0; i < 90; i++) {
+      const a = rnd() * 360, r1 = 20 + rnd() * 120, len = 60 + rnd() * 280;
+      const c = rnd() < 0.5 ? '255,190,110' : rnd() < 0.5 ? '200,180,255' : '255,250,240';
+      const sp = document.createElement('span');
+      sp.style.cssText = 'transform:rotate(' + a.toFixed(1) + 'deg) translateX(' + r1.toFixed(0) + 'px);width:' + len.toFixed(0) + 'px;background:linear-gradient(90deg,rgba(' + c + ',0),rgba(' + c + ',' + (0.4 + rnd() * 0.5).toFixed(2) + '));animation-delay:' + (rnd() * 0.12).toFixed(2) + 's';
+      box.appendChild(sp);
+    }
+  })();
+  const COURSE_AT = [[22, 89], [57, 85], [80, 68], [51, 57], [23, 45], [44, 31], [76, 23], [54, 6]];
+  let pickedSem = 0;
+  function openCourses() {
+    const box = $('courses');
+    pickedSem = sem();
+    box.hidden = false;
+    drawCourses();
+  }
+  function drawCourses() {
+    const box = $('cbox'), lastUsed = Math.max(sem(), ...topicList().map((t) => t.sem));
+    box.replaceChildren();
+    const line = document.createElementNS(NS, 'svg');
+    line.setAttribute('viewBox', '0 0 100 100'); line.setAttribute('preserveAspectRatio', 'none'); line.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < SEMS - 1; i++) {
+      const a = COURSE_AT[i], b = COURSE_AT[i + 1], done = i + 1 < lastUsed;
+      line.appendChild(sv('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: done ? '#FFD23B' : 'rgba(255,226,170,.5)', 'stroke-width': done ? 3 : 2, 'stroke-dasharray': done ? 'none' : '5 7', 'vector-effect': 'non-scaling-stroke' }));
+    }
+    box.appendChild(line);
+    for (let c = 1; c <= 4; c++) {
+      const a = COURSE_AT[(c - 1) * 2], b = COURSE_AT[(c - 1) * 2 + 1];
+      box.appendChild(h('span', { class: 'clabel', style: 'left:' + ((a[0] + b[0]) / 2) + '%;top:' + (Math.min(a[1], b[1]) - 9) + '%' }, c + ' КУРС'));
+    }
+    for (let n = 1; n <= SEMS; n++) {
+      const at = COURSE_AT[n - 1], cnt = topicList().filter(inSem(n)).length;
+      const cls = 'cstop' + (n === sem() ? ' here' : '') + (n === pickedSem ? ' picked' : '') + (cnt ? ' used' : '');
+      box.appendChild(h('button', { class: cls, style: 'left:' + at[0] + '%;top:' + at[1] + '%', 'aria-label': semName(n) + (cnt ? ', тем: ' + cnt : ', пока пусто'), 'aria-pressed': String(n === pickedSem), onclick: () => { pickedSem = n; drawCourses(); } },
+        h('i', { 'aria-hidden': 'true' }, SEC_IDS.map((k) => topicList(k).some(inSem(n)) ? h('em', { style: 'background:' + SEC[k].color }) : null)),
+        h('span', null, n + ' сем.')));
+    }
+    const n = pickedSem, by = SEC_IDS.map((k) => SEC[k].name + ' ' + (topicList(k).filter(inSem(n)).length ? topicsWord(topicList(k).filter(inSem(n)).length) : 'пока пусто'));
+    $('ccard').replaceChildren(
+      h('em', null, n === sem() ? 'СЕЙЧАС НА КАРТЕ' : 'ВЫБРАН'),
+      h('h2', null, semName(n)),
+      h('p', null, by.join(' · ')),
+      h('button', { class: 'btn yellow small', onclick: () => { $('courses').hidden = true; jumpSem(n); } }, n === sem() ? 'Вернуться к карте' : 'Прыгнуть сюда'));
+  }
+  $('semprev').addEventListener('click', () => jumpSem(sem() - 1));
+  $('semnext').addEventListener('click', () => jumpSem(sem() + 1));
+  semLabel.addEventListener('click', openCourses);
+  $('cback').addEventListener('click', () => { $('courses').hidden = true; });
 
   /* ---------- положение и масштаб ---------- */
   function boxOf(points) {
@@ -146,7 +270,7 @@ const MapView = (function () {
   }
   /* общий план: названия разделов и все темы */
   function fitView(under) {
-    const sz = size(), top = 218, bottom = under || 142;
+    const sz = size(), top = 240, bottom = under || 142;
     const availH = Math.max(160, sz.h - top - bottom), availW = Math.max(200, sz.w - 20);
     const c = { l: -2050, r: 2050, t: TITLE_AT.chem.y - 150, b: TITLE_AT.math.y + 150 };
     pos.forEach((p) => { c.l = Math.min(c.l, p.x - 150); c.r = Math.max(c.r, p.x + 150); c.t = Math.min(c.t, p.y - 110); c.b = Math.max(c.b, p.y + 110); });
@@ -189,7 +313,7 @@ const MapView = (function () {
     setView(px - (px - view.x) * s / view.s, py - (py - view.y) * s / view.s, s, smooth, later);
   }
   function toZone(sec, smooth) {
-    const list = topicList(sec).map((t) => pos.get(t.id));
+    const list = semTopics(sec).map((t) => pos.get(t.id));
     const box = boxOf(list.length ? list : [HOME[sec]]);
     const sz = size();
     const s = Math.max(0.3, Math.min(0.8, (sz.w - 40) / (box.r - box.l + 300), (sz.h - 330) / (box.b - box.t + 240)));
@@ -533,6 +657,7 @@ const MapView = (function () {
     pos.set(carry.id, to);
     const n = nodeOf(carry.id);
     if (n) { n.style.left = to.x + 'px'; n.style.top = to.y + 'px'; }
+    movePortals(carry.id);
     svg.querySelectorAll('path[data-a="' + carry.id + '"],path[data-b="' + carry.id + '"]').forEach((l) => {
       const a = l.dataset.a, b = l.dataset.b;
       if (S.topics.has(a) && S.topics.has(b) && pos.has(a) && pos.has(b)) l.setAttribute('d', linkPath(endOf(a), endOf(b)));
@@ -606,7 +731,7 @@ const MapView = (function () {
     start = p;
     if (pointers.size > 1) { dropPress(); if (carry) release(false); } /* два пальца — это масштаб */
     else {
-      const b = e.target.closest && e.target.closest('.node');
+      const b = e.target.closest && e.target.closest('.node,.exnode');
       if (b && S.topics.has(b.dataset.id)) startPress(b.dataset.id, p, e.pointerId);
     }
     if (!sel) { look = p; drawEye(null); }

@@ -22,7 +22,7 @@ const S = {
   got: { topics: false, content: false },
   topics: new Map(), content: new Map(),
   route: { view: 'home', arg: '' },
-  ui: { routeMode: 't', routeAll: false, shown: {}, open: {}, hwDraft: {}, exam: { sec: 'all', mode: 'defs', type: 'all', skip: [], current: null, reveal: false }, quiz: {}, examFilter: 'all', filter: '' },
+  ui: { mapSem: Math.min(8, Math.max(1, parseInt(lsGet('mapSem') || '1', 10) || 1)), routeMode: 't', routeAll: false, shown: {}, open: {}, hwDraft: {}, exam: { sec: 'all', mode: 'defs', type: 'all', skip: [], current: null, reveal: false }, quiz: {}, examFilter: 'all', filter: '' },
   urls: {}, pendingRender: false, renderedKey: ''
 };
 

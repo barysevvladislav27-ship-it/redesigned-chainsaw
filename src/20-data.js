@@ -17,7 +17,7 @@ function normTopic(id, raw) {
     example: d.example === true,
     kind: d.kind === 'exam' ? 'exam' : 'topic',
     date: /^\d{4}-\d{2}-\d{2}$/.test(str(d.date)) ? d.date : '',
-    sem: d.sem === 2 ? 2 : 1,
+    sem: Number.isInteger(d.sem) && d.sem >= 1 && d.sem <= SEMS ? d.sem : 1,
     created: num(d.created)
   };
 }
@@ -39,10 +39,13 @@ function topicList(section) {
 function examList(section) {
   return Array.from(S.topics.values()).filter((t) => t.kind === 'exam' && (!section || t.section === section)).sort(byAge);
 }
-/* у каждого предмета два скопления тем: 1 и 2 семестр, в центре каждого — звезда экзамена */
-const CLUSTER = { chem: [{ x: -1150, y: -1300 }, { x: 1150, y: -1300 }], math: [{ x: -1450, y: 1350 }, { x: -3750, y: 1350 }], phys: [{ x: 1450, y: 1350 }, { x: 3750, y: 1350 }] };
-const homeOf = (sec, sem) => CLUSTER[sec][sem === 2 ? 1 : 0];
-const examPos = (x) => homeOf(x.section, x.sem);
+/* карта показывает один семестр; у каждого предмета одно скопление тем, экзамен в его середине (пока его не передвинули) */
+const SEMS = 8;
+const semName = (n) => Math.ceil(n / 2) + ' курс · ' + (n % 2 ? 1 : 2) + ' семестр';
+const CLUSTER = { chem: { x: -1150, y: -1300 }, math: { x: -1450, y: 1350 }, phys: { x: 1450, y: 1350 } };
+const homeOf = (sec) => CLUSTER[sec];
+const examPos = (x) => (x.pos ? clampPos(x.section, x.pos) : homeOf(x.section));
+const inSem = (sem) => (t) => t.sem === sem;
 /* вопросы экзамена по порядку; у каждого: n, text, topics (где учить), cover: full | part | none, gap (чего нет) */
 function examQs(x) {
   return itemsOf(x.id, 'question').sort((a, b) => (num(a.n) || 1e9) - (num(b.n) || 1e9) || byAge(a, b));
@@ -100,7 +103,7 @@ function nextSlot(section) {
 
 /* ---------- где стоят темы на карте ---------- */
 /* отсчёт идёт от точки, где сходятся три раздела: химия выше, математика ниже слева, физика ниже справа */
-const HOME = { chem: CLUSTER.chem[0], math: CLUSTER.math[0], phys: CLUSTER.phys[0] };
+const HOME = CLUSTER;
 const TITLE_AT = { chem: { x: 0, y: -2450 }, math: { x: -1450, y: 2450 }, phys: { x: 1450, y: 2450 } };
 const CELL_W = 380, CELL_H = 270, FAR = 7000, EDGE_GAP_X = 260, EDGE_GAP_Y = 260;
 
@@ -148,7 +151,7 @@ function findSpot(sec, center, taken, from, jitter) {
     const q = clampPos(sec, p);
     if (q.x !== p.x || q.y !== p.y) continue;
     if (Math.abs(p.x - title.x) < 520 && Math.abs(p.y - title.y) < 200) continue;
-    if (CLUSTER[sec].some((e) => Math.abs(p.x - e.x) < 300 && Math.abs(p.y - e.y) < 190)) continue;
+
     if (taken.some((o) => Math.abs(o.x - p.x) < 300 && Math.abs(o.y - p.y) < 200)) continue;
     return p;
   }
@@ -157,25 +160,30 @@ function findSpot(sec, center, taken, from, jitter) {
 /* места, которые уже перетащили, но хранилище ещё не подтвердило */
 const pendingPos = new Map();
 const savedPos = (t) => pendingPos.get(t.id) || t.pos;
-function placeTopics() {
+/* места тем одного семестра; экзамены семестра тоже занимают место */
+function placeTopics(sem) {
   const out = new Map(), taken = { chem: [], math: [], phys: [] }, loose = [];
   const put = (t, p) => { out.set(t.id, p); taken[t.section].push(p); };
-  topicList().forEach((t) => {
+  examList().filter(inSem(sem)).forEach((x) => taken[x.section].push(examPos(x)));
+  topicList().filter(inSem(sem)).forEach((t) => {
     const p = savedPos(t);
     if (p) put(t, clampPos(t.section, p)); else loose.push(t);
   });
-  /* темы без сохранённого места (созданные раньше) встают вокруг середины своего раздела */
-  loose.forEach((t) => put(t, findSpot(t.section, homeOf(t.section, t.sem), taken[t.section], 0, jitterOf(t.id))));
+  /* темы без сохранённого места встают вокруг середины своего раздела */
+  loose.forEach((t) => put(t, findSpot(t.section, homeOf(t.section), taken[t.section], 0, jitterOf(t.id))));
   return out;
 }
 function freeSpot(section, id, near, sem) {
-  const placed = placeTopics(), t0 = S.topics.get(id);
-  const taken = topicList(section).filter((t) => t.id !== id).map((t) => placed.get(t.id));
-  return findSpot(section, near ? clampPos(section, near) : homeOf(section, sem || (t0 ? t0.sem : 1)), taken, 0, near ? { x: 0, y: 0 } : jitterOf(id));
+  const t0 = S.topics.get(id), s = sem || (t0 ? t0.sem : 1);
+  const placed = placeTopics(s);
+  const taken = topicList(section).filter((t) => t.id !== id && t.sem === s).map((t) => placed.get(t.id))
+    .concat(examList(section).filter(inSem(s)).map(examPos));
+  return findSpot(section, near ? clampPos(section, near) : homeOf(section), taken, 0, near ? { x: 0, y: 0 } : jitterOf(id));
 }
 /* перед первым перетаскиванием места всех тем записываются: иначе темы без места пересчитываются и прыгают */
 function freezeLayout(except) {
-  const placed = placeTopics(), jobs = [];
+  const placed = new Map(), jobs = [];
+  for (let s = 1; s <= SEMS; s++) placeTopics(s).forEach((p, id) => placed.set(id, p));
   topicList().forEach((t) => {
     if (t.id === except || savedPos(t)) return;
     const p = placed.get(t.id);
