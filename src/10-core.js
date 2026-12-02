@@ -2,9 +2,9 @@
 'use strict';
 
 const SEC = {
-  chem: { name: 'Химия', color: '#FF7596', fill: '#2A0912', mark: 'H₂O' },
-  math: { name: 'Математика', color: '#FFE3A3', fill: '#241A07', mark: '∫' },
-  phys: { name: 'Физика', color: '#FF9A2E', fill: '#2A1002', mark: 'F' }
+  chem: { name: 'Химия', color: '#FF8A0A', fill: '#2A1204', mark: 'H₂O' },
+  math: { name: 'Математика', color: '#A98BFF', fill: '#1A1230', mark: '∫' },
+  phys: { name: 'Физика', color: '#2ED3B7', fill: '#06231F', mark: 'F' }
 };
 const SEC_IDS = ['chem', 'math', 'phys'];
 const STEPS = [

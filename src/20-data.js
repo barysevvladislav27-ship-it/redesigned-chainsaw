@@ -16,6 +16,7 @@ function normTopic(id, raw) {
     steps: obj(d.steps),
     example: d.example === true,
     kind: d.kind === 'exam' ? 'exam' : 'topic',
+    date: /^\d{4}-\d{2}-\d{2}$/.test(str(d.date)) ? d.date : '',
     created: num(d.created)
   };
 }
@@ -337,13 +338,14 @@ function opening(node) {
 }
 function render() {
   const r = S.route;
-  const wave = r.view === 'home' || r.view === 'map';
-  /* в теме и зачёте волны просвечивают сквозь полупрозрачную подложку */
+  const wave = r.view === 'map';
   const glass = r.view === 'topic' || r.view === 'exam';
+  const tp = r.view === 'topic' ? S.topics.get(r.arg) : null;
+  const sec = r.view === 'section' ? r.arg : tp ? tp.section : r.view === 'exam' && S.ui.exam.sec !== 'all' ? S.ui.exam.sec : '';
+  if (sec) document.body.dataset.sec = sec; else delete document.body.dataset.sec;
   document.body.classList.toggle('on-wave', wave);
-  document.body.classList.toggle('glass', glass);
   document.body.classList.toggle('locked', r.view === 'map' || $('layers').childElementCount > 0);
-  $('bg').hidden = !wave && !glass;
+  $('bg').hidden = !wave;
   $('map').hidden = r.view !== 'map';
   $('app').hidden = r.view === 'map';
   ['home', 'map', 'exam'].forEach((v) => {
@@ -360,6 +362,7 @@ function render() {
     : r.view === 'topic' ? viewTopic(r.arg)
     : viewHome();
   app.replaceChildren(node);
+  stickBar(node);
   const same = S.renderedKey === key;
   if (!same && glass) opening(node);
   const track = app.querySelector('.track');

@@ -39,27 +39,88 @@ function thumbs(ids) {
       h('img', { src: photoUrl(id), alt: 'Фото ' + (i + 1), loading: 'lazy' })))));
 }
 function hero(o) {
-  const box = h('header', { class: 'hero' });
-  box.appendChild(waves(h('div', { class: 'waves', 'aria-hidden': 'true' }), 600, [[190, 60, '#F25C00'], [290, -60, '#8F2F00'], [385, 50, '#140802']]));
-  box.appendChild(art('<svg class="art" aria-hidden="true" width="190" height="230" viewBox="170 90 190 230"><g fill="#1F0C00"><circle cx="318" cy="150" r="22"/><circle cx="346" cy="128" r="8"/><circle cx="290" cy="176" r="6"/><circle cx="352" cy="164" r="4"/><circle cx="298" cy="124" r="3.5"/><path d="M310 168 q-4 46 2 74 q6 8 9 -2 q-4 -34 1 -70 Z"/></g><path d="M214 292 C262 256 246 320 304 296 C326 284 330 308 352 298" fill="none" stroke="#FFF4E0" stroke-width="4" stroke-linecap="round"/><path d="M336 290 L355 298 L340 313" fill="none" stroke="#FFF4E0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'));
+  const box = h('header', { class: 'hero', 'data-title': o.title, 'data-back': o.back });
+  const pct = o.progress && o.progress.total ? Math.round(o.progress.done / o.progress.total * 100) : -1;
+  if (pct >= 0) box.dataset.pct = pct;
   box.appendChild(h('div', { class: 'pill' },
     h('button', { class: 'round', 'aria-label': 'Назад', onclick: () => go(o.back) }, art(ICON.back)),
     h('b', null, o.label),
     o.right || null));
-  const size = o.title.length > 16 ? ' long' : o.title.length > 6 ? ' mid' : '';
+  const size = o.title.length > 28 ? ' long' : o.title.length > 14 ? ' mid' : '';
   box.appendChild(h('div', { class: 'hero-body' },
     h('h1', { class: 'hero-title' + size }, o.title),
     o.about ? h('p', { class: 'pre' }, o.about) : null,
+    pct >= 0 ? h('div', { class: 'hprog' },
+      h('span', { class: 'hbar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct), 'aria-label': o.progress.label }, h('i', { style: 'width:' + pct + '%' })),
+      h('small', null, o.progress.label)) : null,
     o.action || null));
   return box;
 }
+let stickObs = null;
+function stickBar(node) {
+  if (stickObs) { stickObs.disconnect(); stickObs = null; }
+  const hb = node.querySelector('.hero');
+  if (!hb || !('IntersectionObserver' in window)) return;
+  const pct = hb.dataset.pct;
+  const bar = h('div', { class: 'stick', 'aria-hidden': 'true' },
+    h('button', { class: 'round', tabindex: '-1', 'aria-label': 'Назад', onclick: () => go(hb.dataset.back) }, art(ICON.back)),
+    h('b', null, hb.dataset.title),
+    pct !== undefined ? h('span', { class: 'hbar' }, h('i', { style: 'width:' + pct + '%' })) : null);
+  node.appendChild(bar);
+  stickObs = new IntersectionObserver((es) => {
+    const e = es[es.length - 1];
+    const on = !e.isIntersecting && e.boundingClientRect.top < 0;
+    bar.classList.toggle('show', on);
+    bar.setAttribute('aria-hidden', String(!on));
+  });
+  stickObs.observe(hb);
+}
 
-/* ---------- главная ---------- */
+/* ---------- главная: пульт подготовки ---------- */
+function daysTo(iso) {
+  if (!iso) return null;
+  const d = new Date(iso + 'T00:00:00'), now = new Date();
+  now.setHours(0, 0, 0, 0);
+  return isNaN(d) ? null : Math.round((d - now) / 86400000);
+}
+function homeExam() {
+  const xs = examList().filter((x) => examQs(x).length || x.date);
+  if (!xs.length) return null;
+  const dated = xs.filter((x) => daysTo(x.date) !== null && daysTo(x.date) >= 0).sort((a, b) => daysTo(a.date) - daysTo(b.date));
+  const x = dated[0] || xs[0], c = examStats(x), d = daysTo(x.date);
+  const big = d === null ? null : d === 0 ? 'сегодня' : d < 0 ? 'дата прошла' : null;
+  return h('a', { class: 'hx', href: '#topic-' + x.id, style: '--c:' + SEC[x.section].color },
+    h('span', { class: 'hx-top' }, h('span', { class: 'exbadge' }, 'ЭКЗАМЕН'), h('b', null, SEC[x.section].name)),
+    d !== null && d > 0
+      ? h('span', { class: 'hx-days' }, h('strong', null, String(d)), h('span', null, plural(d, 'день', 'дня', 'дней').replace(/^\d+ /, ''), h('br'), 'осталось'))
+      : h('span', { class: 'hx-days' }, h('span', null, big || 'Укажи дату экзамена — тут будет счётчик дней')),
+    c.q ? [coverBar(c), h('small', null, plural(c.q, 'вопрос', 'вопроса', 'вопросов') + ': ' + c.full + ' есть в конспектах, ' + c.part + ' частично, ' + c.none + ' нет')] : null);
+}
+function toRepeat() {
+  const out = [];
+  topicList().forEach((t) => itemsOf(t.id, 'def').forEach((d) => {
+    if (d.learned !== true && (str(d.text).trim() || str(d.sym).trim())) out.push({ rank: d.red ? 0 : 1, sec: t.section, title: str(d.term) || 'Определение', sub: SEC[t.section].name + (d.red ? ' · выделено красным' : ' · определение'), href: '#topic-' + t.id });
+  }));
+  examList().forEach((x) => examQs(x).forEach((q) => {
+    if (q.learned !== true) out.push({ rank: 2, sec: x.section, title: (q.n ? q.n + '. ' : '') + str(q.text), sub: SEC[x.section].name + ' · вопрос экзамена', href: '#topic-' + x.id });
+  }));
+  return out.sort((a, b) => a.rank - b.rank);
+}
+function readiness(sec) {
+  const ts = topicList(sec);
+  let all = 0, got = 0;
+  ts.forEach((t) => itemsOf(t.id, 'def').forEach((d) => { all++; if (d.learned === true) got++; }));
+  examList(sec).forEach((x) => examQs(x).forEach((q) => { all++; if (q.learned === true) got++; }));
+  const pct = all ? Math.round(got / all * 100) : 0;
+  return h('a', { class: 'rd', href: '#section-' + sec, style: '--c:' + SEC[sec].color },
+    h('span', { class: 'rd-top' }, h('b', null, SEC[sec].name), h('span', null, topicsWord(ts.length))),
+    h('span', { class: 'hbar' }, h('i', { style: 'width:' + Math.max(pct, all ? 2 : 0) + '%' })),
+    h('small', null, all ? 'выучено ' + got + ' из ' + all + ' (определения и вопросы экзамена)' : 'пока нечего учить'));
+}
 function viewHome() {
   const root = h('div', { class: 'wrap home' });
-  root.appendChild(h('div', { class: 'home-art', 'aria-hidden': 'true' }, art('<svg width="390" height="260" viewBox="0 0 390 260" style="display:block;margin:0 auto"><g fill="#1F0C00"><circle cx="206" cy="62" r="21"/><circle cx="236" cy="42" r="8"/><circle cx="180" cy="90" r="6"/><circle cx="236" cy="82" r="5"/><circle cx="184" cy="38" r="4"/><path d="M198 80 q-4 34 2 54 q6 9 10 -2 q-5 -24 1 -48 Z"/></g><g fill="none" stroke="#FFF4E0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M28 152 C70 116 62 182 112 156 C138 142 136 174 166 162"/><path d="M148 150 L170 161 L154 180"/></g><path d="M326 132 l22 22 M350 130 l-26 26" fill="none" stroke="#1F0C00" stroke-width="4" stroke-linecap="round"/></svg>')));
-  root.appendChild(h('div', { class: 'home-top', style: 'position:relative' },
-    h('h1', null, 'Моя', h('br'), 'учёба'),
+  root.appendChild(h('div', { class: 'home-top' },
+    h('h1', null, 'Моя учёба'),
     h('button', { class: 'round', 'aria-label': 'Поиск', onclick: openSearch }, art(ICON.search)),
     h('button', { class: 'round', 'aria-label': 'Копия записей', onclick: openData }, art(ICON.save))));
 
@@ -72,19 +133,24 @@ function viewHome() {
     root.appendChild(h('div', { class: 'banner' }, 'Начни с первой темы: выбери раздел и нажми «Новая тема».'));
   }
 
-  root.appendChild(h('div', { class: 'sec-grid' }, SEC_IDS.map((id) => h('a', { class: 'sec-card ' + id, href: '#section-' + id, style: '--c:' + SEC[id].color },
-    h('span', { class: 'sec-mark', 'aria-hidden': 'true' }, SEC[id].mark),
-    h('span', null,
-      h('span', { class: 'sec-name' }, SEC[id].name),
-      h('span', { class: 'sec-count' }, ready() ? topicsWord(topicList(id).length) : ' '))))));
+  if (ready()) {
+    add(root, homeExam());
+    const rep = toRepeat();
+    root.appendChild(h('section', { class: 'panel' },
+      h('h2', { class: 'h2 small' }, 'Сегодня повторить'),
+      rep.length ? rep.slice(0, 3).map((r) => h('a', { class: 'rrow', href: r.href, style: '--c:' + SEC[r.sec].color },
+        h('i', { 'aria-hidden': 'true' }),
+        h('span', { class: 'grow' }, h('b', null, r.title), h('small', null, r.sub)))) : h('p', { class: 'sub' }, 'Пока нечего повторять: всё отмечено «Помню» или определений ещё нет.'),
+      rep.length ? h('button', { class: 'btn yellow wide', onclick: () => { Object.assign(S.ui.exam, { sec: 'all', mode: 'defs', current: null, reveal: false, skip: [] }); go('exam'); } }, 'Начать повтор') : null));
+    root.appendChild(h('section', { class: 'col' }, h('h2', { class: 'h2 small' }, 'Готовность'), SEC_IDS.map(readiness)));
+  }
 
   const last = S.topics.get(lsGet('last') || '');
-  if (last) {
-    root.appendChild(h('p', { style: 'position:relative;margin-top:30px' },
-      h('a', { class: 'btn wide light', href: '#topic-' + last.id }, 'Продолжить: ' + (last.title.length > 26 ? last.title.slice(0, 25) + '…' : last.title))));
-  }
-  const line = 'M-20 752 C30 752 55 694 96 696 C142 698 132 756 100 746 C70 736 100 680 154 702 C204 722 196 762 172 752 C148 742 172 704 224 712 L196 734 C262 752 318 704 420 628';
-  root.appendChild(art('<svg class="home-line" aria-hidden="true" viewBox="0 620 390 150" style="overflow:visible"><path d="' + line + '" fill="none" stroke="#FF7A00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path class="burst" d="' + line + '" fill="none" stroke="#FFF6E5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M296 742 L344 712 M322 746 L382 708 M354 744 L380 728" stroke="#FF7A00" stroke-width="3" stroke-linecap="round"/></svg>'));
+  if (last && last.kind !== 'exam') root.appendChild(h('a', { class: 'btn wide light', href: '#topic-' + last.id }, 'Продолжить: ' + (last.title.length > 26 ? last.title.slice(0, 25) + '…' : last.title)));
+
+  root.appendChild(h('div', { class: 'sec-grid' }, SEC_IDS.map((id) => h('a', { class: 'sec-card ' + id, href: '#section-' + id, style: '--c:' + SEC[id].color },
+    h('span', { class: 'sec-mark', 'aria-hidden': 'true' }, SEC[id].mark),
+    h('span', { class: 'sec-name' }, SEC[id].name)))));
   return root;
 }
 

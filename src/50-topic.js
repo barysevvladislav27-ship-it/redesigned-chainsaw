@@ -14,29 +14,28 @@ function viewTopic(id) {
   }
   if (t.kind === 'exam') return viewExamPage(t);
   const s = stats(id);
+  const steps = themeSteps(t), stepsDone = steps.filter((x) => x.done).length;
   const quick = [
-    ['m-defs', '!', 'var(--tagred)', 'Определения', s.def ? 'дословно: ' + s.def : 'учить дословно'],
-    ['m-notes', String(s.note), 'var(--math)', 'Конспект', 'главное по теме'],
-    ['m-media', String(s.breakdown + s.video), 'var(--phys)', 'Разборы', 'и видео'],
-    ['m-hw', String(s.hwOpen), 'var(--yellow)', 'Домашка', s.hwOpen ? 'не сделано' : s.hw ? 'всё сделано' : 'пока пусто']
+    ['m-defs', String(s.def), '#FF6B7D', 'Определения', 'дословно'],
+    ['m-notes', String(s.note), 'var(--acc2)', 'Конспект', 'главное по теме'],
+    ['m-media', String(s.breakdown + s.video), 'var(--acc2)', 'Разборы', 'и видео'],
+    ['m-hw', String(s.hwOpen), 'var(--acc2)', 'Домашка', s.hwOpen ? 'не сделано' : s.hw ? 'всё сделано' : 'пока пусто']
   ];
+  const ord = (el, n) => { if (el && el.style) el.style.order = n; return el; };
   return h('div', { class: 'page' },
     hero({
       back: 'section-' + t.section, label: SEC[t.section].name + (t.example ? ' · пример' : ''), title: t.title, about: t.about,
+      progress: { done: stepsDone, total: steps.length, label: stepsDone === steps.length ? 'тема пройдена' : 'шагов пройдено: ' + stepsDone + ' из ' + steps.length },
       right: h('button', { class: 'btn line small', onclick: () => { S.ui.routeMode = 'z'; render(); scrollToId('sec-route'); } }, 'Итоги и проверка'),
       action: h('button', { class: 'btn', style: 'margin-top:10px;min-width:170px', onclick: () => scrollToId('sec-route') }, 'Продолжить')
     }),
     h('div', { class: 'wrap' },
       h('nav', { class: 'strip', 'aria-label': 'Блоки темы' }, quick.map((q) => h('button', { onclick: () => scrollToId(q[0]) },
-        h('i', { 'aria-hidden': 'true', style: 'background:' + q[2] }, q[1]),
+        h('i', { 'aria-hidden': 'true', style: 'color:' + q[2] }, q[1]),
         h('span', { class: 'grow' }, h('b', null, q[3]), h('small', null, q[4]))))),
-      topicRoute(t),
-      topicDefs(t),
-      topicNotes(t),
-      topicMedia(t),
-      topicHomework(t),
-      topicQuestions(t),
-      topicLinks(t),
+      h('div', { class: 'tgrid' },
+        h('div', { class: 'tcol tmain' }, ord(topicNotes(t), 3), ord(topicMedia(t), 4), ord(topicHomework(t), 5), ord(topicQuestions(t), 6)),
+        h('div', { class: 'tcol tside' }, ord(topicRoute(t), 1), ord(topicDefs(t), 2), ord(topicLinks(t), 7))),
       h('div', { class: 'block row', style: 'flex-direction:row;justify-content:space-between' },
         h('button', { class: 'btn line', onclick: () => openTopicForm(t) }, 'Изменить тему'),
         armed('Удалить тему', 'Удалить вместе с записями?', 'btn danger', async () => {
@@ -476,6 +475,9 @@ function viewExamPage(x) {
   return h('div', { class: 'page exam-page' },
     hero({ back: 'map', label: 'Экзамен · ' + SEC[x.section].name, title: x.title,
       about: c.q ? 'Вопросов: ' + c.q + '. Выучено: ' + c.learned + '.' : 'Вопросы ещё не добавлены',
+      progress: c.q ? { done: c.learned, total: c.q, label: 'выучено ' + c.learned + ' из ' + c.q } : null,
+      action: h('label', { class: 'exdate' }, 'Дата экзамена',
+        h('input', { type: 'date', value: x.date, onchange: (e) => { const v = e.target.value; if (v !== x.date && (v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v))) updateTopic(x.id, { date: v }).then((ok) => { if (ok) toast(v ? 'Дата сохранена' : 'Дата убрана'); }); } })),
       right: c.q ? h('button', { class: 'btn line small', onclick: () => scrollToId('ex-check') }, 'Проверка') : null }),
     h('div', { class: 'wrap col', style: 'gap:6px' },
       statusBanner(),
