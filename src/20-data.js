@@ -330,7 +330,8 @@ function listen(name) {
 /* ---------- переходы между экранами ---------- */
 function parseHash(raw) {
   let m;
-  if (raw === 'map' || raw === 'exam') return { view: raw, arg: '' };
+  if (raw === 'map' || raw === 'exam' || raw === 'repeat' || raw === 'ticket') return { view: raw, arg: '' };
+  if ((m = /^ticket-([A-Za-z0-9]{1,60})$/.exec(raw))) return { view: 'ticket', arg: m[1] };
   if ((m = /^section-(chem|math|phys)$/.exec(raw))) return { view: 'section', arg: m[1] };
   if ((m = /^topic-([A-Za-z0-9]{1,60})$/.exec(raw))) return { view: 'topic', arg: m[1] };
   return { view: 'home', arg: '' };
@@ -339,6 +340,7 @@ function applyRoute(r) {
   if (r.view === S.route.view && r.arg === S.route.arg && S.renderedKey) return;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   closeLayers();
+  if (r.view === 'repeat' && S.route.view !== 'repeat') Object.assign(S.ui.rep, { on: false, all: false });
   S.route = r;
   S.ui.routeMode = 't';
   S.ui.routeAll = false;
@@ -369,7 +371,7 @@ function opening(node) {
 function render() {
   const r = S.route;
   const wave = r.view === 'map';
-  const glass = r.view === 'topic' || r.view === 'exam';
+  const glass = r.view === 'topic' || r.view === 'exam' || r.view === 'repeat' || r.view === 'ticket';
   const tp = r.view === 'topic' ? S.topics.get(r.arg) : null;
   const sec = r.view === 'section' ? r.arg : tp ? tp.section : r.view === 'exam' && S.ui.exam.sec !== 'all' ? S.ui.exam.sec : '';
   if (sec) document.body.dataset.sec = sec; else delete document.body.dataset.sec;
@@ -400,6 +402,8 @@ function render() {
   const node = r.view === 'section' ? viewSection(r.arg)
     : r.view === 'exam' ? viewExam()
     : r.view === 'topic' ? viewTopic(r.arg)
+    : r.view === 'repeat' ? viewRepeat()
+    : r.view === 'ticket' ? viewTicket(r.arg)
     : viewHome();
   app.replaceChildren(node);
   stickBar(node);

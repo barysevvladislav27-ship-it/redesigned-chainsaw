@@ -91,23 +91,28 @@ function quizBox(key, pool, empty) {
   const known = pool.filter((p) => p.learned).length;
   const head = h('p', { class: 'progress', 'aria-live': 'polite' }, pool.length ? 'Знаю: ' + known + ' из ' + pool.length : '');
   if (!pool.length) return h('div', { class: 'quiz' }, empty);
-  const queue = pool.filter((p) => !p.learned).sort((a, b) => st.skip.indexOf(a.id) - st.skip.indexOf(b.id));
+  const near = nearExams();
+  const needs = (p) => { const it = itemOf(p.tid, p.id); return !it || repState(it, near.get(p.tid)) !== 'ok'; };
+  const queue = pool.filter(needs).sort((a, b) => st.skip.indexOf(a.id) - st.skip.indexOf(b.id));
   if (!queue.length) {
     return h('div', { class: 'quiz' }, head,
-      h('p', null, 'Всё отмечено как выученное.'),
+      h('p', null, 'На сегодня всё повторено. Карточки вернутся сами, когда придёт срок.'),
       armed('Проверить заново', 'Снять все отметки?', 'btn yellow', async () => {
         const by = {};
-        pool.forEach((p) => { (by[p.tid] = by[p.tid] || {})[p.id] = { learned: false, updated: Date.now() }; });
+        pool.forEach((p) => { (by[p.tid] = by[p.tid] || {})[p.id] = { learned: false, rep: null, updated: Date.now() }; });
         for (const tid in by) await putItems(tid, by[tid]);
       }));
   }
   const cur = queue.find((p) => p.id === st.current) || queue[0];
   st.current = cur.id;
-  const mark = (ok) => {
+  const mark = (r) => {
     st.reveal = false; st.current = null;
     st.skip = st.skip.filter((id) => id !== cur.id);
-    if (ok) patchItem(cur.tid, cur.id, { learned: true }); else { st.skip.push(cur.id); render(); }
+    rateItem(cur.tid, cur.id, r);
+    if (r === 0) st.skip.push(cur.id);
+    render();
   };
+  const curItem = itemOf(cur.tid, cur.id) || {};
   return h('div', { class: 'quiz' }, head,
     h('div', { class: 'qcard' },
       h('span', { class: 'meta' }, cur.label),
@@ -116,7 +121,7 @@ function quizBox(key, pool, empty) {
         ? [cur.answer ? h('div', { class: 'nbody qans' }, noteBody({ text: cur.answer, art: cur.art })) : null, cur.hint || !cur.answer ? h('p', { class: 'sub' }, cur.hint || 'Ответа пока нет. Найди его в материалах темы и впиши.') : null, cur.links || null]
         : h('div', { class: 'bars', role: 'img', 'aria-label': 'Ответ скрыт' }, h('i'), h('i')),
       st.reveal
-        ? h('div', { class: 'row' }, h('button', { class: 'btn yellow grow', onclick: () => mark(true) }, 'Знаю'), h('button', { class: 'btn line grow', onclick: () => mark(false) }, 'Ещё повторю'))
+        ? [h('p', { class: 'sub', style: 'text-align:center' }, 'Как вспомнил?'), rateRow(curItem, mark)]
         : h('button', { class: 'btn', onclick: () => { st.reveal = true; render(); } }, 'Показать ответ')),
     h('p', { class: 'hint' }, 'Сначала ответь вслух или на бумаге, потом открой и сравни.'));
 }
@@ -128,7 +133,7 @@ function topicSummary(t) {
       main ? h('div', { class: 'nbody' }, noteBody(main))
         : h('p', { class: 'sub' }, (t.about ? t.about + ' ' : '') + 'Добавь в конспект запись с названием «Главное», и она появится здесь как итог темы.')),
     h('div', null, h('h3', { class: 'qh' }, 'Проверка знаний'),
-      quizBox('t:' + t.id, topicPool(t), emptyBox('Проверять пока нечего', 'Сюда попадут определения из блока «Учить дословно», вопросы к экзамену по этой теме и твои вопросы.'))));
+      topicCheck(t)));
 }
 function routeDrawing(shown, now, from) {
   const n = shown.length, height = (n - 1) * 90 + 92;
@@ -197,8 +202,9 @@ function topicDefs(t) {
           hidden ? null : thumbs(photoIds(d)),
           h('div', { class: 'row' },
             text ? h('button', { class: 'btn line small', onclick: () => { S.ui.shown['h:' + d.id] = !hidden; render(); } }, hidden ? 'Показать' : 'Проверить себя') : null,
-            text ? h('button', { class: 'btn small ' + (learned ? 'yellow' : 'line'), 'aria-pressed': String(learned), onclick: () => patchItem(t.id, d.id, { learned: !learned }) }, learned ? 'Помню ✓' : 'Помню') : null,
-            h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'def', d.id) }, 'Изменить')));
+            text ? h('button', { class: 'btn small ' + (learned ? 'yellow' : 'line'), 'aria-pressed': String(learned), onclick: () => setLearned(t.id, d.id, !learned) }, learned ? 'Помню ✓' : 'Помню') : null,
+            h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'def', d.id) }, 'Изменить')),
+          text ? repNote(d) : null);
       }),
       h('button', { class: 'btn wide', onclick: () => openItemForm(t.id, 'def') }, '+ Определение'),
       h('p', { class: 'meta' }, 'Сюда попадает только то, что нужно учить по твоим правилам: выделенное красным в тетради и символьные записи. Остальное добавляешь сам.')));
@@ -457,7 +463,7 @@ function examCard(x) {
 function examRow(x, q) {
   const ts = qTopics(q), cov = qCover(q), learned = q.learned === true;
   return h('article', { class: 'exq ' + cov, id: 'q-' + q.id },
-    h('button', { class: 'tick', 'aria-pressed': String(learned), 'aria-label': learned ? 'Выучено. Снять отметку' : 'Отметить как выученный', onclick: () => patchItem(x.id, q.id, { learned: !learned }) }, h('i', null, learned ? '✓' : '')),
+    h('button', { class: 'tick', 'aria-pressed': String(learned), 'aria-label': learned ? 'Выучено. Снять отметку' : 'Отметить как выученный', onclick: () => setLearned(x.id, q.id, !learned) }, h('i', null, learned ? '✓' : '')),
     h('div', { class: 'grow col', style: 'gap:7px;min-width:0' },
       h('p', { class: 'extext' }, q.n ? h('b', null, (q.lvl === '45' ? '★' : '') + q.n + '. ') : null, inlineText(str(q.text))),
       h('div', { class: 'chips' },
@@ -507,6 +513,10 @@ function viewExamPage(x) {
         h('button', { class: 'btn line', onclick: () => openBulk(x.id) }, 'Добавить вопросы списком')),
       h('section', { class: 'block', id: 'ex-check' },
         h('h2', { class: 'h2' }, 'ПРОВЕРКА ЗНАНИЙ'),
+        c.q ? h('a', { class: 'tkcta', href: '#ticket-' + x.id, style: '--c:' + SEC[x.section].color },
+          h('span', { class: 'tk-ic', 'aria-hidden': 'true' }, '№'),
+          h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, '5 вопросов на время, потом сам оцениваешь ответы')),
+          h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→')) : null,
         quizBox('x:' + x.id, pool, emptyBox('Вопросов пока нет', 'Добавь вопросы к экзамену списком.'))),
       h('div', { class: 'block row', style: 'flex-direction:row;justify-content:flex-end' },
         armed('Удалить экзамен', 'Удалить вместе с вопросами?', 'btn danger', async () => { if (await deleteTopic(x.id)) go('map'); }))));

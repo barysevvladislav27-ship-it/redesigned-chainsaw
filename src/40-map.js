@@ -159,16 +159,18 @@ const MapView = (function () {
       nodes.appendChild(title);
       if (!semTopics(sec).length && !semExams(sec).length) nodes.appendChild(h('span', { class: 'zempty', style: 'left:' + homeOf(sec).x + 'px;top:' + homeOf(sec).y + 'px' }, ready() ? 'пока пусто' : 'загружаю…'));
     });
-    const exQ = new Map(); /* вопросы экзаменов по каждой теме: сколько всего и сколько выучено */
+    const exQ = new Map(); /* вопросы экзаменов по каждой теме: сколько всего, сколько выучено и скольким пора на повтор */
+    const near = nearExams();
     examList().forEach((x) => examQs(x).forEach((q) => (Array.isArray(q.topics) ? q.topics : []).forEach((id) => {
-      const c = exQ.get(id) || { n: 0, got: 0 };
+      const c = exQ.get(id) || { n: 0, got: 0, due: 0 };
       c.n++; if (q.learned === true) c.got++;
+      if (repState(q, near.get(x.id)) === 'due') c.due++;
       exQ.set(id, c);
     })));
     topicList().filter(inSem(sem())).forEach((t) => {
       const p = pos.get(t.id);
-      const g = glowOf(t, exQ);
-      const b = h('button', { class: 'node' + (g >= 0.8 ? ' lit' : ''), 'aria-label': SEC[t.section].name + ': ' + t.title, style: 'left:' + p.x + 'px;top:' + p.y + 'px;--c:' + SEC[t.section].color + ';--g:' + g, onclick: () => { if (!dragged && !noClick && !moving) pick(t.id); } }, h('i'), h('span', null, t.title));
+      const g = glowOf(t, exQ, near);
+      const b = h('button', { class: 'node' + (g >= 0.8 ? ' lit' : '') + (dueIn(t, exQ, near) ? ' due' : ''), 'aria-label': SEC[t.section].name + ': ' + t.title, style: 'left:' + p.x + 'px;top:' + p.y + 'px;--c:' + SEC[t.section].color + ';--g:' + g, onclick: () => { if (!dragged && !noClick && !moving) pick(t.id); } }, h('i'), h('span', null, t.title));
       b.dataset.id = t.id;
       nodes.appendChild(b);
     });
@@ -186,11 +188,20 @@ const MapView = (function () {
     hot = focusX ? hotOf(focusX) : null;
     semUi();
   }
-  /* яркость звезды: сколько выучено определений и вопросов (своих и экзаменационных) по теме */
-  function glowOf(t, exQ) {
-    const st = stats(t.id), e = exQ.get(t.id) || { n: 0, got: 0 };
-    const all = st.def + st.question + e.n, got = st.defLearned + st.qLearned + e.got;
-    if (all) return Math.round(got / all * 100) / 100;
+  /* сколько определений темы пора повторить */
+  function dueDefs(t, near) {
+    const nd = near.get(t.id);
+    return itemsOf(t.id, 'def').filter((d) => repState(d, nd) === 'due').length;
+  }
+  function dueIn(t, exQ, near) {
+    return dueDefs(t, near) + (exQ.get(t.id) || { due: 0 }).due > 0;
+  }
+  /* яркость звезды: сколько выучено определений и вопросов (своих и экзаменационных) по теме;
+     то, что пора повторить, светит чуть слабее (считается за 0.7), но звезда не гаснет */
+  function glowOf(t, exQ, near) {
+    const st = stats(t.id), e = exQ.get(t.id) || { n: 0, got: 0, due: 0 };
+    const all = st.def + st.question + e.n, got = st.defLearned + st.qLearned + e.got - 0.3 * (dueDefs(t, near) + e.due);
+    if (all) return Math.round(Math.max(0, got) / all * 100) / 100;
     return Math.round(STEPS.filter((x) => t.steps[x.key] === true).length / STEPS.length * 50) / 100;
   }
   function hotOf(xid) {

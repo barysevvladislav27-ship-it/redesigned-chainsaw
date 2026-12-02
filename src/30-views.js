@@ -92,7 +92,8 @@ function homeExCard(x) {
     d !== null && d > 0
       ? h('span', { class: 'hx-days' }, h('strong', null, String(d)), h('span', null, plural(d, 'день', 'дня', 'дней').replace(/^\d+ /, ''), h('br'), 'осталось'))
       : h('span', { class: 'hx-days' }, h('span', null, big || 'Укажи дату — тут будет счётчик дней')),
-    c.q ? [coverBar(c), h('small', null, plural(c.q, 'вопрос', 'вопроса', 'вопросов') + ': ' + c.full + ' есть в конспектах, ' + c.part + ' частично, ' + c.none + ' нет')] : null);
+    c.q ? [coverBar(c), h('small', null, plural(c.q, 'вопрос', 'вопроса', 'вопросов') + ': ' + c.full + ' есть в конспектах, ' + c.part + ' частично, ' + c.none + ' нет'),
+      h('span', { class: 'hx-learn' }, h('span', { class: 'hx-lbar', 'aria-hidden': 'true' }, h('i', { style: 'width:' + Math.round(c.learned / c.q * 100) + '%' })), h('b', null, 'Выучено ' + c.learned + ' из ' + c.q))] : null);
 }
 /* экзамены, зачёты и коллоквиумы листаются вбок: сначала ближайшие по дате, потом без даты, в конце прошедшие */
 function homeExams() {
@@ -114,26 +115,18 @@ function homeExams() {
   }, { passive: true });
   return h('section', { class: 'hxwrap' }, track, h('div', { class: 'hxdots' }, dots));
 }
-function toRepeat() {
-  const out = [];
-  topicList().forEach((t) => itemsOf(t.id, 'def').forEach((d) => {
-    if (d.learned !== true && (str(d.text).trim() || str(d.sym).trim())) out.push({ rank: d.red ? 0 : 1, sec: t.section, title: str(d.term) || 'Определение', sub: SEC[t.section].name + (d.red ? ' · выделено красным' : ' · определение'), href: '#topic-' + t.id });
-  }));
-  examList().forEach((x) => examQs(x).forEach((q) => {
-    if (q.learned !== true) out.push({ rank: 2, sec: x.section, title: (q.n ? q.n + '. ' : '') + str(q.text), sub: SEC[x.section].name + ' · вопрос экзамена', href: '#topic-' + x.id });
-  }));
-  return out.sort((a, b) => a.rank - b.rank);
-}
 function readiness(sec) {
   const ts = topicList(sec);
-  let all = 0, got = 0;
-  ts.forEach((t) => itemsOf(t.id, 'def').forEach((d) => { all++; if (d.learned === true) got++; }));
-  examList(sec).forEach((x) => examQs(x).forEach((q) => { all++; if (q.learned === true) got++; }));
-  const pct = all ? Math.round(got / all * 100) : 0;
+  /* яркая часть полоски — помню, бледная — выучено, но пора повторить */
+  const items = repItems(sec), all = items.length;
+  const fresh = items.filter((r) => r.st === 'ok').length, due = items.filter((r) => r.st === 'due').length;
+  const pct = (n) => (all ? n / all * 100 : 0);
   return h('a', { class: 'rd', href: '#section-' + sec, style: '--c:' + SEC[sec].color },
     h('span', { class: 'rd-top' }, h('b', null, SEC[sec].name), h('span', null, topicsWord(ts.length))),
-    h('span', { class: 'hbar' }, h('i', { style: 'width:' + Math.max(pct, all ? 2 : 0) + '%' })),
-    h('small', null, all ? 'выучено ' + got + ' из ' + all + ' (определения и вопросы экзамена)' : 'пока нечего учить'));
+    h('span', { class: 'hbar rdbar', role: 'img', 'aria-label': 'Помню ' + fresh + ', пора повторить ' + due + ', всего ' + all },
+      h('i', { style: 'width:' + Math.max(pct(fresh), all && !fresh && !due ? 2 : 0) + '%' }),
+      due ? h('i', { class: 'due', style: 'width:' + pct(due) + '%' }) : null),
+    h('small', null, all ? 'помню ' + fresh + (due ? ' · пора повторить ' + due : '') + ' · всего ' + all + ' (определения и вопросы экзаменов)' : 'пока нечего учить'));
 }
 function viewHome() {
   const root = h('div', { class: 'wrap home' });
@@ -153,13 +146,8 @@ function viewHome() {
 
   if (ready()) {
     add(root, homeExams());
-    const rep = toRepeat();
-    root.appendChild(h('section', { class: 'panel' },
-      h('h2', { class: 'h2 small' }, 'Сегодня повторить'),
-      rep.length ? rep.slice(0, 3).map((r) => h('a', { class: 'rrow', href: r.href, style: '--c:' + SEC[r.sec].color },
-        h('i', { 'aria-hidden': 'true' }),
-        h('span', { class: 'grow' }, h('b', null, r.title), h('small', null, r.sub)))) : h('p', { class: 'sub' }, 'Пока нечего повторять: всё отмечено «Помню» или определений ещё нет.'),
-      rep.length ? h('button', { class: 'btn yellow wide', onclick: () => { Object.assign(S.ui.exam, { sec: 'all', mode: 'defs', current: null, reveal: false, skip: [] }); go('exam'); } }, 'Начать повтор') : null));
+    root.appendChild(homeRepeat());
+    add(root, homeTicket());
     root.appendChild(h('section', { class: 'col' }, h('h2', { class: 'h2 small' }, 'Готовность'), SEC_IDS.map(readiness)));
   }
 
@@ -256,21 +244,21 @@ function examDefs(topics) {
   if (!usable.length) {
     return [emptyBox('Проверять пока нечего', 'Открой тему и впиши определение в блок «Учить дословно». Оно появится здесь.'), note];
   }
-  const learned = usable.filter((x) => x.d.learned === true).length;
-  const queue = usable.filter((x) => x.d.learned !== true).sort((a, b) => e.skip.indexOf(a.d.id) - e.skip.indexOf(b.d.id));
+  const learned = usable.filter((x) => x.d.learned === true).length, near = nearExams();
+  const queue = usable.filter((x) => repState(x.d, near.get(x.t.id)) !== 'ok').sort((a, b) => e.skip.indexOf(a.d.id) - e.skip.indexOf(b.d.id));
   const head = h('p', { 'aria-live': 'polite', style: 'font-weight:700' }, 'Помню ' + learned + ' из ' + usable.length);
   if (!queue.length) {
-    return [head, emptyBox('Все определения отмечены', 'Перед экзаменом пройди их ещё раз.',
-      armed('Пройти заново', 'Снять все отметки?', 'btn', async () => { for (const x of usable) await patchItem(x.t.id, x.d.id, { learned: false }); })), note];
+    return [head, emptyBox('На сегодня всё повторено', 'Определения вернутся сами, когда придёт срок. Можно пройти всё заново.',
+      armed('Пройти заново', 'Снять все отметки?', 'btn', async () => { for (const x of usable) await patchItem(x.t.id, x.d.id, { learned: false, rep: null }); })), note];
   }
   const cur = queue.find((x) => x.d.id === e.current) || queue[0];
   e.current = cur.d.id;
-  const answer = (known) => {
+  const answer = (r) => {
     e.reveal = false;
     e.current = null;
     e.skip = e.skip.filter((id) => id !== cur.d.id);
-    if (known) patchItem(cur.t.id, cur.d.id, { learned: true });
-    else e.skip.push(cur.d.id);
+    rateItem(cur.t.id, cur.d.id, r);
+    if (r === 0) e.skip.push(cur.d.id);
     render();
   };
   return [head,
@@ -281,7 +269,7 @@ function examDefs(topics) {
       e.reveal ? h('p', { class: 'def-text pre' }, str(cur.d.text)) : h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i')),
       e.reveal ? thumbs(photoIds(cur.d)) : null,
       e.reveal
-        ? h('div', { class: 'row' }, h('button', { class: 'btn yellow grow', onclick: () => answer(true) }, 'Помню'), h('button', { class: 'btn line grow', onclick: () => answer(false) }, 'Ещё учить'))
+        ? rateRow(cur.d, answer)
         : h('button', { class: 'btn', onclick: () => { e.reveal = true; render(); } }, 'Показать'),
       h('p', { class: 'meta' }, 'Сначала скажи определение вслух слово в слово, потом открой и сравни.')),
     note];

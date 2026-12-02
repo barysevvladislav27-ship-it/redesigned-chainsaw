@@ -1,0 +1,499 @@
+/* ---------- повтор по расписанию ----------
+   у определения и вопроса экзамена есть learned (помню / нет) и rep: { step, last, due }.
+   Чем легче вспомнил, тем дальше следующий повтор: 1, 3, 7, 14, 30 дней.
+   За 3 дня до экзамена всё, что к нему относится и не повторялось с тех пор, снова просится в повтор. */
+const LADDER = [1, 3, 7, 14, 30];
+const REP_START = '2026-12-02';
+const isoDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(str(v));
+function dayOf(ms) {
+  const d = new Date(ms), p = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function addDays(iso, n) {
+  const d = new Date(iso + 'T12:00:00');
+  d.setDate(d.getDate() + n);
+  return dayOf(d.getTime());
+}
+const inDays = (d) => (d <= 0 ? 'сегодня' : d === 7 ? 'через неделю' : d === 14 ? 'через 2 недели' : d === 30 ? 'через месяц' : 'через ' + plural(d, 'день', 'дня', 'дней'));
+function shortDate(iso) {
+  const m = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  return isoDay(iso) ? parseInt(iso.slice(8), 10) + ' ' + m[parseInt(iso.slice(5, 7), 10) - 1] : '';
+}
+function repOf(it) {
+  const r = obj(it.rep);
+  if (it.learned === true) {
+    if (isoDay(r.due)) return { step: Number.isInteger(r.step) && r.step >= 0 ? r.step : 1, last: isoDay(r.last) ? r.last : '', due: r.due };
+    /* старые отметки «Помню»: считаем, что выучено в день отметки, но не раньше, чем появилась лесенка */
+    let last = num(it.updated) ? dayOf(it.updated) : REP_START;
+    if (last < REP_START) last = REP_START;
+    return { step: 1, last: last, due: addDays(last, 3) };
+  }
+  return { step: 0, last: isoDay(r.last) ? r.last : '', due: '' };
+}
+/* ближайший экзамен (дата) для каждой темы и каждого экзамена */
+function nearExams() {
+  const m = new Map();
+  const put = (id, date) => { const d = daysTo(date); if (d === null || d < 0) return; const was = m.get(id); if (!was || date < was) m.set(id, date); };
+  examList().forEach((x) => {
+    if (!x.date) return;
+    put(x.id, x.date);
+    examQs(x).forEach((q) => (Array.isArray(q.topics) ? q.topics : []).forEach((id) => put(id, x.date)));
+  });
+  return m;
+}
+/* new — ещё не учил, forgot — сказал «не помню», due — пора повторить, ok — всё в порядке */
+function repState(it, near) {
+  const r = repOf(it), t = today();
+  if (it.learned !== true) return r.last ? 'forgot' : 'new';
+  if (r.due <= t) return 'due';
+  if (near && daysTo(near) <= 3 && r.last < addDays(near, -3)) return 'due';
+  return 'ok';
+}
+/* всё, что учится: определения тем и вопросы экзаменов */
+function repItems(sec) {
+  const near = nearExams(), out = [];
+  topicList(sec).forEach((t) => itemsOf(t.id, 'def').forEach((d) => {
+    if (!str(d.text).trim() && !str(d.sym).trim()) return;
+    const nd = near.get(t.id) || '';
+    out.push({ tid: t.id, id: d.id, kind: 'def', sec: t.section, it: d, near: nd, st: repState(d, nd), red: d.red === true,
+      title: str(d.term) || 'Определение', sub: SEC[t.section].name + (d.red ? ' · выделено красным' : ' · определение'), where: t.title });
+  }));
+  examList(sec).forEach((x) => examQs(x).forEach((q) => {
+    if (!str(q.text).trim()) return;
+    const nd = near.get(x.id) || '';
+    out.push({ tid: x.id, id: q.id, kind: 'q', sec: x.section, it: q, near: nd, st: repState(q, nd), red: false,
+      title: (q.n ? q.n + '. ' : '') + str(q.text), sub: SEC[x.section].name + ' · вопрос: ' + exWord(x).toLowerCase(), where: x.title });
+  }));
+  return out;
+}
+const REP_RANK = { forgot: 0, due: 1, new: 2 };
+/* что повторить сегодня: сначала забытое, потом то, чему пришёл срок, потом новое; ближе экзамен — выше */
+function toRepeat(sec) {
+  const k = (r) => REP_RANK[r.st] * 10 + (r.st === 'new' && !r.red ? 1 : 0);
+  const soon = (r) => (r.near ? daysTo(r.near) : 999);
+  return repItems(sec).filter((r) => r.st !== 'ok').sort((a, b) => k(a) - k(b) || soon(a) - soon(b));
+}
+function repCounts(list) {
+  const c = { all: list.length, forgot: 0, due: 0, new: 0 };
+  list.forEach((r) => { c[r.st]++; });
+  return c;
+}
+/* через сколько дней вернётся при «С трудом» и «Помню» */
+function repGaps(it) {
+  const s = it.learned === true ? repOf(it).step : 0;
+  return [LADDER[Math.min(s, LADDER.length - 1)], LADDER[Math.min(s + 1, LADDER.length - 1)]];
+}
+/* r: 0 — не помню, 1 — с трудом, 2 — помню */
+function rateItem(tid, iid, r) {
+  const it = itemOf(tid, iid);
+  if (!it) return Promise.resolve(false);
+  const t = today();
+  if (r === 0) return patchItem(tid, iid, { learned: false, rep: { step: 0, last: t, due: t } });
+  const s = it.learned === true ? repOf(it).step : 0, gap = repGaps(it)[r - 1];
+  return patchItem(tid, iid, { learned: true, rep: { step: r === 2 ? s + 1 : s, last: t, due: addDays(t, gap) } });
+}
+/* кнопка «Помню» на странице темы и галочка у вопроса: включить — как «Помню», выключить — снова учить */
+function setLearned(tid, iid, on) {
+  return on ? rateItem(tid, iid, 2) : patchItem(tid, iid, { learned: false, rep: null });
+}
+function rateRow(it, onRate) {
+  const g = repGaps(it);
+  const b = (r, cls, label, small) => h('button', { class: 'rbtn ' + cls, onclick: () => onRate(r) }, h('b', null, label), h('small', null, small));
+  return h('div', { class: 'rate', role: 'group', 'aria-label': 'Как вспомнил' },
+    b(0, 'r0', 'Не помню', 'снова сегодня'),
+    b(1, 'r1', 'С трудом', inDays(g[0])),
+    b(2, 'r2', 'Помню', inDays(g[1])));
+}
+/* строчка под определением: когда вернётся */
+function repNote(it) {
+  if (it.learned !== true) return null;
+  const r = repOf(it), d = daysTo(r.due);
+  return h('p', { class: 'repnote' }, d <= 0 ? 'Пора повторить' : 'Повтор ' + shortDate(r.due) + ' (' + inDays(d) + ')');
+}
+
+/* ---------- главная: короткий блок «Сегодня повторить» и вход в билет ---------- */
+function homeRepeat() {
+  const list = toRepeat(), c = repCounts(list);
+  const parts = [];
+  if (c.due) parts.push(c.due + ' пора вспомнить');
+  if (c.new) parts.push(plural(c.new, 'новое', 'новых', 'новых'));
+  if (c.forgot) parts.push(c.forgot + ' забыл');
+  const by = {};
+  list.forEach((r) => { by[r.sec] = (by[r.sec] || 0) + 1; });
+  return h('a', { class: 'panel replink', href: '#repeat' },
+    h('span', { class: 'rep-row' },
+      h('span', { class: 'grow' }, h('h2', { class: 'h2 small' }, 'Сегодня повторить'),
+        h('small', null, c.all ? parts.join(' · ') : 'Всё повторено. Новое появится, когда придёт срок.')),
+      c.all ? h('strong', { class: 'rep-n' }, String(c.all)) : null,
+      h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→')),
+    c.all ? h('span', { class: 'rep-mix', 'aria-hidden': 'true' }, SEC_IDS.filter((s) => by[s]).map((s) => h('i', { style: 'flex:' + by[s] + ';background:' + SEC[s].color }))) : null);
+}
+function ticketExams() {
+  return examList().filter((x) => examQs(x).some((q) => str(q.text).trim()));
+}
+function homeTicket() {
+  const xs = ticketExams();
+  if (!xs.length) return null;
+  const rank = (x) => { const d = daysTo(x.date); return d === null || d < 0 ? 1e5 : d; };
+  const x = xs.slice().sort((a, b) => rank(a) - rank(b))[0];
+  return h('a', { class: 'tkcta', href: '#ticket', style: '--c:' + SEC[x.section].color },
+    h('span', { class: 'tk-ic', 'aria-hidden': 'true' }, '№'),
+    h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, (xs.length > 1 ? 'Выбери экзамен · ' : x.title + ' · ') + '5 вопросов на время')),
+    h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→'));
+}
+
+/* ---------- экран «Сегодня повторить» ---------- */
+function repCardOf(k) {
+  const tp = S.topics.get(k.tid), it = itemOf(k.tid, k.id);
+  if (!tp || !it) return null;
+  if (it.kind === 'def') {
+    return { it: it, label: SEC[tp.section].name + ' · ' + tp.title + (it.red ? ' · выделено красным' : ''), prompt: str(it.term) || 'Определение',
+      body: h('div', { class: 'col', style: 'gap:8px' }, h('p', { class: 'def-text pre' }, inlineText(defAnswer(it))), thumbs(photoIds(it))),
+      hint: str(it.sym).trim() ? 'Можно ответить словами или символами.' : 'Определение дословно: скажи слово в слово.' };
+  }
+  const ts = qTopics(it);
+  return { it: it, label: exWord(tp) + ' · ' + SEC[tp.section].name + (it.n ? ' · вопрос №' + it.n : '') + (it.lvl === '45' ? ' · на 4–5' : ''), prompt: str(it.text),
+    body: h('div', { class: 'col', style: 'gap:8px' },
+      str(it.answer) ? h('div', { class: 'nbody qans' }, noteBody({ text: it.answer, art: it.art })) : h('p', { class: 'sub' }, 'Ответа пока нет. Найди его в конспекте темы.'),
+      ts.length ? h('div', { class: 'chips' }, h('span', { class: 'sub' }, 'Где учить:'), ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))) : null),
+    hint: 'Расскажи ответ вслух или набросай план на листке.' };
+}
+function viewRepeat() {
+  const st = S.ui.rep;
+  const head = hero({ back: 'home', label: 'Повтор', title: 'Сегодня повторить' });
+  const body = h('div', { class: 'wrap col', style: 'gap:14px;margin-top:18px' }, statusBanner());
+  const page = h('div', { class: 'page' }, head, body);
+  if (!ready()) return page;
+  if (st.on) { add(body, repSession(st)); return page; }
+  const list = toRepeat(st.sec === 'all' ? null : st.sec), c = repCounts(list);
+  body.appendChild(segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], st.sec, (v) => { st.sec = v; render(); }, 'Какой предмет'));
+  if (!c.all) {
+    const later = repItems(st.sec === 'all' ? null : st.sec).filter((r) => r.st === 'ok').map((r) => repOf(r.it).due).sort();
+    body.appendChild(emptyBox('Сегодня всё повторено', later.length ? 'Следующий повтор: ' + shortDate(later[0]) + '. Пока можно потренироваться на пробном билете.' : 'Добавь определения в темы или вопросы к экзамену, и они появятся здесь.'));
+    return page;
+  }
+  body.appendChild(h('div', { class: 'rep-big' }, h('strong', null, String(c.all)), h('span', null, plural(c.all, 'карточка', 'карточки', 'карточек').replace(/^\d+ /, '') + ' на сегодня')));
+  body.appendChild(h('div', { class: 'rep-split' },
+    [['due', 'пора вспомнить'], ['new', 'ещё не учил'], ['forgot', 'забыл']].map((p) => h('div', null, h('b', null, String(c[p[0]])), h('span', null, p[1])))));
+  const show = st.all ? list : list.slice(0, 6);
+  show.forEach((r) => body.appendChild(h('a', { class: 'rrow', href: '#topic-' + r.tid, style: '--c:' + SEC[r.sec].color },
+    h('i', { 'aria-hidden': 'true' }),
+    h('span', { class: 'grow' }, h('b', null, r.title), h('small', null, r.sub)),
+    h('span', { class: 'rtag ' + r.st }, r.st === 'forgot' ? 'забыл' : r.st === 'new' ? 'новое' : r.near && repOf(r.it).due > today() ? 'экзамен скоро' : 'пора'))));
+  if (list.length > show.length) body.appendChild(h('button', { class: 'linkbtn', style: 'align-self:center', onclick: () => { st.all = true; render(); } }, 'Показать все (ещё ' + (list.length - show.length) + ')'));
+  body.appendChild(h('button', { class: 'btn yellow wide', style: 'margin-top:6px', onclick: () => {
+    Object.assign(st, { on: true, queue: list.map((r) => ({ tid: r.tid, id: r.id })), i: 0, reveal: false, done: 0 });
+    render(); window.scrollTo(0, 0);
+  } }, 'Начать повторять'));
+  return page;
+}
+function repSession(st) {
+  while (st.i < st.queue.length && !repCardOf(st.queue[st.i])) st.i++;
+  const stop = h('button', { class: 'btn line wide', onclick: () => { st.on = false; render(); } }, st.i < st.queue.length ? 'Закончить на сегодня' : 'К списку');
+  if (st.i >= st.queue.length) {
+    return [h('div', { class: 'panel', style: 'align-items:flex-start' },
+      h('h2', { class: 'h2 small' }, 'Готово!'),
+      h('p', null, 'Повторено: ' + plural(st.done, 'карточка', 'карточки', 'карточек') + '. Что вспомнил, вернётся позже, в свой срок.'),
+      h('a', { class: 'btn yellow', href: '#home' }, 'На главную')), stop];
+  }
+  const k = st.queue[st.i], card = repCardOf(k), n = st.queue.length;
+  const rate = (r) => {
+    rateItem(k.tid, k.id, r);
+    if (r === 0) st.queue.push(k);
+    st.i++; st.done++; st.reveal = false;
+    toast(r === 0 ? 'Покажу ещё раз в конце' : 'Вернётся ' + inDays(repGaps(card.it)[r - 1]));
+    render(); window.scrollTo(0, 0);
+  };
+  return [
+    h('div', { class: 'rep-prog' }, h('span', null, 'Карточка ' + (st.i + 1) + ' из ' + n), h('span', null, 'осталось ' + (n - st.i))),
+    h('span', { class: 'hbar' }, h('i', { style: 'width:' + Math.round(st.i / n * 100) + '%' })),
+    h('div', { class: 'qcard', 'data-k': 'rep-card' },
+      h('span', { class: 'meta' }, card.label),
+      h('h3', { class: 'pre' }, inlineText(card.prompt)),
+      st.reveal ? card.body : h('div', { class: 'bars', role: 'img', 'aria-label': 'Ответ скрыт' }, h('i'), h('i')),
+      st.reveal ? [h('p', { class: 'sub', style: 'text-align:center' }, 'Как вспомнил?'), rateRow(card.it, rate)]
+        : h('button', { class: 'btn', onclick: () => { st.reveal = true; render(); } }, 'Показать ответ')),
+    h('p', { class: 'hint' }, card.hint + ' Потом открой и сравни.'),
+    stop];
+}
+
+/* ---------- пробный билет ---------- */
+const TK_SIZE = 5;
+function ticketState() {
+  if (!S.ui.ticket) {
+    let saved = null;
+    try { saved = JSON.parse(lsGet('ticket') || 'null'); } catch (e) { saved = null; }
+    S.ui.ticket = saved && typeof saved === 'object' && Array.isArray(saved.items) ? saved : { xid: '', mins: 30, step: 'pick', items: [], marks: {}, start: 0, used: 0, last: null };
+  }
+  return S.ui.ticket;
+}
+function saveTicket() { lsSet('ticket', JSON.stringify(S.ui.ticket)); }
+function pickSome(arr, n) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a.slice(0, n);
+}
+/* 5 вопросов: обычные, один «на 4–5» (если такие есть) и одно определение по темам этого экзамена */
+function drawTicket(x) {
+  const qs = examQs(x).filter((q) => str(q.text).trim());
+  const hard = qs.filter((q) => q.lvl === '45'), easy = qs.filter((q) => q.lvl !== '45');
+  const tids = new Set();
+  qs.forEach((q) => qTopics(q).forEach((t) => tids.add(t.id)));
+  let ts = topicList(x.section).filter((t) => tids.has(t.id));
+  if (!ts.length) ts = topicList(x.section);
+  const defs = [];
+  ts.forEach((t) => itemsOf(t.id, 'def').forEach((d) => { if (str(d.text).trim() || str(d.sym).trim()) defs.push({ tid: t.id, id: d.id, kind: 'def' }); }));
+  const nDef = defs.length ? 1 : 0, n45 = hard.length ? 1 : 0;
+  let picked = pickSome(easy, TK_SIZE - nDef - n45);
+  if (picked.length < TK_SIZE - nDef - n45) picked = picked.concat(pickSome(hard.slice(n45), TK_SIZE - nDef - n45 - picked.length));
+  const items = picked.sort((a, b) => num(a.n) - num(b.n)).map((q) => ({ tid: x.id, id: q.id, kind: 'q' }));
+  pickSome(hard, n45).forEach((q) => items.push({ tid: x.id, id: q.id, kind: 'q' }));
+  pickSome(defs, nDef).forEach((d) => items.push(d));
+  return items;
+}
+function tkLine(k) {
+  const it = itemOf(k.tid, k.id);
+  if (!it) return null;
+  return it.kind === 'def'
+    ? { text: str(it.term) || 'Определение', sub: 'определение дословно', it: it, answer: defAnswer(it) }
+    : { text: str(it.text), sub: it.lvl === '45' ? 'вопрос на 4–5' : 'вопрос' + (it.n ? ' №' + it.n : ''), it: it, answer: str(it.answer), art: it.art, hard: it.lvl === '45' };
+}
+function tkGrade(lines, marks) {
+  if (lines.some((l, i) => marks[i] === undefined)) return null;
+  const sum = lines.reduce((s, l, i) => s + marks[i], 0), pct = sum / (2 * lines.length);
+  let g = pct >= 0.85 ? 5 : pct >= 0.65 ? 4 : pct >= 0.45 ? 3 : 2;
+  if (g === 5 && lines.some((l, i) => l.hard && marks[i] < 2)) g = 4;
+  return g;
+}
+const GRADE_NAME = { 5: 'отлично', 4: 'хорошо', 3: 'удовлетворительно', 2: 'неудовлетворительно' };
+function fmtTime(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+/* часы билета идут сами, без перерисовки экрана */
+setInterval(() => {
+  const c = document.getElementById('tk-clock'), st = S.ui.ticket;
+  if (!c || !st || st.step !== 'run') return;
+  const total = st.mins * 60, left = total - (Date.now() - st.start) / 1000;
+  c.textContent = left > 0 ? fmtTime(left) : 'Время вышло';
+  const ring = document.getElementById('tk-ring');
+  if (ring) { ring.setAttribute('stroke-dashoffset', String(213.6 * Math.min(1, Math.max(0, 1 - left / total)))); ring.classList.toggle('late', left < 180); }
+}, 1000);
+function viewTicket(arg) {
+  const st = ticketState(), xs = ticketExams();
+  /* пока записи грузятся, билет не трогаем: иначе начатый билет сбросится после перезагрузки */
+  if (!ready()) return h('div', { class: 'page' }, hero({ back: 'home', label: 'Экзамен', title: 'Пробный билет' }), h('div', { class: 'wrap col', style: 'gap:14px;margin-top:18px' }, statusBanner()));
+  if (arg && xs.some((x) => x.id === arg) && st.step === 'pick') st.xid = arg;
+  if (!xs.some((x) => x.id === st.xid)) {
+    const rank = (x) => { const d = daysTo(x.date); return d === null || d < 0 ? 1e5 : d; };
+    st.xid = xs.length ? xs.slice().sort((a, b) => rank(a) - rank(b))[0].id : '';
+    if (st.step !== 'pick') Object.assign(st, { step: 'pick', items: [], marks: {} });
+  }
+  const x = S.topics.get(st.xid);
+  const body = h('div', { class: 'wrap col', style: 'gap:14px;margin-top:18px' }, statusBanner());
+  const page = h('div', { class: 'page' }, hero({ back: x ? 'topic-' + x.id : 'home', label: x ? exWord(x) + ' · ' + SEC[x.section].name : 'Экзамен', title: 'Пробный билет' }), body);
+  if (x) document.body.dataset.sec = x.section;
+  if (!x) { body.appendChild(emptyBox('Пока не из чего тянуть билет', 'Добавь вопросы к экзамену или коллоквиуму, и здесь можно будет потренироваться.')); return page; }
+  const set = (patch) => { Object.assign(st, patch); saveTicket(); render(); window.scrollTo(0, 0); };
+  const lines = st.items.map(tkLine);
+  if (st.step !== 'pick' && lines.some((l) => !l)) { set({ step: 'pick', items: [], marks: {} }); return page; }
+  const paper = (withSub) => h('div', { class: 'tk' },
+    h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, x.title + ' · ' + st.mins + ' мин')),
+    h('ol', null, lines.map((l, i) => h('li', null, h('span', { class: 'tk-n' }, String(i + 1)), h('span', null, inlineText(l.text), withSub ? h('small', null, l.sub) : null)))));
+
+  if (st.step === 'pick') {
+    if (st.last) body.appendChild(h('div', { class: 'grade' }, h('strong', null, String(st.last.g)), h('div', null, h('b', null, 'Прошлый билет: «' + GRADE_NAME[st.last.g] + '»'), h('small', null, st.last.miss ? 'Что не получилось (' + st.last.miss + '), уже в «Сегодня повторить».' : 'Всё ответил, так держать.'))));
+    if (xs.length > 1) body.appendChild(h('div', { class: 'col', style: 'gap:6px' }, h('b', null, 'Экзамен'),
+      h('div', { class: 'tk-pick' }, xs.map((e) => h('button', { 'aria-pressed': String(e.id === st.xid), style: '--c:' + SEC[e.section].color, onclick: () => set({ xid: e.id }) }, e.title)))));
+    body.appendChild(h('div', { class: 'col', style: 'gap:6px' }, h('b', null, 'Время'),
+      segmented([[20, '20 мин'], [30, '30 мин'], [45, '45 мин']], st.mins, (v) => set({ mins: v }), 'Сколько минут')));
+    const qn = examQs(x).filter((q) => str(q.text).trim()).length;
+    body.appendChild(h('p', { class: 'sub' }, 'В билете ' + TK_SIZE + ' вопросов из ' + qn + ': обычные, один «на 4–5», если такие есть, и одно определение по темам ' + exOf(x) + '.'));
+    body.appendChild(h('button', { class: 'btn yellow wide', onclick: () => set({ step: 'drawn', items: drawTicket(x), marks: {}, start: 0 }) }, 'Тянуть билет'));
+    return page;
+  }
+  if (st.step === 'drawn') {
+    body.appendChild(paper(true));
+    body.appendChild(h('button', { class: 'btn yellow wide', onclick: () => set({ step: 'run', start: Date.now() }) }, 'Начать отвечать'));
+    body.appendChild(h('button', { class: 'btn line wide', onclick: () => set({ items: drawTicket(x) }) }, 'Тянуть другой'));
+    return page;
+  }
+  if (st.step === 'run') {
+    const left = st.mins * 60 - (Date.now() - st.start) / 1000;
+    body.appendChild(h('div', { class: 'panel tk-timer' },
+      art('<svg class="tk-ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="tk-bg"/><circle id="tk-ring" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="' + (213.6 * Math.min(1, Math.max(0, 1 - left / (st.mins * 60)))) + '" transform="rotate(-90 40 40)"/></svg>'),
+      h('div', null, h('div', { class: 'tk-clock', id: 'tk-clock', role: 'timer' }, left > 0 ? fmtTime(left) : 'Время вышло'), h('small', { class: 'sub' }, 'Отвечай вслух или на листке'))));
+    body.appendChild(paper(false));
+    body.appendChild(h('button', { class: 'btn yellow wide', onclick: () => set({ step: 'check', used: Math.round((Date.now() - st.start) / 1000) }) }, 'Готово, проверить'));
+    body.appendChild(armed('Бросить билет', 'Точно бросить?', 'btn line wide', async () => set({ step: 'pick', items: [], marks: {} })));
+    return page;
+  }
+  /* проверка: открыть ответы и честно отметить */
+  const g = tkGrade(lines, st.marks);
+  body.appendChild(h('p', { class: 'sub' }, 'Ушло ' + fmtTime(st.used) + ' из ' + st.mins + ' минут. Открой ответы и честно отметь каждый вопрос.'));
+  lines.forEach((l, i) => {
+    const open = !!S.ui.open['tk:' + i];
+    body.appendChild(h('div', { class: 'selfq', 'data-k': 'tk-' + i },
+      h('p', null, h('b', null, (i + 1) + '. '), inlineText(l.text), h('small', null, l.sub)),
+      h('button', { class: 'linkbtn', 'aria-expanded': String(open), onclick: () => { S.ui.open['tk:' + i] = !open; render(); } }, open ? 'Скрыть ответ' : 'Показать ответ'),
+      open ? (l.answer ? h('div', { class: 'nbody qans' }, noteBody({ text: l.answer, art: l.art })) : h('p', { class: 'sub' }, 'Ответа пока нет.')) : null,
+      h('div', { class: 'chips3', role: 'group', 'aria-label': 'Как ответил' },
+        [[2, 'Ответил'], [1, 'Частично'], [0, 'Не смог']].map((m) => h('button', { 'data-v': String(m[0]), 'aria-pressed': String(st.marks[i] === m[0]), onclick: () => { st.marks[i] = m[0]; saveTicket(); render(); } }, m[1])))));
+  });
+  body.appendChild(h('div', { class: 'grade' }, h('strong', null, g ? String(g) : '—'),
+    h('div', null, h('b', null, g ? 'Примерно «' + GRADE_NAME[g] + '»' : 'Отметь все ' + lines.length), h('small', null, g ? 'Не смог и частично — уйдут в повтор.' : 'Тогда появится примерная оценка.'))));
+  body.appendChild(h('button', { class: 'btn yellow wide', disabled: !g, onclick: async () => {
+    let miss = 0;
+    for (let i = 0; i < st.items.length; i++) {
+      const m = st.marks[i];
+      if (m < 2) miss++;
+      await rateItem(st.items[i].tid, st.items[i].id, m === 2 ? 2 : m === 1 ? 1 : 0);
+    }
+    Object.keys(S.ui.open).forEach((k) => { if (k.indexOf('tk:') === 0) delete S.ui.open[k]; });
+    set({ step: 'pick', items: [], marks: {}, last: { g: g, miss: miss } });
+    toast('Итог записан');
+  } }, 'Записать итог'));
+  return page;
+}
+
+/* ---------- новые виды проверки на странице темы ---------- */
+const QMODES = [['cards', 'Карточки'], ['pairs', 'Пары'], ['cloze', 'Пропуск'], ['sym', 'Символы']];
+const textDefs = (tid) => itemsOf(tid, 'def').filter((d) => str(d.term).trim() && str(d.text).trim());
+/* слова, которые можно спрятать: русские, от 5 букв, не внутри **жирного** */
+function clozeWords(text) {
+  const out = [], re = /[А-Яа-яЁё]{5,}/g;
+  const stop = /^(котор|являе|такой|такая|такое|также|между|через|когда|может|можно|которы|этого|этому|всего|более|менее|после|перед|только)/i;
+  let m;
+  while ((m = re.exec(text))) {
+    const before = text.slice(0, m.index);
+    if ((before.match(/\*\*/g) || []).length % 2) continue;
+    if (stop.test(m[0])) continue;
+    out.push({ w: m[0], at: m.index });
+  }
+  return out;
+}
+function qModesFor(t) {
+  const defs = textDefs(t.id);
+  const sec = topicList(t.section).reduce((a, x) => a.concat(itemsOf(x.id, 'def')), []);
+  const ok = { cards: true, pairs: defs.length >= 2, cloze: defs.some((d) => clozeWords(str(d.text)).length) && sec.length >= 2,
+    sym: t.section === 'math' && itemsOf(t.id, 'def').some((d) => str(d.sym).trim()) && sec.filter((d) => str(d.term).trim()).length >= 2 };
+  return QMODES.filter((m) => ok[m[0]]);
+}
+/* итог тренировки идёт в ту же лесенку: ошибка — снова учить, верно — «с трудом», если ещё не выучено или пора повторить */
+function quizResult(tid, iid, right) {
+  const it = itemOf(tid, iid);
+  if (!it) return;
+  if (!right) { rateItem(tid, iid, 0); return; }
+  const st = repState(it, nearExams().get(tid));
+  if (st !== 'ok') rateItem(tid, iid, 1);
+}
+function topicCheck(t) {
+  const modes = qModesFor(t);
+  const key = S.ui.qmode[t.id] && modes.some((m) => m[0] === S.ui.qmode[t.id]) ? S.ui.qmode[t.id] : 'cards';
+  const box = key === 'pairs' ? pairsBox(t) : key === 'cloze' ? clozeBox(t) : key === 'sym' ? symBox(t)
+    : quizBox('t:' + t.id, topicPool(t), emptyBox('Проверять пока нечего', 'Сюда попадут определения из блока «Учить дословно», вопросы к экзамену по этой теме и твои вопросы.'));
+  return [modes.length > 1 ? h('div', { class: 'qmodes' }, segmented(modes, key, (v) => { S.ui.qmode[t.id] = v; render(); }, 'Вид проверки', 'wrapseg')) : null, box];
+}
+function pairsBox(t) {
+  const st = S.ui.pairs[t.id];
+  const defs = textDefs(t.id);
+  const fresh = () => {
+    const near = nearExams().get(t.id);
+    const first = defs.filter((d) => repState(d, near) !== 'ok'), rest = defs.filter((d) => repState(d, near) === 'ok');
+    const ids = pickSome(first, 4).concat(pickSome(rest, Math.max(0, 4 - first.length))).map((d) => d.id);
+    S.ui.pairs[t.id] = { ids: ids, left: pickSome(ids, 4), right: pickSome(ids, 4), done: [], miss: [] };
+    return S.ui.pairs[t.id];
+  };
+  const s = st && st.ids.every((id) => defs.some((d) => d.id === id)) ? st : fresh();
+  const byId = (id) => defs.find((d) => d.id === id);
+  const short = (v) => { v = str(v).replace(/\*\*/g, '').replace(/\s+/g, ' ').trim(); return v.length > 130 ? v.slice(0, 127).replace(/\s\S*$/, '') + '…' : v; };
+  const status = h('p', { class: 'sub', style: 'text-align:center', 'aria-live': 'polite' }, s.done.length === s.ids.length ? 'Все пары собраны!' : 'Собрано ' + s.done.length + ' из ' + s.ids.length);
+  let sel = null;
+  const tap = (b) => {
+    if (b.classList.contains('done')) return;
+    if (!sel || sel.dataset.side === b.dataset.side) { if (sel) sel.classList.remove('sel'); sel = b; b.classList.add('sel'); return; }
+    const a = sel; sel = null; a.classList.remove('sel');
+    if (a.dataset.id === b.dataset.id) {
+      a.classList.add('done'); b.classList.add('done'); s.done.push(a.dataset.id);
+      status.textContent = s.done.length === s.ids.length ? 'Все пары собраны!' : 'Собрано ' + s.done.length + ' из ' + s.ids.length;
+      if (s.done.length === s.ids.length) {
+        s.ids.forEach((id) => quizResult(t.id, id, s.miss.indexOf(id) < 0));
+        if (again) again.hidden = false;
+      }
+    } else {
+      const termId = a.dataset.side === 'l' ? a.dataset.id : b.dataset.id;
+      if (s.miss.indexOf(termId) < 0) s.miss.push(termId);
+      [a, b].forEach((x) => { x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 450); });
+    }
+  };
+  const btn = (id, side) => {
+    const d = byId(id);
+    const b = h('button', { class: 'pr ' + (side === 'l' ? 'term' : 'what') + (s.done.indexOf(id) >= 0 ? ' done' : ''), onclick: () => tap(b) }, side === 'l' ? str(d.term) : short(d.text));
+    b.dataset.id = id; b.dataset.side = side;
+    return b;
+  };
+  const again = h('button', { class: 'btn line wide', hidden: s.done.length !== s.ids.length, onclick: () => { delete S.ui.pairs[t.id]; render(); } }, 'Ещё раз');
+  return h('div', { class: 'quiz' },
+    h('p', { class: 'sub' }, 'Нажми термин, потом его определение. Ошибка вернёт определение в повтор.'),
+    h('div', { class: 'pairs' }, h('div', { class: 'pcol' }, s.left.map((id) => btn(id, 'l'))), h('div', { class: 'pcol' }, s.right.map((id) => btn(id, 'r')))),
+    status, again);
+}
+function clozeBox(t) {
+  const defs = textDefs(t.id).filter((d) => clozeWords(str(d.text)).length);
+  let s = S.ui.cloze[t.id];
+  const fresh = () => {
+    const near = nearExams().get(t.id);
+    const pool = defs.filter((d) => repState(d, near) !== 'ok');
+    const d = pickSome(pool.length ? pool : defs, 1)[0];
+    const words = clozeWords(str(d.text)).sort((a, b) => b.w.length - a.w.length);
+    const hide = pickSome(words.slice(0, 3), 1)[0];
+    const others = [];
+    topicList(t.section).forEach((x) => itemsOf(x.id, 'def').forEach((o) => { if (o.id !== d.id) clozeWords(str(o.text)).forEach((w) => { if (w.w.toLowerCase() !== hide.w.toLowerCase()) others.push(w.w.toLowerCase()); }); }));
+    const end = hide.w.slice(-2).toLowerCase();
+    const uniq = Array.from(new Set(others)).filter((w) => w !== hide.w.toLowerCase());
+    const same = pickSome(uniq.filter((w) => w.slice(-2) === end), 2);
+    const fake = same.concat(pickSome(uniq.filter((w) => same.indexOf(w) < 0), 2 - same.length));
+    S.ui.cloze[t.id] = { id: d.id, at: hide.at, w: hide.w, opts: pickSome([hide.w.toLowerCase()].concat(fake), 3), pick: '', n: (s ? s.n : 0) + 1 };
+    return S.ui.cloze[t.id];
+  };
+  if (!s || !defs.some((d) => d.id === s.id)) s = fresh();
+  const d = defs.find((x) => x.id === s.id), text = str(d.text);
+  const right = !!s.pick && s.pick === s.w.toLowerCase();
+  const gap = h('span', { class: 'gap' + (right ? ' ok' : '') }, right ? s.w : '?');
+  return h('div', { class: 'quiz' },
+    h('div', { class: 'qcard' },
+      h('span', { class: 'meta' }, 'Вставь пропущенное слово'),
+      h('h3', null, str(d.term)),
+      h('p', { class: 'cloze' }, inlineText(text.slice(0, s.at)), gap, inlineText(text.slice(s.at + s.w.length)))),
+    h('div', { class: 'opts' }, s.opts.map((o) => h('button', {
+      class: s.pick === o ? (o === s.w.toLowerCase() ? 'ok' : 'no') : '', disabled: right,
+      onclick: () => { const first = !s.pick; s.pick = o; quizIfFirst(first, o === s.w.toLowerCase()); render(); }
+    }, o))),
+    h('p', { class: 'sub', 'aria-live': 'polite' }, right ? 'Верно.' : s.pick ? 'Не то. Попробуй ещё.' : 'Выбери слово, которое подходит.'),
+    right ? h('button', { class: 'btn wide', onclick: () => { fresh(); render(); } }, 'Дальше') : null);
+  function quizIfFirst(first, ok) { if (first) quizResult(t.id, d.id, ok); }
+}
+function symBox(t) {
+  const mine = itemsOf(t.id, 'def').filter((d) => str(d.sym).trim() && str(d.term).trim());
+  const all = topicList(t.section).reduce((a, x) => a.concat(itemsOf(x.id, 'def').map((d) => Object.assign({ tid: x.id }, d))), []).filter((d) => str(d.term).trim());
+  let s = S.ui.sym[t.id];
+  const fresh = (rev) => {
+    const d = pickSome(mine, 1)[0];
+    const pool = all.filter((o) => o.id !== d.id && (rev ? str(o.sym).trim() : true) && str(o.term).trim() !== str(d.term).trim());
+    S.ui.sym[t.id] = { id: d.id, rev: rev, opts: pickSome([d.id].concat(pickSome(pool, 2).map((o) => o.id)), 3), pick: '' };
+    return S.ui.sym[t.id];
+  };
+  if (!s || !mine.some((d) => d.id === s.id)) s = fresh(false);
+  if (s.rev && all.filter((o) => str(o.sym).trim()).length < 2) s = fresh(false);
+  const d = mine.find((x) => x.id === s.id), byId = (id) => all.find((o) => o.id === id);
+  const right = s.pick === d.id;
+  const canRev = all.filter((o) => str(o.sym).trim()).length >= 2;
+  return h('div', { class: 'quiz' },
+    d.red === true ? h('span', { class: 'tag', style: 'align-self:flex-start' }, 'выделено красным') : null,
+    canRev ? h('div', { class: 'row', style: 'gap:8px' }, h('span', { class: 'sub' }, 'Показать:'), h('button', { class: 'chip', onclick: () => { fresh(!s.rev); render(); } }, s.rev ? 'слова → символы' : 'символы → слова')) : null,
+    h('div', { class: s.rev ? 'symq words' : 'symq' }, s.rev ? str(d.term) : str(d.sym)),
+    h('p', { class: 'sub' }, s.rev ? 'Какая запись подходит?' : 'Что это за определение?'),
+    h('div', { class: 'opts' + (s.rev ? ' symopts' : '') }, s.opts.map((id) => {
+      const o = byId(id);
+      return o ? h('button', { class: s.pick === id ? (id === d.id ? 'ok' : 'no') : '', disabled: right, onclick: () => { const first = !s.pick; s.pick = id; if (first) quizResult(t.id, d.id, id === d.id); render(); } }, s.rev ? str(o.sym) || str(o.term) : str(o.term)) : null;
+    })),
+    h('p', { class: 'sub', 'aria-live': 'polite' }, right ? 'Верно. Символами можно отвечать и на экзамене.' : s.pick ? 'Не то. Попробуй ещё.' : ''),
+    right ? h('button', { class: 'btn wide', onclick: () => { fresh(s.rev); render(); } }, 'Дальше') : null);
+}
