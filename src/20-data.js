@@ -42,7 +42,7 @@ function examList(section) {
 /* карта показывает один семестр; у каждого предмета одно скопление тем, экзамен в его середине (пока его не передвинули) */
 const SEMS = 8;
 const semName = (n) => Math.ceil(n / 2) + ' курс · ' + (n % 2 ? 1 : 2) + ' семестр';
-const CLUSTER = { chem: { x: -1150, y: -1300 }, math: { x: -1450, y: 1350 }, phys: { x: 1450, y: 1350 } };
+const CLUSTER = { chem: { x: 0, y: -1300 }, math: { x: -1450, y: 1350 }, phys: { x: 1450, y: 1350 } };
 const homeOf = (sec) => CLUSTER[sec];
 const examPos = (x) => (x.pos ? clampPos(x.section, x.pos) : homeOf(x.section));
 const inSem = (sem) => (t) => t.sem === sem;

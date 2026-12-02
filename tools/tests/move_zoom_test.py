@@ -27,12 +27,14 @@ try:
         pg.locator('.ztitle', has_text='Химия').click(); pg.wait_for_timeout(1200)
         before = pg.evaluate("Object.fromEntries([...document.querySelectorAll('.node')].map(n => [n.dataset.id, n.style.left + ',' + n.style.top]))")
         pg.get_by_role('button', name='Двигать темы').click(); pg.wait_for_timeout(300)
-        a = pg.locator('.node[data-id="c1kin"]').bounding_box(); t = pg.locator('.node[data-id="c1atom"]').bounding_box()
+        vis = pg.evaluate("[...document.querySelectorAll('.node')].filter(n => { const r = n.getBoundingClientRect(); return r.top > 260 && r.bottom < 640 && r.left > 30 && r.right < 360; }).map(n => n.dataset.id)")
+        A, T = vis[0], vis[1]
+        a = pg.locator('.node[data-id="%s"]' % A).bounding_box(); t = pg.locator('.node[data-id="%s"]' % T).bounding_box()
         pg.mouse.move(a['x'] + a['width'] / 2, a['y'] + a['height'] / 2); pg.mouse.down(); pg.wait_for_timeout(650)
         pg.mouse.move(t['x'] + t['width'] / 2 + 6, t['y'] + t['height'] / 2 + 4, steps=12); pg.mouse.up(); pg.wait_for_timeout(1500)
         after = pg.evaluate("Object.fromEntries([...document.querySelectorAll('.node')].map(n => [n.dataset.id, n.style.left + ',' + n.style.top]))")
-        moved = [k for k in before if k != 'c1kin' and before[k] != after.get(k)]
-        check('dropping a topic on another spot moves nothing else', not moved and before['c1kin'] != after['c1kin'], moved)
+        moved = [k for k in before if k != A and before[k] != after.get(k)]
+        check('dropping a topic on another spot moves nothing else', not moved and before[A] != after[A], (moved, A))
         st = pg.evaluate("Array.from(window.__store.entries()).filter(e => e[0].startsWith('topics/') && e[1].kind !== 'exam' && !e[1].pos).map(e => e[0])")
         check('all topic places are saved after the first move', not st, st)
         pg.get_by_role('button', name='Готово').click(); pg.wait_for_timeout(300)

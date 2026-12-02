@@ -43,6 +43,7 @@ try:
         check('topic moved to semester 2', (store('topics/c1kin') or {}).get('sem') == 2, store('topics/c1kin'))
         pg.evaluate("location.hash='map'"); pg.wait_for_timeout(1500)
         check('semester 1 map no longer shows it, a portal appears instead', pg.locator('.node[data-id="c1kin"]').count() == 0 and pg.locator('.portal').count() >= 1, (pg.locator('.node[data-id="c1kin"]').count(), pg.locator('.portal').count()))
+        pg.locator('#zfit').click(); pg.wait_for_timeout(900)
         pg.locator('.ztitle', has_text='Химия').click(); pg.wait_for_timeout(1200)
         pg.screenshot(path=str(root / 'check/sem-portal.png'))
         pg.evaluate("document.querySelector('.portal').click()"); pg.wait_for_timeout(450)
