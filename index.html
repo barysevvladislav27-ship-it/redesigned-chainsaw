@@ -346,6 +346,16 @@ body:not(.on-wave)::before{content:'';position:fixed;left:50%;top:-260px;width:m
 .hx-days strong{font-weight:400;font-size:54px;line-height:1}
 .hx .cbar{border-color:#1F0C00;background:#1F0C00}
 .hx small{font-size:13px;font-weight:600}
+.hx-name{font-weight:700;font-size:15px;margin-top:-4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hxwrap{display:flex;flex-direction:column;gap:10px;margin:0 -16px}
+.hxtrack{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 26px;scroll-padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.hxtrack::-webkit-scrollbar{display:none}
+.hxtrack>.hx{flex:0 0 calc(100% - 44px);scroll-snap-align:start;min-width:0}
+.hxdots{display:flex;justify-content:center;gap:4px;margin-top:-18px}
+.hxdot{width:28px;height:28px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center}
+.hxdot::before{content:'';width:8px;height:8px;border-radius:4px;background:var(--ln);transition:width .2s,background .2s}
+.hxdot[aria-current=true]::before{width:22px;background:var(--acc)}
+@media (min-width:900px){.hxwrap{margin:0}.hxtrack{padding:4px 0 26px;scroll-padding:0}.hxtrack>.hx{flex-basis:calc(50% - 5px)}}
 .panel{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:10px 24px 12px 26px;background:var(--s1);border:1px solid var(--ln)}
 .rrow{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px;border-radius:10px;background:var(--s2);color:var(--tx);text-decoration:none}
 .rrow i{width:10px;height:10px;border-radius:5px;flex:none;background:var(--c)}
@@ -688,7 +698,9 @@ function dateRu(iso) {
   const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(str(iso));
   return m ? m[3] + '.' + m[2] + '.' + m[1] : str(iso);
 }
-const exWord = (x, up) => (x && x.etype === 'colloq' ? (up ? 'КОЛЛОКВИУМ' : 'Коллоквиум') : (up ? 'ЭКЗАМЕН' : 'Экзамен'));
+const EXW = { colloq: ['Коллоквиум', 'коллоквиума'], zachet: ['Зачёт', 'зачёта'], '': ['Экзамен', 'экзамена'] };
+const exWord = (x, up) => { const w = (EXW[(x && x.etype) || ''] || EXW[''])[0]; return up ? w.toUpperCase() : w; };
+const exOf = (x) => (EXW[(x && x.etype) || ''] || EXW[''])[1];
 function lsGet(k) { try { return localStorage.getItem('study:' + k); } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v === null) localStorage.removeItem('study:' + k); else localStorage.setItem('study:' + k, v); } catch (e) { /* только удобство */ } }
 
@@ -813,7 +825,7 @@ function normTopic(id, raw) {
     example: d.example === true,
     kind: d.kind === 'exam' ? 'exam' : 'topic',
     date: /^\d{4}-\d{2}-\d{2}$/.test(str(d.date)) ? d.date : '',
-    etype: d.etype === 'colloq' ? 'colloq' : '',
+    etype: d.etype === 'colloq' || d.etype === 'zachet' ? d.etype : '',
     sem: Number.isInteger(d.sem) && d.sem >= 1 && d.sem <= SEMS ? d.sem : 1,
     created: num(d.created)
   };
@@ -1267,18 +1279,35 @@ function daysTo(iso) {
   now.setHours(0, 0, 0, 0);
   return isNaN(d) ? null : Math.round((d - now) / 86400000);
 }
-function homeExam() {
-  const xs = examList().filter((x) => examQs(x).length || x.date);
-  if (!xs.length) return null;
-  const dated = xs.filter((x) => daysTo(x.date) !== null && daysTo(x.date) >= 0).sort((a, b) => daysTo(a.date) - daysTo(b.date));
-  const x = dated[0] || xs[0], c = examStats(x), d = daysTo(x.date);
+function homeExCard(x) {
+  const c = examStats(x), d = daysTo(x.date);
   const big = d === null ? null : d === 0 ? 'сегодня' : d < 0 ? 'дата прошла' : null;
   return h('a', { class: 'hx', href: '#topic-' + x.id, style: '--c:' + SEC[x.section].color },
     h('span', { class: 'hx-top' }, h('span', { class: 'exbadge' }, exWord(x, true)), h('b', null, SEC[x.section].name)),
+    h('span', { class: 'hx-name' }, x.title),
     d !== null && d > 0
       ? h('span', { class: 'hx-days' }, h('strong', null, String(d)), h('span', null, plural(d, 'день', 'дня', 'дней').replace(/^\d+ /, ''), h('br'), 'осталось'))
       : h('span', { class: 'hx-days' }, h('span', null, big || 'Укажи дату — тут будет счётчик дней')),
     c.q ? [coverBar(c), h('small', null, plural(c.q, 'вопрос', 'вопроса', 'вопросов') + ': ' + c.full + ' есть в конспектах, ' + c.part + ' частично, ' + c.none + ' нет')] : null);
+}
+function homeExams() {
+  const rank = (x) => { const d = daysTo(x.date); return d === null ? 1e5 : d < 0 ? 2e5 - d : d; };
+  const xs = examList().filter((x) => examQs(x).length || x.date).sort((a, b) => rank(a) - rank(b));
+  if (!xs.length) return null;
+  if (xs.length === 1) return homeExCard(xs[0]);
+  const dots = xs.map((x, i) => h('button', { class: 'hxdot', 'aria-label': (i + 1) + ' из ' + xs.length + ': ' + x.title, 'aria-current': i === 0 ? 'true' : 'false', onclick: () => track.children[i].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }) }));
+  const track = h('div', { class: 'hxtrack', role: 'region', 'aria-label': 'Экзамены, зачёты и коллоквиумы' }, xs.map(homeExCard));
+  let raf = 0;
+  track.addEventListener('scroll', () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const w = track.children[0].getBoundingClientRect().width + 10;
+      const end = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+      const i = end ? xs.length - 1 : Math.max(0, Math.min(xs.length - 1, Math.round(track.scrollLeft / w)));
+      dots.forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+    });
+  }, { passive: true });
+  return h('section', { class: 'hxwrap' }, track, h('div', { class: 'hxdots' }, dots));
 }
 function toRepeat() {
   const out = [];
@@ -1318,7 +1347,7 @@ function viewHome() {
   }
 
   if (ready()) {
-    add(root, homeExam());
+    add(root, homeExams());
     const rep = toRepeat();
     root.appendChild(h('section', { class: 'panel' },
       h('h2', { class: 'h2 small' }, 'Сегодня повторить'),
@@ -2760,7 +2789,7 @@ function viewExamPage(x) {
     hero({ back: 'map', label: exWord(x) + ' · ' + SEC[x.section].name, title: x.title,
       about: c.q ? 'Вопросов: ' + c.q + '. Выучено: ' + c.learned + '.' : 'Вопросы ещё не добавлены',
       progress: c.q ? { done: c.learned, total: c.q, label: 'выучено ' + c.learned + ' из ' + c.q } : null,
-      action: h('label', { class: 'exdate' }, x.etype === 'colloq' ? 'Дата коллоквиума' : 'Дата экзамена',
+      action: h('label', { class: 'exdate' }, 'Дата ' + exOf(x),
         h('input', { type: 'date', value: x.date, onchange: (e) => { const v = e.target.value; if (v !== x.date && (v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v))) updateTopic(x.id, { date: v }).then((ok) => { if (ok) toast(v ? 'Дата сохранена' : 'Дата убрана'); }); } })),
       right: c.q ? h('button', { class: 'btn line small', onclick: () => scrollToId('ex-check') }, 'Проверка') : null }),
     h('div', { class: 'wrap col', style: 'gap:6px' },
@@ -3283,6 +3312,13 @@ async function readImport(p) {
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
   return new TextDecoder().decode(plain);
 }
+function openSecBtn(list, layer) {
+  const cnt = {};
+  list.forEach((r) => { cnt[r.topic.section] = (cnt[r.topic.section] || 0) + 1; });
+  const sec = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || 'chem';
+  const acc = { chem: 'химию', math: 'математику', phys: 'физику' };
+  return h('button', { class: 'btn', onclick: () => { layer.close(); go('section-' + sec); } }, 'Открыть ' + (acc[sec] || 'раздел'));
+}
 function maybeImport() {
   if (!S.pendingImport || !ready()) return;
   const p = S.pendingImport;
@@ -3299,7 +3335,7 @@ function maybeImport() {
       const done = await restore(list, (n) => { go1.textContent = 'Добавляю: ' + n + ' из ' + list.length; });
       status.replaceChildren(
         h('p', null, done === list.length ? 'Готово. Добавлено тем: ' + done + '.' : 'Добавление остановилось: успели ' + done + ' из ' + list.length + '. Открой ссылку ещё раз.'),
-        h('button', { class: 'btn', onclick: () => { layer.close(); go('section-chem'); } }, 'Открыть химию'));
+        openSecBtn(list, layer));
     } }, 'Добавить');
     status.replaceChildren(
       h('p', null, 'Тем в пакете: ' + list.length + '.' + (same ? ' Уже есть на сайте: ' + same + ', их заменит эта версия.' : '') + ' Остальные темы не изменятся.'),

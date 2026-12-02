@@ -489,7 +489,7 @@ function viewExamPage(x) {
     hero({ back: 'map', label: exWord(x) + ' · ' + SEC[x.section].name, title: x.title,
       about: c.q ? 'Вопросов: ' + c.q + '. Выучено: ' + c.learned + '.' : 'Вопросы ещё не добавлены',
       progress: c.q ? { done: c.learned, total: c.q, label: 'выучено ' + c.learned + ' из ' + c.q } : null,
-      action: h('label', { class: 'exdate' }, x.etype === 'colloq' ? 'Дата коллоквиума' : 'Дата экзамена',
+      action: h('label', { class: 'exdate' }, 'Дата ' + exOf(x),
         h('input', { type: 'date', value: x.date, onchange: (e) => { const v = e.target.value; if (v !== x.date && (v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v))) updateTopic(x.id, { date: v }).then((ok) => { if (ok) toast(v ? 'Дата сохранена' : 'Дата убрана'); }); } })),
       right: c.q ? h('button', { class: 'btn line small', onclick: () => scrollToId('ex-check') }, 'Проверка') : null }),
     h('div', { class: 'wrap col', style: 'gap:6px' },

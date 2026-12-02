@@ -224,6 +224,16 @@ body:not(.on-wave)::before{content:'';position:fixed;left:50%;top:-260px;width:m
 .hx-days strong{font-weight:400;font-size:54px;line-height:1}
 .hx .cbar{border-color:#1F0C00;background:#1F0C00}
 .hx small{font-size:13px;font-weight:600}
+.hx-name{font-weight:700;font-size:15px;margin-top:-4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hxwrap{display:flex;flex-direction:column;gap:10px;margin:0 -16px}
+.hxtrack{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 26px;scroll-padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.hxtrack::-webkit-scrollbar{display:none}
+.hxtrack>.hx{flex:0 0 calc(100% - 44px);scroll-snap-align:start;min-width:0}
+.hxdots{display:flex;justify-content:center;gap:4px;margin-top:-18px}
+.hxdot{width:28px;height:28px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center}
+.hxdot::before{content:'';width:8px;height:8px;border-radius:4px;background:var(--ln);transition:width .2s,background .2s}
+.hxdot[aria-current=true]::before{width:22px;background:var(--acc)}
+@media (min-width:900px){.hxwrap{margin:0}.hxtrack{padding:4px 0 26px;scroll-padding:0}.hxtrack>.hx{flex-basis:calc(50% - 5px)}}
 .panel{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:10px 24px 12px 26px;background:var(--s1);border:1px solid var(--ln)}
 .rrow{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px;border-radius:10px;background:var(--s2);color:var(--tx);text-decoration:none}
 .rrow i{width:10px;height:10px;border-radius:5px;flex:none;background:var(--c)}

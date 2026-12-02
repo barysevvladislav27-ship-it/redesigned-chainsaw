@@ -21,6 +21,7 @@ try:
         check('package opens with 19 topics', 'Тем в пакете: 19' in sh, sh[:300])
         pg.get_by_role('button', name='Добавить').click(); pg.wait_for_timeout(12000)
         check('all added', 'Добавлено тем: 19' in pg.locator('.sheet').inner_text(), pg.locator('.sheet').inner_text())
+        check('button leads to physics', pg.get_by_role('button', name='Открыть физику').count() == 1)
         st = pg.evaluate('Object.fromEntries(window.__store)')
         tps = {k[7:]: v for k, v in st.items() if k.startswith('topics/')}
         cols = [k for k, v in tps.items() if v.get('kind') == 'exam']

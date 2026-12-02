@@ -137,6 +137,14 @@ async function readImport(p) {
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, k, buf.slice(12));
   return new TextDecoder().decode(plain);
 }
+/* после добавления ведём в тот раздел, где больше всего новых тем */
+function openSecBtn(list, layer) {
+  const cnt = {};
+  list.forEach((r) => { cnt[r.topic.section] = (cnt[r.topic.section] || 0) + 1; });
+  const sec = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || 'chem';
+  const acc = { chem: 'химию', math: 'математику', phys: 'физику' };
+  return h('button', { class: 'btn', onclick: () => { layer.close(); go('section-' + sec); } }, 'Открыть ' + (acc[sec] || 'раздел'));
+}
 function maybeImport() {
   if (!S.pendingImport || !ready()) return;
   const p = S.pendingImport;
@@ -153,7 +161,7 @@ function maybeImport() {
       const done = await restore(list, (n) => { go1.textContent = 'Добавляю: ' + n + ' из ' + list.length; });
       status.replaceChildren(
         h('p', null, done === list.length ? 'Готово. Добавлено тем: ' + done + '.' : 'Добавление остановилось: успели ' + done + ' из ' + list.length + '. Открой ссылку ещё раз.'),
-        h('button', { class: 'btn', onclick: () => { layer.close(); go('section-chem'); } }, 'Открыть химию'));
+        openSecBtn(list, layer));
     } }, 'Добавить');
     status.replaceChildren(
       h('p', null, 'Тем в пакете: ' + list.length + '.' + (same ? ' Уже есть на сайте: ' + same + ', их заменит эта версия.' : '') + ' Остальные темы не изменятся.'),

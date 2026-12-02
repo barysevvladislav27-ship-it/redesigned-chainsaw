@@ -29,7 +29,7 @@ try:
         check('every topic content under 250 KB', max(sizes.values()) < 250000, max(sizes.items(), key=lambda kv: kv[1]))
         defs = [i for k, v in st.items() if k.startswith('content/') for i in v['items'].values() if i.get('kind') == 'def']
         check('36 mandatory definitions, 6 red, all with symbols', len(defs) == 36 and sum(1 for d in defs if d.get('red')) == 6 and all(d.get('sym') for d in defs), (len(defs), sum(1 for d in defs if d.get('red'))))
-        pg.get_by_role('button', name='Открыть химию').click(); pg.wait_for_timeout(1500)
+        pg.get_by_role('button', name='Открыть математику').click(); pg.wait_for_timeout(1500)
         pg.screenshot(path=str(root / 'check/pack-section.png'))
         pg.evaluate("location.hash = 'map'"); pg.wait_for_timeout(1500)
         pg.screenshot(path=str(root / 'check/pack-map.png'))

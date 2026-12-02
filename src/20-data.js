@@ -17,7 +17,7 @@ function normTopic(id, raw) {
     example: d.example === true,
     kind: d.kind === 'exam' ? 'exam' : 'topic',
     date: /^\d{4}-\d{2}-\d{2}$/.test(str(d.date)) ? d.date : '',
-    etype: d.etype === 'colloq' ? 'colloq' : '',
+    etype: d.etype === 'colloq' || d.etype === 'zachet' ? d.etype : '',
     sem: Number.isInteger(d.sem) && d.sem >= 1 && d.sem <= SEMS ? d.sem : 1,
     created: num(d.created)
   };

@@ -83,18 +83,36 @@ function daysTo(iso) {
   now.setHours(0, 0, 0, 0);
   return isNaN(d) ? null : Math.round((d - now) / 86400000);
 }
-function homeExam() {
-  const xs = examList().filter((x) => examQs(x).length || x.date);
-  if (!xs.length) return null;
-  const dated = xs.filter((x) => daysTo(x.date) !== null && daysTo(x.date) >= 0).sort((a, b) => daysTo(a.date) - daysTo(b.date));
-  const x = dated[0] || xs[0], c = examStats(x), d = daysTo(x.date);
+function homeExCard(x) {
+  const c = examStats(x), d = daysTo(x.date);
   const big = d === null ? null : d === 0 ? 'сегодня' : d < 0 ? 'дата прошла' : null;
   return h('a', { class: 'hx', href: '#topic-' + x.id, style: '--c:' + SEC[x.section].color },
     h('span', { class: 'hx-top' }, h('span', { class: 'exbadge' }, exWord(x, true)), h('b', null, SEC[x.section].name)),
+    h('span', { class: 'hx-name' }, x.title),
     d !== null && d > 0
       ? h('span', { class: 'hx-days' }, h('strong', null, String(d)), h('span', null, plural(d, 'день', 'дня', 'дней').replace(/^\d+ /, ''), h('br'), 'осталось'))
       : h('span', { class: 'hx-days' }, h('span', null, big || 'Укажи дату — тут будет счётчик дней')),
     c.q ? [coverBar(c), h('small', null, plural(c.q, 'вопрос', 'вопроса', 'вопросов') + ': ' + c.full + ' есть в конспектах, ' + c.part + ' частично, ' + c.none + ' нет')] : null);
+}
+/* экзамены, зачёты и коллоквиумы листаются вбок: сначала ближайшие по дате, потом без даты, в конце прошедшие */
+function homeExams() {
+  const rank = (x) => { const d = daysTo(x.date); return d === null ? 1e5 : d < 0 ? 2e5 - d : d; };
+  const xs = examList().filter((x) => examQs(x).length || x.date).sort((a, b) => rank(a) - rank(b));
+  if (!xs.length) return null;
+  if (xs.length === 1) return homeExCard(xs[0]);
+  const dots = xs.map((x, i) => h('button', { class: 'hxdot', 'aria-label': (i + 1) + ' из ' + xs.length + ': ' + x.title, 'aria-current': i === 0 ? 'true' : 'false', onclick: () => track.children[i].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }) }));
+  const track = h('div', { class: 'hxtrack', role: 'region', 'aria-label': 'Экзамены, зачёты и коллоквиумы' }, xs.map(homeExCard));
+  let raf = 0;
+  track.addEventListener('scroll', () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const w = track.children[0].getBoundingClientRect().width + 10;
+      const end = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+      const i = end ? xs.length - 1 : Math.max(0, Math.min(xs.length - 1, Math.round(track.scrollLeft / w)));
+      dots.forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+    });
+  }, { passive: true });
+  return h('section', { class: 'hxwrap' }, track, h('div', { class: 'hxdots' }, dots));
 }
 function toRepeat() {
   const out = [];
@@ -134,7 +152,7 @@ function viewHome() {
   }
 
   if (ready()) {
-    add(root, homeExam());
+    add(root, homeExams());
     const rep = toRepeat();
     root.appendChild(h('section', { class: 'panel' },
       h('h2', { class: 'h2 small' }, 'Сегодня повторить'),
