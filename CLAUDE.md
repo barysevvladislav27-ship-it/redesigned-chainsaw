@@ -43,9 +43,9 @@ cp src/dist-github/index.html index.html
 
 `tools/tests/*.py` — Playwright (Chromium уже стоит). Они писались под рабочую папку с таким видом: `app/` (= `src/`), `check/` (тесты, `fake_supabase.js`, папки сервера `check/srv`, `check/srv3`), `lec2/`, `lec3/` (скрипты пакетов). Перед запуском разложи файлы так же или поправь пути в начале теста. `fig_test.py` собирает тестовую страницу с поддельной базой в `check/srv/index.html`; для тестов пакетов её копируют в `check/srv3/` вместе с `imports/*.bin`.
 
-Основные: `app_test`, `sem_test`, `move_zoom_test`, `anchor_test`, `exam_test`, `gh_test`, `pack_test_m`, `pack_test_p`, `home_ex_test`, `map_new_test`, `repeat_test`, `pack_test_m2`.
+Основные: `app_test`, `sem_test`, `move_zoom_test`, `anchor_test`, `exam_test`, `gh_test`, `pack_test_m`, `pack_test_p`, `home_ex_test`, `map_new_test`, `repeat_test`, `pack_test_m2`, `layout_test`.
 
-Ключи пакетов `l1` и `m1` записаны в `sem_test`; `exam_test` берёт `lec1/pack-preview.json` (это расшифрованный `l1.bin`), `pack_test_m` — `lec2/build.log` (`LINK_KEY …`) и `lec2/topics/index.json` (`{id: {figs: […]}}`). Для `pack_test_p` пакет физики можно собрать заново во временной копии `tools/lectures/phys` (сначала `make_art.py` в созданную папку `art/`, потом `build_phys.py <папка srv3>`), вывод скрипта сохранить в `lec3/build.log`. `pack_test_m2` берёт `lec4/build.log` и `lec4/topics/index.json` — их даёт `math2/build_import.py`/`assemble.py` (папка расшифровок = `lec4`). В репозиторий это не класть. Перед пушем все должны проходить.
+Ключи пакетов `l1` и `m1` записаны в `sem_test`; `exam_test` берёт `lec1/pack-preview.json` (это расшифрованный `l1.bin`), `pack_test_m` — `lec2/build.log` (`LINK_KEY …`) и `lec2/topics/index.json` (`{id: {figs: […]}}`). Для `pack_test_p` пакет физики можно собрать заново во временной копии `tools/lectures/phys` (сначала `make_art.py` в созданную папку `art/`, потом `build_phys.py <папка srv3>`), вывод скрипта сохранить в `lec3/build.log`. `pack_test_m2` и `layout_test` берут `lec4/build.log` и `lec4/topics/index.json` — их даёт `math2/build_import.py`/`assemble.py` (папка расшифровок = `lec4`). В репозиторий это не класть. Перед пушем все должны проходить.
 
 ## Пакеты тем (контент из лекций)
 
@@ -58,6 +58,7 @@ cp src/dist-github/index.html index.html
 
 - Тёмная тема везде, оранжево-чёрный космос. Цвета предметов: химия оранжевая, физика бирюзовая, математика фиолетовая.
 - Шапка темы: полосы-сканы оставлены, голограммная окантовка убрана.
+- Живые созвездия (`STYLE` в `20-data.js`): математика — каждая глава (поле темы `chapter`, «Глава V. …») отдельный завиток рядом с другими, темы по спирали в порядке лекций, пунктир-дорожка между соседними, подпись главы в центре; химия — «паутина» по связям (силовая раскладка); физику не трогать. Кнопка «Разложить» в режиме «Двигать темы» (два нажатия) раскладывает матан и химию заново, «Отменить» возвращает. Новые темы встают по правилу раздела.
 - Карта: космос с туманностями, созвездия тем, глаз с объёмным лучом. Химия всегда по центру сверху во всех семестрах (`CLUSTER`, `TITLE_AT`).
 - Экзамен и коллоквиум на карте — яркая звезда, её можно двигать. Не делать экзамен солнцем.
 - Первое нажатие на звезду экзамена показывает «путь»: горят только темы его вопросов. Второе нажатие или кнопка открывает страницу.

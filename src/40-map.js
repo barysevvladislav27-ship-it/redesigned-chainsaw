@@ -6,7 +6,7 @@ const MapView = (function () {
   const HOLD = 450;    /* сколько держать палец на теме, чтобы взять её */
   const NEB = { chem: ['#FF8A0A', '#FF4A12'], math: ['#A98BFF', '#6C46FF'], phys: ['#2ED3B7', '#14907E'] };
   const stage = $('stage'), world = $('world'), svg = $('mapsvg'), nodes = $('mapnodes'), beam = $('beam'), eye = $('eye'), iris = $('iris'), info = $('info');
-  const bar = $('movebar'), barText = $('movetext'), undoBtn = $('moveundo'), moveBtn = $('movebtn'), addBtn = $('mapadd');
+  const bar = $('movebar'), barText = $('movetext'), undoBtn = $('moveundo'), moveBtn = $('movebtn'), addBtn = $('mapadd'), relayBtn = $('moverelay');
   let view = { x: 0, y: 0, s: 0.3 };
   let pos = new Map();
   let links = [];
@@ -104,6 +104,15 @@ const MapView = (function () {
     };
     inner.forEach((l) => put(l, { stroke: SEC[S.topics.get(l.a).section].color, 'stroke-opacity': 0.5, 'data-w': 1.6 }));
     cross.forEach((l) => put(l, { stroke: '#FFE7A0', 'stroke-opacity': 0.42, 'data-w': 1.4, 'data-dash': '5 7' }));
+    /* дорожка лекций: внутри главы темы соединены тонким пунктиром по порядку (где нет обычной связи) */
+    const has = new Set(links.map((l) => l.a + '|' + l.b).concat(links.map((l) => l.b + '|' + l.a)));
+    Object.keys(STYLE).filter((sec) => STYLE[sec] === 'arms').forEach((sec) => chaptersOf(sec, sem()).forEach((c) => {
+      const ids = c.topics.map((t) => t.id).filter((id) => pos.has(id));
+      for (let i = 1; i < ids.length; i++) {
+        if (has.has(ids[i - 1] + '|' + ids[i])) continue;
+        put({ a: ids[i - 1], b: ids[i] }, { stroke: SEC[sec].color, 'stroke-opacity': 0.32, 'data-w': 1.1, 'data-dash': '1 9', class: 'trailpath' });
+      }
+    }));
   }
   /* середина связи: там стоит кнопка с пояснением «почему связаны» */
   function linkMid(A, B) {
@@ -173,6 +182,20 @@ const MapView = (function () {
       const b = h('button', { class: 'node' + (g >= 0.8 ? ' lit' : '') + (dueIn(t, exQ, near) ? ' due' : ''), 'aria-label': SEC[t.section].name + ': ' + t.title, style: 'left:' + p.x + 'px;top:' + p.y + 'px;--c:' + SEC[t.section].color + ';--g:' + g, onclick: () => { if (!dragged && !noClick && !moving) pick(t.id); } }, h('i'), h('span', null, t.title));
       b.dataset.id = t.id;
       nodes.appendChild(b);
+    });
+    /* подписи глав в серединах завитков математики: «Глава V», полное название — когда карта приближена */
+    Object.keys(STYLE).filter((sec) => STYLE[sec] === 'arms').forEach((sec) => {
+      const chs = chaptersOf(sec, sem());
+      chs.forEach((c, k) => {
+        if (!c.ch) return;
+        const ps = c.topics.map((t) => pos.get(t.id)).filter(Boolean);
+        if (!ps.length) return;
+        /* середина завитка: среднее мест его тем (если темы двигали руками, подпись идёт за ними) */
+        const p = { x: ps.reduce((a, q) => a + q.x, 0) / ps.length, y: ps.reduce((a, q) => a + q.y, 0) / ps.length };
+        const m = /^(Глава\s+[IVXL]+)\.?\s*(.*)$/i.exec(c.ch);
+        nodes.appendChild(h('span', { class: 'chlabel', 'aria-hidden': 'true', style: 'left:' + Math.round(p.x) + 'px;top:' + Math.round(p.y) + 'px;--c:' + SEC[sec].color },
+          m ? m[1] : c.ch, m && m[2] ? h('small', null, m[2]) : null));
+      });
     });
     /* экзамен: яркая плашка над разделом, открывается сразу */
     exams = semExams().map((x) => ({ x: x, p: pos.get(x.id) }));
@@ -716,6 +739,8 @@ const MapView = (function () {
     barText.textContent = moving ? 'Тяни тему на новое место. Пустое место двигает саму карту.' : 'Тема переехала. Место сохраняется.';
     undoBtn.textContent = moving ? 'Отменить' : 'Вернуть назад';
     undoBtn.disabled = !trail.length;
+    relayBtn.hidden = !moving;
+    if (!moving) disarmRelay();
     const plain = !showBar && !sel && !carry && !focusX;
     addBtn.hidden = !plain;
     moveBtn.hidden = !plain || !S.topics.size;
@@ -816,9 +841,38 @@ const MapView = (function () {
     quick = true;
     quickTimer = setTimeout(() => { hideQuick(); bars(); }, 8000);
   }
+  /* «Разложить заново»: первое нажатие спрашивает, второе раскладывает математику и химию; физика остаётся как есть */
+  let relayTimer = 0;
+  function disarmRelay() {
+    clearTimeout(relayTimer);
+    if (relayBtn.classList.contains('armed') && moving) barText.textContent = 'Тяни тему на новое место. Пустое место двигает саму карту.';
+    relayBtn.classList.remove('armed');
+    relayBtn.textContent = 'Разложить';
+  }
+  async function doRelay() {
+    if (!relayBtn.classList.contains('armed')) {
+      relayBtn.classList.add('armed');
+      relayBtn.textContent = 'Точно?';
+      barText.textContent = 'Нажми «Точно?» ещё раз: звёзды матана и химии встанут по-новому, физика останется как есть.';
+      relayTimer = setTimeout(disarmRelay, 4500);
+      return;
+    }
+    disarmRelay();
+    relayBtn.disabled = true;
+    const before = await relayout(sem());
+    relayBtn.disabled = false;
+    if (before.length) { trail.push({ bulk: before }); toast('Созвездия разложены заново. «Отменить» вернёт как было.'); }
+    else toast('Всё уже стоит по правилу.');
+    refresh();
+  }
   function undo() {
     const last = trail.pop();
     if (!last) return;
+    if (last.bulk) {
+      Promise.all(last.bulk.filter((b) => S.topics.has(b.id) && b.back).map((b) => moveTopic(b.id, b.back))).then(() => refresh());
+      refresh();
+      return;
+    }
     if (!moving) hideQuick();
     if (S.topics.has(last.id)) save(last.id, last.back); else bars();
   }
@@ -934,6 +988,7 @@ const MapView = (function () {
   });
   $('movedone').addEventListener('click', () => setMoving(false));
   undoBtn.addEventListener('click', undo);
+  relayBtn.addEventListener('click', doRelay);
   addBtn.addEventListener('click', () => {
     if (!ready()) { toast('Записи ещё не загрузились.'); return; }
     const sz = size();

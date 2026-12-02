@@ -64,6 +64,7 @@ function readBackup(textValue) {
     STEPS.forEach((st) => { steps[st.key] = t.steps[st.key] === true; });
     const topic = { section: t.section, sem: t.sem, title: t.title, about: t.about, slot: t.slot, links: links, steps: steps, example: false, created: t.created, updated: Date.now() };
     if (t.pos) topic.pos = t.pos;
+    if (t.chapter) topic.chapter = t.chapter;
     if (t.kind === 'exam') topic.kind = 'exam';
     if (t.etype) topic.etype = t.etype;
     if (t.date) topic.date = t.date;

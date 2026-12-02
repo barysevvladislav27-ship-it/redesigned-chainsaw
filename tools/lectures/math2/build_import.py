@@ -2,7 +2,7 @@
 # Запуск: python3 build_import.py <папка с topics/ и figs/> <папка-репозитория>. Ключ — key.bin рядом со скриптом (не коммитить).
 import base64, io, json, os, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from content import MAND, META, LINKS
+from content import MAND, META, LINKS, CHAPTER
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from PIL import Image
 
@@ -38,7 +38,7 @@ for k, (tid, info) in enumerate(index.items()):
     for j, dd in enumerate(MAND.get(tid, [])):
         items['d%02d' % j] = dict(dd, kind='def', learned=False, created=t0 + 5000000 + k * 100 + j)
     links = {o: {'why': w} for o, w in LINKS.get(tid, {}).items()}
-    topics.append({'id': tid, 'section': 'math', 'sem': 1, 'title': info['title'], 'about': meta['about'], 'slot': 9 + k, 'links': links, 'steps': {}, 'created': t0 + k * 10})
+    topics.append({'id': tid, 'section': 'math', 'sem': 1, 'title': info['title'], 'about': meta['about'], 'slot': 9 + k, 'links': links, 'steps': {}, 'created': t0 + k * 10, 'chapter': CHAPTER})
     content[tid] = items
 
 pack = {'app': 'moya-ucheba', 'version': 1, 'saved': '2026-12-02', 'topics': topics, 'content': content}

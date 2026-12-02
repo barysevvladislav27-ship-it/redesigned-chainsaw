@@ -581,6 +581,11 @@ body.panning .exnode{animation-play-state:paused}
 .movebar div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
 .movebar .btn.line{color:var(--cream);border-color:var(--cream)}
 .movebar .btn:disabled{opacity:.4}
+.movebar .btn.armed{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.movebar .btn[hidden]{display:none}
+.chlabel{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.15em;max-width:11em;color:var(--c);font-family:var(--head);font-size:calc(var(--lab) * 1.25);line-height:1.15;text-align:center;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 .5em var(--c);pointer-events:none;opacity:.6;white-space:nowrap}
+.chlabel small{display:none;font-family:var(--body);font-size:.62em;font-weight:600;letter-spacing:.02em;text-transform:none;white-space:normal;opacity:.9;text-shadow:none}
+.world.labels .chlabel small{display:block}
 .info{position:absolute;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:460px;max-height:40%;overflow:auto;margin:0 auto;padding:14px 52px 16px 18px;border-radius:10px 26px 12px 28px;background:var(--ink);border:2px solid var(--yellow);display:flex;flex-direction:column;gap:6px}
 .info em{font-style:normal;font-size:12px;font-weight:600;color:var(--yellow)}
 .info h2{font:400 17px/1.35 var(--head)}
@@ -737,7 +742,7 @@ body.panning .portal{animation-play-state:paused}
   <button type="button" class="btn yellow" id="mapadd">+ Тема</button>
   <div class="movebar" id="movebar" aria-live="polite" hidden>
     <p id="movetext"></p>
-    <div><button type="button" class="btn line small" id="moveundo">Отменить</button><button type="button" class="btn yellow small" id="movedone">Готово</button></div>
+    <div><button type="button" class="btn line small" id="moverelay" aria-label="Разложить созвездия заново" hidden>Разложить</button><button type="button" class="btn line small" id="moveundo">Отменить</button><button type="button" class="btn yellow small" id="movedone">Готово</button></div>
   </div>
   <div class="info" id="info" aria-live="polite" hidden></div>
 </div>
@@ -942,6 +947,7 @@ function normTopic(id, raw) {
     date: /^\d{4}-\d{2}-\d{2}$/.test(str(d.date)) ? d.date : '',
     etype: d.etype === 'colloq' || d.etype === 'zachet' ? d.etype : '',
     sem: Number.isInteger(d.sem) && d.sem >= 1 && d.sem <= SEMS ? d.sem : 1,
+    chapter: str(d.chapter).trim().slice(0, 90),
     created: num(d.created)
   };
 }
@@ -1074,6 +1080,86 @@ function findSpot(sec, center, taken, from, jitter) {
 }
 const pendingPos = new Map();
 const savedPos = (t) => pendingPos.get(t.id) || t.pos;
+const STYLE = { math: 'arms', chem: 'web' };
+const ROMAN = { I: 1, V: 5, X: 10, L: 50 };
+function chapterNo(ch) {
+  const m = /([IVXL]+)\b/.exec(str(ch));
+  if (!m) return 999;
+  let n = 0;
+  for (let i = 0; i < m[1].length; i++) { const a = ROMAN[m[1][i]], b = ROMAN[m[1][i + 1]] || 0; n += a < b ? -a : a; }
+  return n;
+}
+function chaptersOf(sec, sem) {
+  const by = new Map();
+  topicList(sec).filter(inSem(sem)).forEach((t) => { const k = t.chapter || ''; if (!by.has(k)) by.set(k, []); by.get(k).push(t); });
+  return Array.from(by.entries()).map(([ch, ts]) => ({ ch: ch, topics: ts })).sort((a, b) => (a.ch ? chapterNo(a.ch) : 1e4) - (b.ch ? chapterNo(b.ch) : 1e4));
+}
+function chapterAnchor(sec, k, n) {
+  const home = homeOf(sec);
+  if (n < 2) return home;
+  const d = Math.min(1.25, 2.5 / (n - 1)), a = 3.89 + (k - (n - 1) / 2) * d * 2;
+  return { x: home.x + Math.cos(a) * 860, y: home.y + Math.sin(a) * 700 };
+}
+function layArms(sec, sem) {
+  const out = new Map(), chs = chaptersOf(sec, sem), n = chs.length;
+  chs.forEach((c, k) => {
+    const o = chapterAnchor(sec, k, n);
+    let ang = 0.6 + k * 2.1;
+    c.topics.forEach((t, i) => {
+      const r = 150 + i * 50;
+      if (i) ang += 285 / r;
+      const j = jitterOf(t.id);
+      out.set(t.id, { x: Math.round(o.x + Math.cos(ang) * r * 1.1 + j.x), y: Math.round(o.y + Math.sin(ang) * r * 0.9 + j.y) });
+    });
+  });
+  return out;
+}
+function layWeb(sec, sem, fixed) {
+  const home = homeOf(sec), ts = topicList(sec).filter(inSem(sem));
+  const ga = Math.PI * (3 - Math.sqrt(5));
+  const P = ts.map((t, i) => {
+    const f = fixed && fixed.get(t.id);
+    if (f) return { id: t.id, x: f.x, y: f.y, pin: true };
+    const r = 260 * Math.sqrt(i + 0.7), a = i * ga + (idHash(t.id) % 100) / 100;
+    return { id: t.id, x: home.x + Math.cos(a) * r, y: home.y + Math.sin(a) * r * 0.8, pin: false };
+  });
+  const at = new Map(P.map((p, i) => [p.id, i]));
+  const ext = examList(sec).filter(inSem(sem)).map(examPos).concat([TITLE_AT[sec]]);
+  const E = [];
+  ts.forEach((t) => { for (const o in t.links) if (t.links[o] && at.has(o)) E.push([at.get(t.id), at.get(o)]); });
+  for (let it = 0; it < 420; it++) {
+    const F = P.map(() => [0, 0]);
+    for (let i = 0; i < P.length; i++) {
+      for (let j = i + 1; j < P.length; j++) {
+        const dx = P[i].x - P[j].x, dy = (P[i].y - P[j].y) * 1.3, d2 = dx * dx + dy * dy + 1, d = Math.sqrt(d2), k = 150000 / d2;
+        F[i][0] += dx / d * k; F[i][1] += dy / d * k; F[j][0] -= dx / d * k; F[j][1] -= dy / d * k;
+      }
+      ext.forEach((e) => { const dx = P[i].x - e.x, dy = P[i].y - e.y, d2 = dx * dx + dy * dy + 1, d = Math.sqrt(d2), k = 260000 / d2; F[i][0] += dx / d * k; F[i][1] += dy / d * k; });
+      F[i][0] -= (P[i].x - home.x) * 0.012; F[i][1] -= (P[i].y - home.y) * 0.016;
+    }
+    E.forEach(([i, j]) => { const dx = P[j].x - P[i].x, dy = P[j].y - P[i].y, d = Math.hypot(dx, dy) || 1, k = (d - 430) * 0.06;
+      F[i][0] += dx / d * k; F[i][1] += dy / d * k; F[j][0] -= dx / d * k; F[j][1] -= dy / d * k; });
+    const cap = it < 300 ? 40 : 12;
+    P.forEach((p, i) => { if (p.pin) return; p.x += Math.max(-cap, Math.min(cap, F[i][0])); p.y += Math.max(-cap, Math.min(cap, F[i][1])); const q = clampPos(sec, p); p.x = q.x; p.y = q.y; });
+  }
+  for (let it = 0; it < 80; it++) {
+    let moved = false;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const dx = P[i].x - P[j].x, dy = P[i].y - P[j].y;
+      if (Math.abs(dx) >= 330 || Math.abs(dy) >= 200) continue;
+      const d = Math.hypot(dx, dy) || 1, push = 14, ux = dx / d || 1, uy = dy / d;
+      [[P[i], 1], [P[j], -1]].forEach(([q, sg]) => { if (q.pin) return; const c = clampPos(sec, { x: q.x + ux * push * sg, y: q.y + uy * push * sg }); q.x = c.x; q.y = c.y; });
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  return new Map(P.map((p) => [p.id, { x: Math.round(p.x), y: Math.round(p.y) }]));
+}
+function layoutSection(sec, sem, fixed) {
+  if (STYLE[sec] === 'arms') return layArms(sec, sem);
+  if (STYLE[sec] === 'web') return layWeb(sec, sem, fixed);
+  return null;
+}
 function placeTopics(sem) {
   const out = new Map(), taken = { chem: [], math: [], phys: [] }, loose = [];
   const put = (t, p) => { out.set(t.id, p); taken[t.section].push(p); };
@@ -1082,7 +1168,17 @@ function placeTopics(sem) {
     const p = savedPos(t);
     if (p) put(t, clampPos(t.section, p)); else loose.push(t);
   });
-  loose.forEach((t) => put(t, findSpot(t.section, homeOf(t.section), taken[t.section], 0, jitterOf(t.id))));
+  const lay = {};
+  loose.forEach((t) => {
+    const sec = t.section;
+    if (STYLE[sec] && !lay[sec]) lay[sec] = layoutSection(sec, sem, out);
+    const want = lay[sec] && lay[sec].get(t.id);
+    if (want) {
+      const q = clampPos(sec, want), title = TITLE_AT[sec];
+      const busy = taken[sec].some((o) => Math.abs(o.x - q.x) < 280 && Math.abs(o.y - q.y) < 180) || (Math.abs(q.x - title.x) < 520 && Math.abs(q.y - title.y) < 200);
+      put(t, busy ? findSpot(sec, q, taken[sec], 0, { x: 0, y: 0 }) : q);
+    } else put(t, findSpot(sec, homeOf(sec), taken[sec], 0, jitterOf(t.id)));
+  });
   return out;
 }
 function freeSpot(section, id, near, sem) {
@@ -1091,6 +1187,26 @@ function freeSpot(section, id, near, sem) {
   const taken = topicList(section).filter((t) => t.id !== id && t.sem === s).map((t) => placed.get(t.id))
     .concat(examList(section).filter(inSem(s)).map(examPos));
   return findSpot(section, near ? clampPos(section, near) : homeOf(section), taken, 0, near ? { x: 0, y: 0 } : jitterOf(id));
+}
+async function relayout(sem) {
+  await freezeLayout();
+  const before = [], jobs = [];
+  Object.keys(STYLE).forEach((sec) => {
+    const lay = layoutSection(sec, sem, null);
+    if (!lay) return;
+    const placed = placeTopics(sem), taken = examList(sec).filter(inSem(sem)).map(examPos);
+    topicList(sec).filter(inSem(sem)).forEach((t) => {
+      let p = clampPos(sec, lay.get(t.id)), title = TITLE_AT[sec];
+      if (Math.abs(p.x - title.x) < 520 && Math.abs(p.y - title.y) < 200) p = findSpot(sec, p, taken, 0, { x: 0, y: 0 });
+      taken.push(p);
+      const was = placed.get(t.id);
+      if (was && Math.hypot(was.x - p.x, was.y - p.y) < 4) return;
+      before.push({ id: t.id, back: was });
+      jobs.push(moveTopic(t.id, p));
+    });
+  });
+  await Promise.all(jobs);
+  return before;
 }
 function freezeLayout(except) {
   const placed = new Map(), jobs = [];
@@ -1124,7 +1240,13 @@ function ref(path) {
 async function createTopic(data) {
   const id = newId(), now = Date.now();
   const sem = data.sem === 2 ? 2 : 1;
-  const doc = { section: data.section, sem: sem, title: data.title, about: data.about || '', slot: nextSlot(data.section), pos: freeSpot(data.section, id, data.near, sem), links: {}, steps: {}, example: false, created: now, updated: now };
+  const doc = { section: data.section, sem: sem, title: data.title, about: data.about || '', slot: nextSlot(data.section), links: {}, steps: {}, example: false, created: now, updated: now };
+  if (data.chapter) doc.chapter = data.chapter;
+  if (data.near || !STYLE[data.section]) doc.pos = freeSpot(data.section, id, data.near, sem);
+  else {
+    S.topics.set(id, normTopic(id, doc));
+    try { doc.pos = placeTopics(sem).get(id); } finally { S.topics.delete(id); }
+  }
   const ok = await attempt(async () => {
     await ref('content/' + id).set({ items: {} });
     await ref('topics/' + id).set(doc);
@@ -1603,7 +1725,7 @@ const MapView = (function () {
   const HOLD = 450;
   const NEB = { chem: ['#FF8A0A', '#FF4A12'], math: ['#A98BFF', '#6C46FF'], phys: ['#2ED3B7', '#14907E'] };
   const stage = $('stage'), world = $('world'), svg = $('mapsvg'), nodes = $('mapnodes'), beam = $('beam'), eye = $('eye'), iris = $('iris'), info = $('info');
-  const bar = $('movebar'), barText = $('movetext'), undoBtn = $('moveundo'), moveBtn = $('movebtn'), addBtn = $('mapadd');
+  const bar = $('movebar'), barText = $('movetext'), undoBtn = $('moveundo'), moveBtn = $('movebtn'), addBtn = $('mapadd'), relayBtn = $('moverelay');
   let view = { x: 0, y: 0, s: 0.3 };
   let pos = new Map();
   let links = [];
@@ -1694,6 +1816,14 @@ const MapView = (function () {
     };
     inner.forEach((l) => put(l, { stroke: SEC[S.topics.get(l.a).section].color, 'stroke-opacity': 0.5, 'data-w': 1.6 }));
     cross.forEach((l) => put(l, { stroke: '#FFE7A0', 'stroke-opacity': 0.42, 'data-w': 1.4, 'data-dash': '5 7' }));
+    const has = new Set(links.map((l) => l.a + '|' + l.b).concat(links.map((l) => l.b + '|' + l.a)));
+    Object.keys(STYLE).filter((sec) => STYLE[sec] === 'arms').forEach((sec) => chaptersOf(sec, sem()).forEach((c) => {
+      const ids = c.topics.map((t) => t.id).filter((id) => pos.has(id));
+      for (let i = 1; i < ids.length; i++) {
+        if (has.has(ids[i - 1] + '|' + ids[i])) continue;
+        put({ a: ids[i - 1], b: ids[i] }, { stroke: SEC[sec].color, 'stroke-opacity': 0.32, 'data-w': 1.1, 'data-dash': '1 9', class: 'trailpath' });
+      }
+    }));
   }
   function linkMid(A, B) {
     const d = linkPath(A, B), n = d.match(/-?\d+(\.\d+)?/g).map(Number);
@@ -1761,6 +1891,18 @@ const MapView = (function () {
       const b = h('button', { class: 'node' + (g >= 0.8 ? ' lit' : '') + (dueIn(t, exQ, near) ? ' due' : ''), 'aria-label': SEC[t.section].name + ': ' + t.title, style: 'left:' + p.x + 'px;top:' + p.y + 'px;--c:' + SEC[t.section].color + ';--g:' + g, onclick: () => { if (!dragged && !noClick && !moving) pick(t.id); } }, h('i'), h('span', null, t.title));
       b.dataset.id = t.id;
       nodes.appendChild(b);
+    });
+    Object.keys(STYLE).filter((sec) => STYLE[sec] === 'arms').forEach((sec) => {
+      const chs = chaptersOf(sec, sem());
+      chs.forEach((c, k) => {
+        if (!c.ch) return;
+        const ps = c.topics.map((t) => pos.get(t.id)).filter(Boolean);
+        if (!ps.length) return;
+        const p = { x: ps.reduce((a, q) => a + q.x, 0) / ps.length, y: ps.reduce((a, q) => a + q.y, 0) / ps.length };
+        const m = /^(Глава\s+[IVXL]+)\.?\s*(.*)$/i.exec(c.ch);
+        nodes.appendChild(h('span', { class: 'chlabel', 'aria-hidden': 'true', style: 'left:' + Math.round(p.x) + 'px;top:' + Math.round(p.y) + 'px;--c:' + SEC[sec].color },
+          m ? m[1] : c.ch, m && m[2] ? h('small', null, m[2]) : null));
+      });
     });
     exams = semExams().map((x) => ({ x: x, p: pos.get(x.id) }));
     exams.forEach((e) => {
@@ -2285,6 +2427,8 @@ const MapView = (function () {
     barText.textContent = moving ? 'Тяни тему на новое место. Пустое место двигает саму карту.' : 'Тема переехала. Место сохраняется.';
     undoBtn.textContent = moving ? 'Отменить' : 'Вернуть назад';
     undoBtn.disabled = !trail.length;
+    relayBtn.hidden = !moving;
+    if (!moving) disarmRelay();
     const plain = !showBar && !sel && !carry && !focusX;
     addBtn.hidden = !plain;
     moveBtn.hidden = !plain || !S.topics.size;
@@ -2382,9 +2526,37 @@ const MapView = (function () {
     quick = true;
     quickTimer = setTimeout(() => { hideQuick(); bars(); }, 8000);
   }
+  let relayTimer = 0;
+  function disarmRelay() {
+    clearTimeout(relayTimer);
+    if (relayBtn.classList.contains('armed') && moving) barText.textContent = 'Тяни тему на новое место. Пустое место двигает саму карту.';
+    relayBtn.classList.remove('armed');
+    relayBtn.textContent = 'Разложить';
+  }
+  async function doRelay() {
+    if (!relayBtn.classList.contains('armed')) {
+      relayBtn.classList.add('armed');
+      relayBtn.textContent = 'Точно?';
+      barText.textContent = 'Нажми «Точно?» ещё раз: звёзды матана и химии встанут по-новому, физика останется как есть.';
+      relayTimer = setTimeout(disarmRelay, 4500);
+      return;
+    }
+    disarmRelay();
+    relayBtn.disabled = true;
+    const before = await relayout(sem());
+    relayBtn.disabled = false;
+    if (before.length) { trail.push({ bulk: before }); toast('Созвездия разложены заново. «Отменить» вернёт как было.'); }
+    else toast('Всё уже стоит по правилу.');
+    refresh();
+  }
   function undo() {
     const last = trail.pop();
     if (!last) return;
+    if (last.bulk) {
+      Promise.all(last.bulk.filter((b) => S.topics.has(b.id) && b.back).map((b) => moveTopic(b.id, b.back))).then(() => refresh());
+      refresh();
+      return;
+    }
     if (!moving) hideQuick();
     if (S.topics.has(last.id)) save(last.id, last.back); else bars();
   }
@@ -2497,6 +2669,7 @@ const MapView = (function () {
   });
   $('movedone').addEventListener('click', () => setMoving(false));
   undoBtn.addEventListener('click', undo);
+  relayBtn.addEventListener('click', doRelay);
   addBtn.addEventListener('click', () => {
     if (!ready()) { toast('Записи ещё не загрузились.'); return; }
     const sz = size();
@@ -3722,17 +3895,18 @@ function openTopicForm(t, section, near) {
   openForm({
     title: t ? 'Тема' : 'Новая тема',
     draftKey: t ? 'topic:' + t.id : 'topic:new',
-    values: t ? { title: t.title, about: t.about, section: t.section, sem: String(t.sem) } : { section: section || 'chem', sem: String(nearSem) },
+    values: t ? { title: t.title, about: t.about, section: t.section, sem: String(t.sem), chapter: t.chapter } : { section: section || 'chem', sem: String(nearSem), chapter: '' },
     fields: [
       { key: 'title', label: 'Название темы', type: 'text', required: true, max: 90 },
       { key: 'section', label: 'Раздел', type: 'select', options: SEC_OPTIONS },
       { key: 'sem', label: 'Семестр', type: 'select', options: Array.from({ length: SEMS }, (_, i) => [String(i + 1), semName(i + 1)]) },
+      { key: 'chapter', label: 'Глава', type: 'text', max: 90, hint: 'Необязательно. Например: Глава VI. Дифференциальное исчисление. В математике темы одной главы встают на карте своим созвездием.' },
       { key: 'about', label: 'Коротко о теме', type: 'area', max: 500, hint: 'Необязательно' }
     ],
     submit: t ? 'Сохранить' : 'Создать тему',
     onSave: async (v) => {
       const sem = Math.min(SEMS, Math.max(1, parseInt(v.sem, 10) || 1));
-      const data = { section: v.section, sem: sem, title: v.title, about: v.about.trim() };
+      const data = { section: v.section, sem: sem, title: v.title, about: v.about.trim(), chapter: str(v.chapter).trim() };
       if (!t) {
         if (near && v.section === section && sem === nearSem) data.near = near;
         const id = await createTopic(data);
@@ -3958,6 +4132,7 @@ function readBackup(textValue) {
     STEPS.forEach((st) => { steps[st.key] = t.steps[st.key] === true; });
     const topic = { section: t.section, sem: t.sem, title: t.title, about: t.about, slot: t.slot, links: links, steps: steps, example: false, created: t.created, updated: Date.now() };
     if (t.pos) topic.pos = t.pos;
+    if (t.chapter) topic.chapter = t.chapter;
     if (t.kind === 'exam') topic.kind = 'exam';
     if (t.etype) topic.etype = t.etype;
     if (t.date) topic.date = t.date;

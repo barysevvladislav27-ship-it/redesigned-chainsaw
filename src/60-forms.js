@@ -198,17 +198,18 @@ function openTopicForm(t, section, near) {
   openForm({
     title: t ? 'Тема' : 'Новая тема',
     draftKey: t ? 'topic:' + t.id : 'topic:new',
-    values: t ? { title: t.title, about: t.about, section: t.section, sem: String(t.sem) } : { section: section || 'chem', sem: String(nearSem) },
+    values: t ? { title: t.title, about: t.about, section: t.section, sem: String(t.sem), chapter: t.chapter } : { section: section || 'chem', sem: String(nearSem), chapter: '' },
     fields: [
       { key: 'title', label: 'Название темы', type: 'text', required: true, max: 90 },
       { key: 'section', label: 'Раздел', type: 'select', options: SEC_OPTIONS },
       { key: 'sem', label: 'Семестр', type: 'select', options: Array.from({ length: SEMS }, (_, i) => [String(i + 1), semName(i + 1)]) },
+      { key: 'chapter', label: 'Глава', type: 'text', max: 90, hint: 'Необязательно. Например: Глава VI. Дифференциальное исчисление. В математике темы одной главы встают на карте своим созвездием.' },
       { key: 'about', label: 'Коротко о теме', type: 'area', max: 500, hint: 'Необязательно' }
     ],
     submit: t ? 'Сохранить' : 'Создать тему',
     onSave: async (v) => {
       const sem = Math.min(SEMS, Math.max(1, parseInt(v.sem, 10) || 1));
-      const data = { section: v.section, sem: sem, title: v.title, about: v.about.trim() };
+      const data = { section: v.section, sem: sem, title: v.title, about: v.about.trim(), chapter: str(v.chapter).trim() };
       if (!t) {
         if (near && v.section === section && sem === nearSem) data.near = near;
         const id = await createTopic(data);
