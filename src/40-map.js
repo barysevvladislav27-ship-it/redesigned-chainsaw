@@ -12,6 +12,8 @@ const MapView = (function () {
   let links = [];
   let sel = null, look = null, wanted = null, here = null, touched = false, fitted = false, smoothTimer = 0;
   let exams = [];          /* экзамены на карте: { x, p } */
+  let focusX = null, hot = null; /* путь к экзамену: его id и темы, нужные для его вопросов */
+  let tipFor = null;       /* открыто пояснение на линии: ключ связи */
   let pointers = new Map(), start = null, dragged = false;
   let back = null; /* куда вернуться после подсказки, открытой на общем плане */
   /* передвижение тем */
@@ -101,7 +103,49 @@ const MapView = (function () {
       svg.appendChild(p);
     };
     inner.forEach((l) => put(l, { stroke: SEC[S.topics.get(l.a).section].color, 'stroke-opacity': 0.5, 'data-w': 1.6 }));
-    cross.forEach((l) => put(l, { stroke: '#FFE7A0', 'stroke-opacity': 0.42, 'data-w': 1.4, 'data-dash': '5 7' }));
+    /* мост между предметами: широкое свечение, яркая нить и комета, летящая по ней */
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    cross.forEach((l, i) => {
+      put(l, { stroke: '#FFC56A', 'stroke-opacity': 0.16, 'data-w': 9 });
+      put(l, { stroke: '#FFE7A0', 'stroke-opacity': 0.75, 'data-w': 1.6, 'data-dash': '2 9' });
+      if (calm) return;
+      const c = sv('circle', { r: 6, fill: '#FFF6D6', 'data-r': 3.2, class: 'comet' });
+      c.dataset.a = l.a; c.dataset.b = l.b;
+      const mo = sv('animateMotion', { dur: (7 + (i % 3) * 1.6) + 's', begin: (-i * 2.3) + 's', repeatCount: 'indefinite', path: linkPath(endOf(l.a), endOf(l.b)) });
+      c.appendChild(mo);
+      svg.appendChild(c);
+    });
+  }
+  /* середина связи: там стоит кнопка с пояснением «почему связаны» */
+  function linkMid(A, B) {
+    const d = linkPath(A, B), n = d.match(/-?\d+(\.\d+)?/g).map(Number);
+    if (n.length === 4) return { x: (n[0] + n[2]) / 2, y: (n[1] + n[3]) / 2 };
+    return { x: (n[0] + 3 * n[2] + 3 * n[4] + n[6]) / 8, y: (n[1] + 3 * n[3] + 3 * n[5] + n[7]) / 8 };
+  }
+  const linkKey = (l) => l.a + '|' + l.b;
+  function drawWhy() {
+    nodes.querySelectorAll('.why,.whytip').forEach((n) => n.remove());
+    links.forEach((l) => {
+      if (!l.why) return;
+      const m = linkMid(endOf(l.a), endOf(l.b)), k = linkKey(l);
+      const b = h('button', { class: 'why' + (S.topics.get(l.a).section !== S.topics.get(l.b).section ? ' bridge' : '') + (hot && !(hot.has(l.a) && hot.has(l.b)) ? ' dim' : ''), 'aria-label': 'Почему связаны: ' + S.topics.get(l.a).title + ' и ' + S.topics.get(l.b).title, 'aria-expanded': String(tipFor === k), style: 'left:' + m.x + 'px;top:' + m.y + 'px',
+        onclick: () => { if (dragged || noClick || moving) return; tipFor = tipFor === k ? null : k; drawWhy(); } });
+      b.dataset.a = l.a; b.dataset.b = l.b;
+      nodes.appendChild(b);
+      if (tipFor === k) {
+        const sx = view.x + m.x * view.s, w = size().w;
+        nodes.appendChild(h('div', { class: 'whytip' + (sx > w * 0.62 ? ' r' : sx < w * 0.38 ? ' l' : ''), role: 'status', style: 'left:' + m.x + 'px;top:' + m.y + 'px' },
+          h('b', null, S.topics.get(l.a).title + ' ↔ ' + S.topics.get(l.b).title), h('span', null, l.why)));
+      }
+    });
+  }
+  function moveWhy(id) {
+    nodes.querySelectorAll('.why[data-a="' + id + '"],.why[data-b="' + id + '"]').forEach((b) => {
+      const m = linkMid(endOf(b.dataset.a), endOf(b.dataset.b));
+      b.style.left = m.x + 'px'; b.style.top = m.y + 'px';
+    });
+    nodes.querySelectorAll('.whytip').forEach((n) => n.remove());
+    tipFor = null;
   }
   /* перерисовка при изменении тем и связей */
   function draw() {
@@ -126,11 +170,16 @@ const MapView = (function () {
       nodes.appendChild(title);
       if (!semTopics(sec).length && !semExams(sec).length) nodes.appendChild(h('span', { class: 'zempty', style: 'left:' + homeOf(sec).x + 'px;top:' + homeOf(sec).y + 'px' }, ready() ? 'пока пусто' : 'загружаю…'));
     });
+    const exQ = new Map(); /* вопросы экзаменов по каждой теме: сколько всего и сколько выучено */
+    examList().forEach((x) => examQs(x).forEach((q) => (Array.isArray(q.topics) ? q.topics : []).forEach((id) => {
+      const c = exQ.get(id) || { n: 0, got: 0 };
+      c.n++; if (q.learned === true) c.got++;
+      exQ.set(id, c);
+    })));
     topicList().filter(inSem(sem())).forEach((t) => {
       const p = pos.get(t.id);
-      const st = stats(t.id), doneSteps = STEPS.filter((x) => t.steps[x.key] === true).length;
-      const g = Math.round((st.defLearned + st.qLearned + doneSteps) / (st.def + st.question + STEPS.length) * 100) / 100;
-      const b = h('button', { class: 'node', 'aria-label': SEC[t.section].name + ': ' + t.title, style: 'left:' + p.x + 'px;top:' + p.y + 'px;--c:' + SEC[t.section].color + ';--g:' + g, onclick: () => { if (!dragged && !noClick && !moving) pick(t.id); } }, h('i'), h('span', null, t.title));
+      const g = glowOf(t, exQ);
+      const b = h('button', { class: 'node' + (g >= 0.8 ? ' lit' : ''), 'aria-label': SEC[t.section].name + ': ' + t.title, style: 'left:' + p.x + 'px;top:' + p.y + 'px;--c:' + SEC[t.section].color + ';--g:' + g, onclick: () => { if (!dragged && !noClick && !moving) pick(t.id); } }, h('i'), h('span', null, t.title));
       b.dataset.id = t.id;
       nodes.appendChild(b);
     });
@@ -139,11 +188,41 @@ const MapView = (function () {
     exams.forEach((e) => {
       const c = examStats(e.x);
       nodes.appendChild(h('button', { class: 'exnode', 'data-id': e.x.id, style: 'left:' + e.p.x + 'px;top:' + e.p.y + 'px', 'aria-label': e.x.title + '. Открыть экзамен',
-        onclick: () => { if (!dragged && !noClick && !moving) go('topic-' + e.x.id); } },
+        onclick: () => { if (!dragged && !noClick && !moving) focusExam(e.x.id); } },
         h('i', { 'aria-hidden': 'true' }), h('b', null, exWord(e.x, true)), c.q ? h('small', null, 'в конспектах ' + c.full + ' из ' + c.q) : null));
     });
+    drawWhy();
     drawPortals();
+    if (focusX && !pos.has(focusX)) focusX = null;
+    hot = focusX ? hotOf(focusX) : null;
     semUi();
+  }
+  /* яркость звезды: сколько выучено определений и вопросов (своих и экзаменационных) по теме */
+  function glowOf(t, exQ) {
+    const st = stats(t.id), e = exQ.get(t.id) || { n: 0, got: 0 };
+    const all = st.def + st.question + e.n, got = st.defLearned + st.qLearned + e.got;
+    if (all) return Math.round(got / all * 100) / 100;
+    return Math.round(STEPS.filter((x) => t.steps[x.key] === true).length / STEPS.length * 50) / 100;
+  }
+  function hotOf(xid) {
+    const x = S.topics.get(xid), set = new Set();
+    if (!x) return null;
+    examQs(x).forEach((q) => (Array.isArray(q.topics) ? q.topics : []).forEach((id) => { if (pos.has(id)) set.add(id); }));
+    return set;
+  }
+  function focusExam(xid) {
+    if (focusX === xid) { go('topic-' + xid); return; }
+    focusX = xid; hot = hotOf(xid); sel = null; tipFor = null;
+    styled.sel = undefined; styled.nodeSel = undefined;
+    nodes.querySelectorAll('.whytip').forEach((n) => n.remove());
+    drawInfo();
+    const pts = [pos.get(xid)].concat(Array.from(hot).map((id) => pos.get(id)));
+    if (!back) back = view;
+    const v = fitView(info.offsetHeight + 98, pts);
+    setView(v.x, v.y, v.s, true);
+  }
+  function unfocus() {
+    focusX = null; hot = null; styled.sel = undefined; styled.nodeSel = undefined;
   }
 
   /* связь с темой другого семестра: маленькая галактика рядом с темой */
@@ -196,7 +275,7 @@ const MapView = (function () {
     if (jumping || (n === sem() && !target)) return;
     const swap = () => {
       S.ui.mapSem = n; lsSet('mapSem', String(n));
-      sel = null; look = null; back = null; touched = false; fitted = false;
+      sel = null; look = null; back = null; touched = false; fitted = false; focusX = null; tipFor = null;
       draw(); semUi(); drawInfo();
       const v = fitView(); setView(v.x, v.y, v.s, false);
       if (target && pos.has(target)) pick(target);
@@ -269,9 +348,14 @@ const MapView = (function () {
     return { l: Math.min.apply(null, xs), r: Math.max.apply(null, xs), t: Math.min.apply(null, ys), b: Math.max.apply(null, ys) };
   }
   /* общий план: названия разделов и все темы */
-  function fitView(under) {
+  function fitView(under, only) {
     const sz = size(), top = 240, bottom = under || 142;
     const availH = Math.max(160, sz.h - top - bottom), availW = Math.max(200, sz.w - 20);
+    if (only) { /* только эти точки: путь к экзамену */
+      const q = boxOf(only), c2 = { l: q.l - 170, r: q.r + 170, t: q.t - 150, b: q.b + 130 };
+      const s2 = Math.min(0.75, Math.max(NEAR, Math.min(availW / (c2.r - c2.l), availH / (c2.b - c2.t))));
+      return { s: s2, x: sz.w / 2 - (c2.l + c2.r) / 2 * s2, y: top + availH / 2 - (c2.t + c2.b) / 2 * s2 };
+    }
     const c = { l: -2050, r: 2050, t: TITLE_AT.chem.y - 150, b: TITLE_AT.math.y + 150 };
     pos.forEach((p) => { c.l = Math.min(c.l, p.x - 150); c.r = Math.max(c.r, p.x + 150); c.t = Math.min(c.t, p.y - 110); c.b = Math.max(c.b, p.y + 110); });
     exams.forEach((e) => { c.t = Math.min(c.t, e.p.y - 150); c.b = Math.max(c.b, e.p.y + 150); });
@@ -325,11 +409,12 @@ const MapView = (function () {
     const p = pos.get(id);
     if (!p) return;
     sel = id; look = null; touched = true; quick = false;
+    if (tipFor) { tipFor = null; drawWhy(); }
     const sz = size();
     const px = view.x + p.x * view.s, py = view.y + p.y * view.s;
     drawInfo();
     /* на общем плане уменьшаем карту так, чтобы темы помещались над подсказкой */
-    if (view.s < NEAR) {
+    if (view.s < NEAR && !focusX) {
       if (!back) back = view;
       const v = fitView(info.offsetHeight + 98);
       setView(v.x, v.y, v.s, true);
@@ -432,11 +517,17 @@ const MapView = (function () {
     /* толщина линий: перерисовка всей большой картинки, поэтому только когда карту отпустили */
     if (drift(styled.lines) || styled.sel !== sel) {
       styled.lines = s; styled.sel = sel;
+      svg.querySelectorAll('[data-r]').forEach((c) => {
+        c.setAttribute('r', Math.max(3.2, Number(c.getAttribute('data-r')) / s));
+        c.style.opacity = hot ? (hot.has(c.dataset.a) && hot.has(c.dataset.b) ? 1 : 0.1) : !sel || c.dataset.a === sel || c.dataset.b === sel ? 1 : 0.25;
+      });
       svg.querySelectorAll('[data-w]').forEach((p) => {
         p.style.strokeWidth = (Number(p.getAttribute('data-w')) / s) + 'px';
         const dash = p.getAttribute('data-dash');
         if (dash) p.style.strokeDasharray = dash.split(' ').map((n) => n / s).join(' ');
-        if (p.dataset.a) p.style.opacity = !sel || p.dataset.a === sel || p.dataset.b === sel ? 1 : 0.2;
+        if (!p.dataset.a) return;
+        if (hot) p.style.opacity = hot.has(p.dataset.a) && hot.has(p.dataset.b) ? (sel && p.dataset.a !== sel && p.dataset.b !== sel ? 0.55 : 1) : 0.07;
+        else p.style.opacity = !sel || p.dataset.a === sel || p.dataset.b === sel ? 1 : 0.2;
       });
     }
     if (styled.here !== here || drift(styled.band)) {
@@ -461,7 +552,11 @@ const MapView = (function () {
     const lifted = carry ? carry.id : null;
     if (styled.nodeSel !== sel || styled.lifted !== lifted) {
       styled.nodeSel = sel; styled.lifted = lifted;
+      world.classList.toggle('focus', !!hot);
+      nodes.querySelectorAll('.why').forEach((n) => n.classList.toggle('dim', !!hot && !(hot.has(n.dataset.a) && hot.has(n.dataset.b))));
+      nodes.querySelectorAll('.exnode').forEach((n) => n.classList.toggle('on', n.dataset.id === focusX));
       nodes.querySelectorAll('.node').forEach((n) => {
+        n.classList.toggle('hot', !!hot && hot.has(n.dataset.id));
         n.classList.toggle('sel', n.dataset.id === sel);
         n.classList.toggle('lifted', n.dataset.id === lifted);
         n.setAttribute('aria-pressed', String(n.dataset.id === sel));
@@ -477,12 +572,13 @@ const MapView = (function () {
     const say = carry && carry.hit ? 'Граница: раздел меняется в «Изменить тему»'
       : carry && t ? 'Двигаю: ' + t.title
       : t ? 'Смотрю на: ' + t.title
+      : focusX && S.topics.get(focusX) ? 'Путь к: ' + S.topics.get(focusX).title
       : here ? 'Ты здесь: ' + SEC[here].name
       : near ? 'Между разделами'
       : moving ? 'Режим передвижения'
       : S.topics.size ? 'Вся карта · приблизь, чтобы видеть названия' : 'Вся карта';
     if ($('place').textContent !== say) $('place').textContent = say;
-    const p = id ? pos.get(id) : null;
+    const p = id ? pos.get(id) : focusX ? pos.get(focusX) : null;
     drawEye(p ? { x: view.x + p.x * view.s, y: view.y + p.y * view.s } : null);
   }
 
@@ -582,9 +678,26 @@ const MapView = (function () {
   /* ---------- карточка выбранной темы и нижние кнопки ---------- */
   function drawInfo() {
     const t = sel ? S.topics.get(sel) : null;
-    info.hidden = !t;
+    const x = !t && focusX ? S.topics.get(focusX) : null;
+    info.hidden = !t && !x;
     info.replaceChildren();
     bars();
+    if (x) {
+      const list = Array.from(hot || []).map((id) => S.topics.get(id)).filter(Boolean);
+      const qs = examQs(x), got = qs.filter((q) => q.learned === true).length;
+      add(info, [
+        h('em', null, exWord(x) + ' · ' + SEC[x.section].name),
+        h('h2', null, x.title),
+        h('p', null, list.length ? 'Горят темы, нужные для его вопросов: ' + topicsWord(list.length) + '. Чем ярче звезда, тем больше по ней выучено.' : 'У вопросов пока не указаны темы, поэтому путь не построить.'),
+        h('p', null, 'Выучено вопросов: ' + got + ' из ' + qs.length),
+        h('a', { class: 'btn yellow small', href: '#topic-' + x.id }, 'Открыть ' + exWord(x).toLowerCase()),
+        h('button', { class: 'close', 'aria-label': 'Убрать путь', onclick: () => {
+          unfocus(); drawInfo();
+          if (back) { const v = back; back = null; setView(v.x, v.y, v.s, true); } else paint();
+        } }, '×')
+      ]);
+      return;
+    }
     if (!t) return;
     const near = linksOf(t.id);
     add(info, [
@@ -596,17 +709,18 @@ const MapView = (function () {
       h('a', { class: 'btn yellow small', href: '#topic-' + t.id }, 'Открыть тему'),
       h('button', { class: 'close', 'aria-label': 'Закрыть подсказку', onclick: () => {
         sel = null; drawInfo();
+        if (focusX) { paint(); return; }
         if (back) { const v = back; back = null; setView(v.x, v.y, v.s, true); } else paint();
       } }, '×')
     ]);
   }
   function bars() {
-    const showBar = !carry && !sel && (moving || (quick && trail.length > 0));
+    const showBar = !carry && !sel && !focusX && (moving || (quick && trail.length > 0));
     bar.hidden = !showBar;
     barText.textContent = moving ? 'Тяни тему на новое место. Пустое место двигает саму карту.' : 'Тема переехала. Место сохраняется.';
     undoBtn.textContent = moving ? 'Отменить' : 'Вернуть назад';
     undoBtn.disabled = !trail.length;
-    const plain = !showBar && !sel && !carry;
+    const plain = !showBar && !sel && !carry && !focusX;
     addBtn.hidden = !plain;
     moveBtn.hidden = !plain || !S.topics.size;
   }
@@ -658,6 +772,11 @@ const MapView = (function () {
     const n = nodeOf(carry.id);
     if (n) { n.style.left = to.x + 'px'; n.style.top = to.y + 'px'; }
     movePortals(carry.id);
+    moveWhy(carry.id);
+    svg.querySelectorAll('circle[data-a="' + carry.id + '"] animateMotion,circle[data-b="' + carry.id + '"] animateMotion').forEach((m) => {
+      const c = m.parentNode;
+      m.setAttribute('path', linkPath(endOf(c.dataset.a), endOf(c.dataset.b)));
+    });
     svg.querySelectorAll('path[data-a="' + carry.id + '"],path[data-b="' + carry.id + '"]').forEach((l) => {
       const a = l.dataset.a, b = l.dataset.b;
       if (S.topics.has(a) && S.topics.has(b) && pos.has(a) && pos.has(b)) l.setAttribute('d', linkPath(endOf(a), endOf(b)));
@@ -787,6 +906,11 @@ const MapView = (function () {
   };
   stage.addEventListener('pointerup', lift);
   stage.addEventListener('pointercancel', lift);
+  /* пояснение на линии закрывается нажатием мимо него */
+  stage.addEventListener('click', (e) => {
+    if (!tipFor || dragged || (e.target.closest && e.target.closest('.why'))) return;
+    tipFor = null; drawWhy();
+  });
   stage.addEventListener('contextmenu', (e) => e.preventDefault()); /* долгое нажатие не должно открывать меню */
   window.addEventListener('blur', () => { dropPress(); if (carry) release(false); });
   stage.addEventListener('wheel', (e) => {

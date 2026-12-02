@@ -131,6 +131,27 @@ body.panning .portal{animation-play-state:paused}
 .ccard p{font-size:13px;color:#BFA48E}
 .ccard .btn{align-self:stretch}
 @media (prefers-reduced-motion:reduce){.portal{animation:none}}
+/* яркость = выученность; путь к экзамену; пояснения на линиях */
+.node i{opacity:calc(.42 + .58 * var(--g,0))}
+.node.sel i,.node.lifted i{opacity:1}
+.node.lit i::before{content:'';position:absolute;left:50%;top:50%;width:calc(var(--dot) * 2.3);height:calc(var(--dot) * 2.3);transform:translate(-50%,-50%);clip-path:polygon(50% 0,53% 47%,100% 50%,53% 53%,50% 100%,47% 53%,0 50%,47% 47%);background:radial-gradient(circle,#FFFFFF 0,rgba(255,250,235,.9) 18%,rgba(255,240,210,0) 60%);pointer-events:none}
+.world.focus .node:not(.hot){opacity:.22}
+.world.focus .node.hot i{opacity:1;box-shadow:0 0 0 var(--r1) rgba(6,3,2,.9),0 0 0 calc(var(--r1) * 1.6) rgba(255,210,59,.85),0 0 calc(var(--dot) * 1.4) calc(var(--dot) * .3) var(--c)}
+.world.focus .node.hot span{visibility:visible}
+.world.focus .exnode:not(.on){opacity:.35}
+.world.focus .portal{opacity:.2}
+.exnode.on i{filter:drop-shadow(0 0 .5em #FFE27A)}
+.why{position:absolute;width:var(--hit);height:var(--hit);margin:calc(var(--hit) / -2) 0 0 calc(var(--hit) / -2);padding:0;border:0;background:transparent;cursor:pointer;visibility:hidden;z-index:1}
+.world.labels .why{visibility:visible}
+.why::before{content:'';position:absolute;left:50%;top:50%;width:calc(var(--dot) * .42);height:calc(var(--dot) * .42);transform:translate(-50%,-50%) rotate(45deg);border-radius:18%;background:#2A1A0E;border:calc(var(--r1) * .7) solid rgba(255,226,150,.75)}
+.why.bridge::before{background:#FFD23B;border-color:#FFF3C4;box-shadow:0 0 calc(var(--dot) * .5) rgba(255,200,80,.8)}
+.why[aria-expanded=true]::before{background:#FFE7A0;border-color:#FFFFFF}
+.why.dim{opacity:.15}
+.whytip{position:absolute;z-index:6;transform:translate(-50%,calc(-100% - var(--dot) * .5));width:max-content;max-width:15em;padding:.5em .7em;border-radius:.4em .9em .5em 1em;background:rgba(20,10,4,.96);border:calc(var(--r1) * .6) solid #FFD23B;color:var(--cream);font-size:var(--lab);line-height:1.3;pointer-events:none;box-shadow:0 .3em 1em rgba(0,0,0,.6)}
+.whytip.r{transform:translate(-88%,calc(-100% - var(--dot) * .5))}
+.whytip.l{transform:translate(-12%,calc(-100% - var(--dot) * .5))}
+.whytip b{display:block;font-size:.78em;color:#FFD23B;margin-bottom:.2em}
+.whytip span{display:block;font-size:.92em}
 </style>
 
 <div id="bg" class="waves" aria-hidden="true" hidden></div>

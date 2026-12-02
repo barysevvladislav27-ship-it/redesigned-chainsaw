@@ -37,6 +37,8 @@ with sync_playwright() as p:
         check('%d: exam is not counted as a topic node' % w, pg.locator('.node').count() == 18)
         if w == 390: pg.screenshot(path=str(root / 'check/exam-map.png'))
         ex.click(); pg.wait_for_timeout(1200)
+        check('%d: first tap shows path card' % w, 'Открыть экзамен' in pg.locator('#info').inner_text(), pg.locator('#info').inner_text()[:100])
+        pg.locator('#info a').click(); pg.wait_for_timeout(1200)
         check('%d: badge opens the exam page' % w, pg.evaluate('location.hash') == '#topic-c1examchem' and 'ЧТО УЖЕ ЕСТЬ' in pg.inner_text('body'))
         rows = pg.locator('.exq')
         check('%d: questions in number order with coverage' % w, rows.count() == 4 and rows.nth(0).inner_text().startswith('1.') and rows.nth(3).inner_text().startswith('40.') and 'конспекта нет' in rows.nth(3).inner_text())
