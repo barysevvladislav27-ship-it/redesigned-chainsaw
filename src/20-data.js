@@ -17,6 +17,7 @@ function normTopic(id, raw) {
     example: d.example === true,
     kind: d.kind === 'exam' ? 'exam' : 'topic',
     date: /^\d{4}-\d{2}-\d{2}$/.test(str(d.date)) ? d.date : '',
+    etype: d.etype === 'colloq' ? 'colloq' : '',
     sem: Number.isInteger(d.sem) && d.sem >= 1 && d.sem <= SEMS ? d.sem : 1,
     created: num(d.created)
   };
@@ -48,7 +49,8 @@ const examPos = (x) => (x.pos ? clampPos(x.section, x.pos) : homeOf(x.section));
 const inSem = (sem) => (t) => t.sem === sem;
 /* вопросы экзамена по порядку; у каждого: n, text, topics (где учить), cover: full | part | none, gap (чего нет) */
 function examQs(x) {
-  return itemsOf(x.id, 'question').sort((a, b) => (num(a.n) || 1e9) - (num(b.n) || 1e9) || byAge(a, b));
+  const k = (q) => (q.lvl === '45' ? 1e6 : 0) + (num(q.n) || 1e5);
+  return itemsOf(x.id, 'question').sort((a, b) => k(a) - k(b) || byAge(a, b));
 }
 function qTopics(q) {
   return (Array.isArray(q.topics) ? q.topics : []).map((id) => S.topics.get(id)).filter((t) => t && t.kind !== 'exam');

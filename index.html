@@ -196,7 +196,8 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .extext{margin:0;line-height:1.45;overflow-wrap:anywhere}
 .exq .chips{display:flex;flex-wrap:wrap;gap:6px}
 .exq .chip,.qcard .chip{font-size:12.5px;text-decoration:none}
-.wrapseg{flex-wrap:wrap}
+.wrapseg{flex-wrap:wrap;border-radius:24px}
+.wrapseg button{flex:1 0 auto;padding:0 12px;white-space:nowrap}
 .hero{isolation:isolate}
 .hero::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;background:repeating-linear-gradient(0deg,rgba(125,249,255,.13) 0 2px,transparent 2px 5px),linear-gradient(100deg,transparent 30%,rgba(181,140,255,.35) 45%,rgba(125,249,255,.45) 50%,rgba(255,122,217,.3) 55%,transparent 70%);background-size:100% 100%,260% 100%;mix-blend-mode:screen}
 .enter .hero::before{animation:holoScan 1.5s .1s ease-out both}
@@ -423,6 +424,8 @@ body:not(.on-wave)::before{content:'';position:fixed;left:50%;top:-260px;width:m
   .tside{flex:none;width:380px}
   .tside .block:first-child{padding-top:46px}
 }
+.lvl45{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;background:#FFD23B;color:#1F0C00;font-size:12px;font-weight:700}
+.qans{margin-top:4px;padding:12px 12px 4px;border-radius:10px;background:var(--bg);border:1px solid var(--accl);display:flex;flex-direction:column;gap:8px}
 </style>
 <style>
 #map{position:fixed;inset:0;z-index:2;overflow:hidden;color:var(--cream)}
@@ -685,6 +688,7 @@ function dateRu(iso) {
   const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(str(iso));
   return m ? m[3] + '.' + m[2] + '.' + m[1] : str(iso);
 }
+const exWord = (x, up) => (x && x.etype === 'colloq' ? (up ? 'КОЛЛОКВИУМ' : 'Коллоквиум') : (up ? 'ЭКЗАМЕН' : 'Экзамен'));
 function lsGet(k) { try { return localStorage.getItem('study:' + k); } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v === null) localStorage.removeItem('study:' + k); else localStorage.setItem('study:' + k, v); } catch (e) { /* только удобство */ } }
 
@@ -809,6 +813,7 @@ function normTopic(id, raw) {
     example: d.example === true,
     kind: d.kind === 'exam' ? 'exam' : 'topic',
     date: /^\d{4}-\d{2}-\d{2}$/.test(str(d.date)) ? d.date : '',
+    etype: d.etype === 'colloq' ? 'colloq' : '',
     sem: Number.isInteger(d.sem) && d.sem >= 1 && d.sem <= SEMS ? d.sem : 1,
     created: num(d.created)
   };
@@ -836,7 +841,8 @@ const homeOf = (sec) => CLUSTER[sec];
 const examPos = (x) => (x.pos ? clampPos(x.section, x.pos) : homeOf(x.section));
 const inSem = (sem) => (t) => t.sem === sem;
 function examQs(x) {
-  return itemsOf(x.id, 'question').sort((a, b) => (num(a.n) || 1e9) - (num(b.n) || 1e9) || byAge(a, b));
+  const k = (q) => (q.lvl === '45' ? 1e6 : 0) + (num(q.n) || 1e5);
+  return itemsOf(x.id, 'question').sort((a, b) => k(a) - k(b) || byAge(a, b));
 }
 function qTopics(q) {
   return (Array.isArray(q.topics) ? q.topics : []).map((id) => S.topics.get(id)).filter((t) => t && t.kind !== 'exam');
@@ -1268,10 +1274,10 @@ function homeExam() {
   const x = dated[0] || xs[0], c = examStats(x), d = daysTo(x.date);
   const big = d === null ? null : d === 0 ? 'сегодня' : d < 0 ? 'дата прошла' : null;
   return h('a', { class: 'hx', href: '#topic-' + x.id, style: '--c:' + SEC[x.section].color },
-    h('span', { class: 'hx-top' }, h('span', { class: 'exbadge' }, 'ЭКЗАМЕН'), h('b', null, SEC[x.section].name)),
+    h('span', { class: 'hx-top' }, h('span', { class: 'exbadge' }, exWord(x, true)), h('b', null, SEC[x.section].name)),
     d !== null && d > 0
       ? h('span', { class: 'hx-days' }, h('strong', null, String(d)), h('span', null, plural(d, 'день', 'дня', 'дней').replace(/^\d+ /, ''), h('br'), 'осталось'))
-      : h('span', { class: 'hx-days' }, h('span', null, big || 'Укажи дату экзамена — тут будет счётчик дней')),
+      : h('span', { class: 'hx-days' }, h('span', null, big || 'Укажи дату — тут будет счётчик дней')),
     c.q ? [coverBar(c), h('small', null, plural(c.q, 'вопрос', 'вопроса', 'вопросов') + ': ' + c.full + ' есть в конспектах, ' + c.part + ' частично, ' + c.none + ' нет')] : null);
 }
 function toRepeat() {
@@ -1587,7 +1593,7 @@ const MapView = (function () {
       const c = examStats(e.x);
       nodes.appendChild(h('button', { class: 'exnode', 'data-id': e.x.id, style: 'left:' + e.p.x + 'px;top:' + e.p.y + 'px', 'aria-label': e.x.title + '. Открыть экзамен',
         onclick: () => { if (!dragged && !noClick && !moving) go('topic-' + e.x.id); } },
-        h('i', { 'aria-hidden': 'true' }), h('b', null, 'ЭКЗАМЕН'), c.q ? h('small', null, 'в конспектах ' + c.full + ' из ' + c.q) : null));
+        h('i', { 'aria-hidden': 'true' }), h('b', null, exWord(e.x, true)), c.q ? h('small', null, 'в конспектах ' + c.full + ' из ' + c.q) : null));
     });
     drawPortals();
     semUi();
@@ -2359,7 +2365,7 @@ function defAnswer(d) {
 function topicPool(t) {
   const pool = [];
   itemsOf(t.id, 'def').filter((d) => str(d.text).trim() || str(d.sym).trim()).forEach((d) => pool.push({ tid: t.id, id: d.id, label: '! Определение дословно' + (d.red ? ' · выделено красным' : ''), prompt: str(d.term) || 'Определение', answer: defAnswer(d), hint: str(d.sym).trim() ? 'Можно ответить словами или символами.' : '', learned: d.learned === true }));
-  examQsFor(t.id).forEach((e) => pool.push({ tid: e.x.id, id: e.q.id, label: 'Вопрос к экзамену' + (e.q.n ? ' №' + e.q.n : ''), prompt: str(e.q.text), answer: str(e.q.answer), hint: 'Ответ ищи в «Главном» и в конспекте этой темы.', learned: e.q.learned === true }));
+  examQsFor(t.id).forEach((e) => pool.push({ tid: e.x.id, id: e.q.id, label: 'Вопрос: ' + exWord(e.x).toLowerCase() + (e.q.n ? ' №' + e.q.n : '') + (e.q.lvl === '45' ? ' · на 4–5' : ''), prompt: str(e.q.text), answer: str(e.q.answer), art: e.q.art, hint: str(e.q.answer) ? '' : 'Ответ ищи в «Главном» и в конспекте этой темы.', learned: e.q.learned === true }));
   itemsOf(t.id, 'question').forEach((q) => pool.push({ tid: t.id, id: q.id, label: 'Вопрос по теме', prompt: str(q.text), answer: str(q.answer), learned: q.learned === true }));
   return pool;
 }
@@ -2388,9 +2394,9 @@ function quizBox(key, pool, empty) {
   return h('div', { class: 'quiz' }, head,
     h('div', { class: 'qcard' },
       h('span', { class: 'meta' }, cur.label),
-      h('h3', { class: 'pre' }, cur.prompt),
+      h('h3', { class: 'pre' }, inlineText(cur.prompt)),
       st.reveal
-        ? [cur.answer ? h('p', { class: 'pre' }, cur.answer) : null, cur.hint || !cur.answer ? h('p', { class: 'sub' }, cur.hint || 'Ответа пока нет. Найди его в материалах темы и впиши.') : null, cur.links || null]
+        ? [cur.answer ? h('div', { class: 'nbody qans' }, noteBody({ text: cur.answer, art: cur.art })) : null, cur.hint || !cur.answer ? h('p', { class: 'sub' }, cur.hint || 'Ответа пока нет. Найди его в материалах темы и впиши.') : null, cur.links || null]
         : h('div', { class: 'bars', role: 'img', 'aria-label': 'Ответ скрыт' }, h('i'), h('i')),
       st.reveal
         ? h('div', { class: 'row' }, h('button', { class: 'btn yellow grow', onclick: () => mark(true) }, 'Знаю'), h('button', { class: 'btn line grow', onclick: () => mark(false) }, 'Ещё повторю'))
@@ -2467,8 +2473,8 @@ function topicDefs(t) {
           d.red ? h('span', { class: 'redtag' }, 'выделено красным в тетради') : null,
           !text ? h('p', { class: 'def-text none' }, 'Ещё не записано. Нажми «Изменить» и впиши слова преподавателя.')
             : hidden ? h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i'))
-            : [words ? h('p', { class: 'def-text pre' }, h('mark', null, words)) : null,
-               sym ? h('div', { class: 'def-sym' }, h('span', null, 'Символами:'), h('p', { class: 'def-text pre' }, h('mark', null, sym))) : null],
+            : [words ? h('p', { class: 'def-text pre' }, h('mark', null, inlineText(words))) : null,
+               sym ? h('div', { class: 'def-sym' }, h('span', null, 'Символами:'), h('p', { class: 'def-text pre' }, h('mark', null, inlineText(sym)))) : null],
           str(d.source) ? h('span', { class: 'meta' }, 'Откуда: ' + str(d.source)) : null,
           hidden ? null : thumbs(photoIds(d)),
           h('div', { class: 'row' },
@@ -2714,7 +2720,7 @@ function coverBar(c) {
 function examCard(x) {
   const c = examStats(x);
   return h('a', { class: 'excard', href: '#topic-' + x.id },
-    h('span', { class: 'exbadge' }, '★ ЭКЗАМЕН'),
+    h('span', { class: 'exbadge' }, '★ ' + exWord(x, true)),
     h('b', null, x.title),
     c.q ? [coverBar(c), h('small', null, 'Вопросов: ' + c.q + ' · с конспектом: ' + c.full + ' · частично: ' + c.part + ' · нет: ' + c.none)]
       : h('small', null, 'Вопросы ещё не добавлены'));
@@ -2724,28 +2730,37 @@ function examRow(x, q) {
   return h('article', { class: 'exq ' + cov, id: 'q-' + q.id },
     h('button', { class: 'tick', 'aria-pressed': String(learned), 'aria-label': learned ? 'Выучено. Снять отметку' : 'Отметить как выученный', onclick: () => patchItem(x.id, q.id, { learned: !learned }) }, h('i', null, learned ? '✓' : '')),
     h('div', { class: 'grow col', style: 'gap:7px;min-width:0' },
-      h('p', { class: 'extext' }, q.n ? h('b', null, q.n + '. ') : null, str(q.text)),
+      h('p', { class: 'extext' }, q.n ? h('b', null, (q.lvl === '45' ? '★' : '') + q.n + '. ') : null, inlineText(str(q.text))),
       h('div', { class: 'chips' },
+        q.lvl === '45' ? h('span', { class: 'lvl45' }, 'на 4–5') : null,
         h('span', { class: 'cov ' + cov }, COVER_NAME[cov]),
         ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))),
-      str(q.gap) ? h('p', { class: 'sub' }, str(q.gap)) : null));
+      str(q.gap) ? h('p', { class: 'sub' }, str(q.gap)) : null,
+      str(q.answer) ? h('button', { class: 'linkbtn', 'aria-expanded': String(!!S.ui.open['qa:' + q.id]), onclick: () => {
+        const was = !!S.ui.open['qa:' + q.id];
+        S.ui.open['qa:' + q.id] = !was; render();
+        const el = was ? $('q-' + q.id) : null;
+        if (el && el.getBoundingClientRect().top < 70) window.scrollBy(0, el.getBoundingClientRect().top - 80);
+      } }, S.ui.open['qa:' + q.id] ? 'Скрыть ответ' : 'Ответ') : null,
+      str(q.answer) && S.ui.open['qa:' + q.id] ? h('div', { class: 'nbody qans' }, noteBody({ text: q.answer, art: q.art })) : null));
 }
 function viewExamPage(x) {
   const qs = examQs(x), c = examStats(x), f = S.ui.examFilter;
-  const shown = qs.filter((q) => f === 'all' || (f === 'left' ? q.learned !== true : qCover(q) === f));
+  const shown = qs.filter((q) => f === 'all' || (f === 'left' ? q.learned !== true : f === 'l45' ? q.lvl === '45' : qCover(q) === f));
+  const has45 = qs.some((q) => q.lvl === '45');
   const pool = qs.map((q) => {
     const ts = qTopics(q);
     return {
-      tid: x.id, id: q.id, label: 'Вопрос ' + (q.n ? '№' + q.n : ''), prompt: str(q.text), answer: str(q.answer), learned: q.learned === true,
+      tid: x.id, id: q.id, label: 'Вопрос ' + (q.n ? '№' + q.n : '') + (q.lvl === '45' ? ' · на 4–5' : ''), prompt: str(q.text), answer: str(q.answer), art: q.art, learned: q.learned === true,
       hint: ts.length ? 'Где учить:' : 'Конспекта по этому вопросу пока нет.',
       links: ts.length ? h('div', { class: 'chips' }, ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))) : null
     };
   });
   return h('div', { class: 'page exam-page' },
-    hero({ back: 'map', label: 'Экзамен · ' + SEC[x.section].name, title: x.title,
+    hero({ back: 'map', label: exWord(x) + ' · ' + SEC[x.section].name, title: x.title,
       about: c.q ? 'Вопросов: ' + c.q + '. Выучено: ' + c.learned + '.' : 'Вопросы ещё не добавлены',
       progress: c.q ? { done: c.learned, total: c.q, label: 'выучено ' + c.learned + ' из ' + c.q } : null,
-      action: h('label', { class: 'exdate' }, 'Дата экзамена',
+      action: h('label', { class: 'exdate' }, x.etype === 'colloq' ? 'Дата коллоквиума' : 'Дата экзамена',
         h('input', { type: 'date', value: x.date, onchange: (e) => { const v = e.target.value; if (v !== x.date && (v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v))) updateTopic(x.id, { date: v }).then((ok) => { if (ok) toast(v ? 'Дата сохранена' : 'Дата убрана'); }); } })),
       right: c.q ? h('button', { class: 'btn line small', onclick: () => scrollToId('ex-check') }, 'Проверка') : null }),
     h('div', { class: 'wrap col', style: 'gap:6px' },
@@ -2757,7 +2772,7 @@ function viewExamPage(x) {
           h('span', { class: 'cov full' }, 'есть: ' + c.full), h('span', { class: 'cov part' }, 'частично: ' + c.part), h('span', { class: 'cov none' }, 'нет: ' + c.none))) : null,
       h('section', { class: 'block' },
         h('h2', { class: 'h2' }, 'ВОПРОСЫ'),
-        c.q ? segmented([['all', 'Все'], ['full', 'Есть'], ['part', 'Частично'], ['none', 'Нет'], ['left', 'Не выучены']], f, (v) => { S.ui.examFilter = v; render(); }, 'Какие вопросы показать', 'wrapseg') : null,
+        c.q ? segmented([['all', 'Все']].concat(has45 ? [['l45', 'На 4–5']] : [], [['full', 'Есть'], ['part', 'Частично'], ['none', 'Нет'], ['left', 'Не выучены']]), f, (v) => { S.ui.examFilter = v; render(); }, 'Какие вопросы показать', 'wrapseg') : null,
         c.q && !shown.length ? h('p', { class: 'sub' }, 'Таких вопросов нет.') : null,
         shown.map((q) => examRow(x, q)),
         h('button', { class: 'btn line', onclick: () => openBulk(x.id) }, 'Добавить вопросы списком')),
@@ -3147,7 +3162,7 @@ function backupData() {
   all.forEach((t) => { content[t.id] = S.content.get(t.id) || {}; });
   return {
     app: 'moya-ucheba', version: 1, saved: new Date().toISOString(),
-    topics: all.map((t) => ({ id: t.id, kind: t.kind === 'exam' ? 'exam' : undefined, section: t.section, title: t.title, about: t.about, slot: t.slot, pos: (t.kind === 'exam' ? t.pos : savedPos(t)) || undefined, links: t.links, steps: t.steps, created: t.created })),
+    topics: all.map((t) => ({ id: t.id, kind: t.kind === 'exam' ? 'exam' : undefined, etype: t.etype || undefined, date: t.date || undefined, sem: t.sem, section: t.section, title: t.title, about: t.about, slot: t.slot, pos: (t.kind === 'exam' ? t.pos : savedPos(t)) || undefined, links: t.links, steps: t.steps, created: t.created })),
     content: content
   };
 }
@@ -3174,7 +3189,7 @@ function backupText() {
     });
   });
   examList().forEach((x) => {
-    line('## Экзамен: ' + x.title, '');
+    line('## ' + exWord(x) + ': ' + x.title, '');
     examQs(x).forEach((q) => line((q.n ? q.n + '. ' : '- ') + str(q.text) + (qTopics(q).length ? ' (где учить: ' + qTopics(q).map((t) => t.title).join('; ') + ')' : ' (конспекта нет)')));
     line('');
   });
@@ -3196,9 +3211,11 @@ function readBackup(textValue) {
     const t = normTopic(r.id, r), links = {}, steps = {};
     for (const k in t.links) if (goodId(k) && t.links[k]) links[k] = { why: str(obj(t.links[k]).why) };
     STEPS.forEach((st) => { steps[st.key] = t.steps[st.key] === true; });
-    const topic = { section: t.section, title: t.title, about: t.about, slot: t.slot, links: links, steps: steps, example: false, created: t.created, updated: Date.now() };
+    const topic = { section: t.section, sem: t.sem, title: t.title, about: t.about, slot: t.slot, links: links, steps: steps, example: false, created: t.created, updated: Date.now() };
     if (t.pos) topic.pos = t.pos;
     if (t.kind === 'exam') topic.kind = 'exam';
+    if (t.etype) topic.etype = t.etype;
+    if (t.date) topic.date = t.date;
     return {
       id: r.id,
       topic: topic,

@@ -71,7 +71,8 @@
 .extext{margin:0;line-height:1.45;overflow-wrap:anywhere}
 .exq .chips{display:flex;flex-wrap:wrap;gap:6px}
 .exq .chip,.qcard .chip{font-size:12.5px;text-decoration:none}
-.wrapseg{flex-wrap:wrap}
+.wrapseg{flex-wrap:wrap;border-radius:24px}
+.wrapseg button{flex:1 0 auto;padding:0 12px;white-space:nowrap}
 .hero{isolation:isolate}
 .hero::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;opacity:0;background:repeating-linear-gradient(0deg,rgba(125,249,255,.13) 0 2px,transparent 2px 5px),linear-gradient(100deg,transparent 30%,rgba(181,140,255,.35) 45%,rgba(125,249,255,.45) 50%,rgba(255,122,217,.3) 55%,transparent 70%);background-size:100% 100%,260% 100%;mix-blend-mode:screen}
 .enter .hero::before{animation:holoScan 1.5s .1s ease-out both}
@@ -303,4 +304,6 @@ body:not(.on-wave)::before{content:'';position:fixed;left:50%;top:-260px;width:m
   .tside{flex:none;width:380px}
   .tside .block:first-child{padding-top:46px}
 }
+.lvl45{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;background:#FFD23B;color:#1F0C00;font-size:12px;font-weight:700}
+.qans{margin-top:4px;padding:12px 12px 4px;border-radius:10px;background:var(--bg);border:1px solid var(--accl);display:flex;flex-direction:column;gap:8px}
 </style>

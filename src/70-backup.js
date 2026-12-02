@@ -12,7 +12,7 @@ function backupData() {
   all.forEach((t) => { content[t.id] = S.content.get(t.id) || {}; });
   return {
     app: 'moya-ucheba', version: 1, saved: new Date().toISOString(),
-    topics: all.map((t) => ({ id: t.id, kind: t.kind === 'exam' ? 'exam' : undefined, section: t.section, title: t.title, about: t.about, slot: t.slot, pos: (t.kind === 'exam' ? t.pos : savedPos(t)) || undefined, links: t.links, steps: t.steps, created: t.created })),
+    topics: all.map((t) => ({ id: t.id, kind: t.kind === 'exam' ? 'exam' : undefined, etype: t.etype || undefined, date: t.date || undefined, sem: t.sem, section: t.section, title: t.title, about: t.about, slot: t.slot, pos: (t.kind === 'exam' ? t.pos : savedPos(t)) || undefined, links: t.links, steps: t.steps, created: t.created })),
     content: content
   };
 }
@@ -39,7 +39,7 @@ function backupText() {
     });
   });
   examList().forEach((x) => {
-    line('## Экзамен: ' + x.title, '');
+    line('## ' + exWord(x) + ': ' + x.title, '');
     examQs(x).forEach((q) => line((q.n ? q.n + '. ' : '- ') + str(q.text) + (qTopics(q).length ? ' (где учить: ' + qTopics(q).map((t) => t.title).join('; ') + ')' : ' (конспекта нет)')));
     line('');
   });
@@ -62,9 +62,11 @@ function readBackup(textValue) {
     const t = normTopic(r.id, r), links = {}, steps = {};
     for (const k in t.links) if (goodId(k) && t.links[k]) links[k] = { why: str(obj(t.links[k]).why) };
     STEPS.forEach((st) => { steps[st.key] = t.steps[st.key] === true; });
-    const topic = { section: t.section, title: t.title, about: t.about, slot: t.slot, links: links, steps: steps, example: false, created: t.created, updated: Date.now() };
+    const topic = { section: t.section, sem: t.sem, title: t.title, about: t.about, slot: t.slot, links: links, steps: steps, example: false, created: t.created, updated: Date.now() };
     if (t.pos) topic.pos = t.pos;
     if (t.kind === 'exam') topic.kind = 'exam';
+    if (t.etype) topic.etype = t.etype;
+    if (t.date) topic.date = t.date;
     return {
       id: r.id,
       topic: topic,

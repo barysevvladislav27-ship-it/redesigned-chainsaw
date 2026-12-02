@@ -81,7 +81,7 @@ function defAnswer(d) {
 function topicPool(t) {
   const pool = [];
   itemsOf(t.id, 'def').filter((d) => str(d.text).trim() || str(d.sym).trim()).forEach((d) => pool.push({ tid: t.id, id: d.id, label: '! Определение дословно' + (d.red ? ' · выделено красным' : ''), prompt: str(d.term) || 'Определение', answer: defAnswer(d), hint: str(d.sym).trim() ? 'Можно ответить словами или символами.' : '', learned: d.learned === true }));
-  examQsFor(t.id).forEach((e) => pool.push({ tid: e.x.id, id: e.q.id, label: 'Вопрос к экзамену' + (e.q.n ? ' №' + e.q.n : ''), prompt: str(e.q.text), answer: str(e.q.answer), hint: 'Ответ ищи в «Главном» и в конспекте этой темы.', learned: e.q.learned === true }));
+  examQsFor(t.id).forEach((e) => pool.push({ tid: e.x.id, id: e.q.id, label: 'Вопрос: ' + exWord(e.x).toLowerCase() + (e.q.n ? ' №' + e.q.n : '') + (e.q.lvl === '45' ? ' · на 4–5' : ''), prompt: str(e.q.text), answer: str(e.q.answer), art: e.q.art, hint: str(e.q.answer) ? '' : 'Ответ ищи в «Главном» и в конспекте этой темы.', learned: e.q.learned === true }));
   itemsOf(t.id, 'question').forEach((q) => pool.push({ tid: t.id, id: q.id, label: 'Вопрос по теме', prompt: str(q.text), answer: str(q.answer), learned: q.learned === true }));
   return pool;
 }
@@ -111,9 +111,9 @@ function quizBox(key, pool, empty) {
   return h('div', { class: 'quiz' }, head,
     h('div', { class: 'qcard' },
       h('span', { class: 'meta' }, cur.label),
-      h('h3', { class: 'pre' }, cur.prompt),
+      h('h3', { class: 'pre' }, inlineText(cur.prompt)),
       st.reveal
-        ? [cur.answer ? h('p', { class: 'pre' }, cur.answer) : null, cur.hint || !cur.answer ? h('p', { class: 'sub' }, cur.hint || 'Ответа пока нет. Найди его в материалах темы и впиши.') : null, cur.links || null]
+        ? [cur.answer ? h('div', { class: 'nbody qans' }, noteBody({ text: cur.answer, art: cur.art })) : null, cur.hint || !cur.answer ? h('p', { class: 'sub' }, cur.hint || 'Ответа пока нет. Найди его в материалах темы и впиши.') : null, cur.links || null]
         : h('div', { class: 'bars', role: 'img', 'aria-label': 'Ответ скрыт' }, h('i'), h('i')),
       st.reveal
         ? h('div', { class: 'row' }, h('button', { class: 'btn yellow grow', onclick: () => mark(true) }, 'Знаю'), h('button', { class: 'btn line grow', onclick: () => mark(false) }, 'Ещё повторю'))
@@ -191,8 +191,8 @@ function topicDefs(t) {
           d.red ? h('span', { class: 'redtag' }, 'выделено красным в тетради') : null,
           !text ? h('p', { class: 'def-text none' }, 'Ещё не записано. Нажми «Изменить» и впиши слова преподавателя.')
             : hidden ? h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i'))
-            : [words ? h('p', { class: 'def-text pre' }, h('mark', null, words)) : null,
-               sym ? h('div', { class: 'def-sym' }, h('span', null, 'Символами:'), h('p', { class: 'def-text pre' }, h('mark', null, sym))) : null],
+            : [words ? h('p', { class: 'def-text pre' }, h('mark', null, inlineText(words))) : null,
+               sym ? h('div', { class: 'def-sym' }, h('span', null, 'Символами:'), h('p', { class: 'def-text pre' }, h('mark', null, inlineText(sym)))) : null],
           str(d.source) ? h('span', { class: 'meta' }, 'Откуда: ' + str(d.source)) : null,
           hidden ? null : thumbs(photoIds(d)),
           h('div', { class: 'row' },
@@ -449,7 +449,7 @@ function coverBar(c) {
 function examCard(x) {
   const c = examStats(x);
   return h('a', { class: 'excard', href: '#topic-' + x.id },
-    h('span', { class: 'exbadge' }, '★ ЭКЗАМЕН'),
+    h('span', { class: 'exbadge' }, '★ ' + exWord(x, true)),
     h('b', null, x.title),
     c.q ? [coverBar(c), h('small', null, 'Вопросов: ' + c.q + ' · с конспектом: ' + c.full + ' · частично: ' + c.part + ' · нет: ' + c.none)]
       : h('small', null, 'Вопросы ещё не добавлены'));
@@ -459,28 +459,37 @@ function examRow(x, q) {
   return h('article', { class: 'exq ' + cov, id: 'q-' + q.id },
     h('button', { class: 'tick', 'aria-pressed': String(learned), 'aria-label': learned ? 'Выучено. Снять отметку' : 'Отметить как выученный', onclick: () => patchItem(x.id, q.id, { learned: !learned }) }, h('i', null, learned ? '✓' : '')),
     h('div', { class: 'grow col', style: 'gap:7px;min-width:0' },
-      h('p', { class: 'extext' }, q.n ? h('b', null, q.n + '. ') : null, str(q.text)),
+      h('p', { class: 'extext' }, q.n ? h('b', null, (q.lvl === '45' ? '★' : '') + q.n + '. ') : null, inlineText(str(q.text))),
       h('div', { class: 'chips' },
+        q.lvl === '45' ? h('span', { class: 'lvl45' }, 'на 4–5') : null,
         h('span', { class: 'cov ' + cov }, COVER_NAME[cov]),
         ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))),
-      str(q.gap) ? h('p', { class: 'sub' }, str(q.gap)) : null));
+      str(q.gap) ? h('p', { class: 'sub' }, str(q.gap)) : null,
+      str(q.answer) ? h('button', { class: 'linkbtn', 'aria-expanded': String(!!S.ui.open['qa:' + q.id]), onclick: () => {
+        const was = !!S.ui.open['qa:' + q.id];
+        S.ui.open['qa:' + q.id] = !was; render();
+        const el = was ? $('q-' + q.id) : null;
+        if (el && el.getBoundingClientRect().top < 70) window.scrollBy(0, el.getBoundingClientRect().top - 80);
+      } }, S.ui.open['qa:' + q.id] ? 'Скрыть ответ' : 'Ответ') : null,
+      str(q.answer) && S.ui.open['qa:' + q.id] ? h('div', { class: 'nbody qans' }, noteBody({ text: q.answer, art: q.art })) : null));
 }
 function viewExamPage(x) {
   const qs = examQs(x), c = examStats(x), f = S.ui.examFilter;
-  const shown = qs.filter((q) => f === 'all' || (f === 'left' ? q.learned !== true : qCover(q) === f));
+  const shown = qs.filter((q) => f === 'all' || (f === 'left' ? q.learned !== true : f === 'l45' ? q.lvl === '45' : qCover(q) === f));
+  const has45 = qs.some((q) => q.lvl === '45');
   const pool = qs.map((q) => {
     const ts = qTopics(q);
     return {
-      tid: x.id, id: q.id, label: 'Вопрос ' + (q.n ? '№' + q.n : ''), prompt: str(q.text), answer: str(q.answer), learned: q.learned === true,
+      tid: x.id, id: q.id, label: 'Вопрос ' + (q.n ? '№' + q.n : '') + (q.lvl === '45' ? ' · на 4–5' : ''), prompt: str(q.text), answer: str(q.answer), art: q.art, learned: q.learned === true,
       hint: ts.length ? 'Где учить:' : 'Конспекта по этому вопросу пока нет.',
       links: ts.length ? h('div', { class: 'chips' }, ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))) : null
     };
   });
   return h('div', { class: 'page exam-page' },
-    hero({ back: 'map', label: 'Экзамен · ' + SEC[x.section].name, title: x.title,
+    hero({ back: 'map', label: exWord(x) + ' · ' + SEC[x.section].name, title: x.title,
       about: c.q ? 'Вопросов: ' + c.q + '. Выучено: ' + c.learned + '.' : 'Вопросы ещё не добавлены',
       progress: c.q ? { done: c.learned, total: c.q, label: 'выучено ' + c.learned + ' из ' + c.q } : null,
-      action: h('label', { class: 'exdate' }, 'Дата экзамена',
+      action: h('label', { class: 'exdate' }, x.etype === 'colloq' ? 'Дата коллоквиума' : 'Дата экзамена',
         h('input', { type: 'date', value: x.date, onchange: (e) => { const v = e.target.value; if (v !== x.date && (v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v))) updateTopic(x.id, { date: v }).then((ok) => { if (ok) toast(v ? 'Дата сохранена' : 'Дата убрана'); }); } })),
       right: c.q ? h('button', { class: 'btn line small', onclick: () => scrollToId('ex-check') }, 'Проверка') : null }),
     h('div', { class: 'wrap col', style: 'gap:6px' },
@@ -492,7 +501,7 @@ function viewExamPage(x) {
           h('span', { class: 'cov full' }, 'есть: ' + c.full), h('span', { class: 'cov part' }, 'частично: ' + c.part), h('span', { class: 'cov none' }, 'нет: ' + c.none))) : null,
       h('section', { class: 'block' },
         h('h2', { class: 'h2' }, 'ВОПРОСЫ'),
-        c.q ? segmented([['all', 'Все'], ['full', 'Есть'], ['part', 'Частично'], ['none', 'Нет'], ['left', 'Не выучены']], f, (v) => { S.ui.examFilter = v; render(); }, 'Какие вопросы показать', 'wrapseg') : null,
+        c.q ? segmented([['all', 'Все']].concat(has45 ? [['l45', 'На 4–5']] : [], [['full', 'Есть'], ['part', 'Частично'], ['none', 'Нет'], ['left', 'Не выучены']]), f, (v) => { S.ui.examFilter = v; render(); }, 'Какие вопросы показать', 'wrapseg') : null,
         c.q && !shown.length ? h('p', { class: 'sub' }, 'Таких вопросов нет.') : null,
         shown.map((q) => examRow(x, q)),
         h('button', { class: 'btn line', onclick: () => openBulk(x.id) }, 'Добавить вопросы списком')),

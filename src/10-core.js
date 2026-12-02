@@ -59,6 +59,7 @@ function dateRu(iso) {
   const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(str(iso));
   return m ? m[3] + '.' + m[2] + '.' + m[1] : str(iso);
 }
+const exWord = (x, up) => (x && x.etype === 'colloq' ? (up ? 'КОЛЛОКВИУМ' : 'Коллоквиум') : (up ? 'ЭКЗАМЕН' : 'Экзамен'));
 function lsGet(k) { try { return localStorage.getItem('study:' + k); } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v === null) localStorage.removeItem('study:' + k); else localStorage.setItem('study:' + k, v); } catch (e) { /* только удобство */ } }
 

@@ -90,10 +90,10 @@ function homeExam() {
   const x = dated[0] || xs[0], c = examStats(x), d = daysTo(x.date);
   const big = d === null ? null : d === 0 ? 'сегодня' : d < 0 ? 'дата прошла' : null;
   return h('a', { class: 'hx', href: '#topic-' + x.id, style: '--c:' + SEC[x.section].color },
-    h('span', { class: 'hx-top' }, h('span', { class: 'exbadge' }, 'ЭКЗАМЕН'), h('b', null, SEC[x.section].name)),
+    h('span', { class: 'hx-top' }, h('span', { class: 'exbadge' }, exWord(x, true)), h('b', null, SEC[x.section].name)),
     d !== null && d > 0
       ? h('span', { class: 'hx-days' }, h('strong', null, String(d)), h('span', null, plural(d, 'день', 'дня', 'дней').replace(/^\d+ /, ''), h('br'), 'осталось'))
-      : h('span', { class: 'hx-days' }, h('span', null, big || 'Укажи дату экзамена — тут будет счётчик дней')),
+      : h('span', { class: 'hx-days' }, h('span', null, big || 'Укажи дату — тут будет счётчик дней')),
     c.q ? [coverBar(c), h('small', null, plural(c.q, 'вопрос', 'вопроса', 'вопросов') + ': ' + c.full + ' есть в конспектах, ' + c.part + ' частично, ' + c.none + ' нет')] : null);
 }
 function toRepeat() {

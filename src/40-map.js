@@ -140,7 +140,7 @@ const MapView = (function () {
       const c = examStats(e.x);
       nodes.appendChild(h('button', { class: 'exnode', 'data-id': e.x.id, style: 'left:' + e.p.x + 'px;top:' + e.p.y + 'px', 'aria-label': e.x.title + '. Открыть экзамен',
         onclick: () => { if (!dragged && !noClick && !moving) go('topic-' + e.x.id); } },
-        h('i', { 'aria-hidden': 'true' }), h('b', null, 'ЭКЗАМЕН'), c.q ? h('small', null, 'в конспектах ' + c.full + ' из ' + c.q) : null));
+        h('i', { 'aria-hidden': 'true' }), h('b', null, exWord(e.x, true)), c.q ? h('small', null, 'в конспектах ' + c.full + ' из ' + c.q) : null));
     });
     drawPortals();
     semUi();
