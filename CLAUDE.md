@@ -43,16 +43,16 @@ cp src/dist-github/index.html index.html
 
 `tools/tests/*.py` — Playwright (Chromium уже стоит). Они писались под рабочую папку с таким видом: `app/` (= `src/`), `check/` (тесты, `fake_supabase.js`, папки сервера `check/srv`, `check/srv3`), `lec2/`, `lec3/` (скрипты пакетов). Перед запуском разложи файлы так же или поправь пути в начале теста. `fig_test.py` собирает тестовую страницу с поддельной базой в `check/srv/index.html`; для тестов пакетов её копируют в `check/srv3/` вместе с `imports/*.bin`.
 
-Основные: `app_test`, `sem_test`, `move_zoom_test`, `anchor_test`, `exam_test`, `gh_test`, `pack_test_m`, `pack_test_p`, `home_ex_test`, `map_new_test`, `repeat_test`.
+Основные: `app_test`, `sem_test`, `move_zoom_test`, `anchor_test`, `exam_test`, `gh_test`, `pack_test_m`, `pack_test_p`, `home_ex_test`, `map_new_test`, `repeat_test`, `pack_test_m2`.
 
-Ключи пакетов `l1` и `m1` записаны в `sem_test`; `exam_test` берёт `lec1/pack-preview.json` (это расшифрованный `l1.bin`), `pack_test_m` — `lec2/build.log` (`LINK_KEY …`) и `lec2/topics/index.json` (`{id: {figs: […]}}`). Для `pack_test_p` пакет физики можно собрать заново во временной копии `tools/lectures/phys` (сначала `make_art.py` в созданную папку `art/`, потом `build_phys.py <папка srv3>`), вывод скрипта сохранить в `lec3/build.log`. В репозиторий это не класть. Перед пушем все должны проходить.
+Ключи пакетов `l1` и `m1` записаны в `sem_test`; `exam_test` берёт `lec1/pack-preview.json` (это расшифрованный `l1.bin`), `pack_test_m` — `lec2/build.log` (`LINK_KEY …`) и `lec2/topics/index.json` (`{id: {figs: […]}}`). Для `pack_test_p` пакет физики можно собрать заново во временной копии `tools/lectures/phys` (сначала `make_art.py` в созданную папку `art/`, потом `build_phys.py <папка srv3>`), вывод скрипта сохранить в `lec3/build.log`. `pack_test_m2` берёт `lec4/build.log` и `lec4/topics/index.json` — их даёт `math2/build_import.py`/`assemble.py` (папка расшифровок = `lec4`). В репозиторий это не класть. Перед пушем все должны проходить.
 
 ## Пакеты тем (контент из лекций)
 
 - Пакет — зашифрованная копия записей `imports/<имя>.bin` (AES-GCM, первые 12 байт — IV). Ключ только в ссылке `#import=<имя>:<ключ>`, которую получает хозяин; на сайте он нажимает «Добавить».
-- Есть пакеты: `l1` (химия), `m1` (математика), `p1` (физика: 17 тем, коллоквиумы «Механика» и «Электричество»).
-- Скрипты: `tools/lectures/` (химия, математика), `tools/lectures/phys/` (физика: `build_phys.py`, тексты тем, вопросы, `make_art.py` для схем).
-- `build_phys.py` хранит ключ в `key.bin` рядом с собой. Если файла нет, он создаст новый ключ, и старая ссылка перестанет подходить к новому пакету. `key.bin` никогда не коммитить.
+- Есть пакеты: `l1` (химия), `m1` (математика, листы тетради 75–105), `m2` (математика, листы 106–144: производная, теоремы о среднем, Лопиталь, экстремумы, выпуклость, асимптоты — 8 тем), `p1` (физика: 17 тем, коллоквиумы «Механика» и «Электричество»).
+- Скрипты: `tools/lectures/` (химия, математика), `tools/lectures/math2/` (пакет `m2`: `assemble.py` режет расшифровки страниц на темы, `content.py` — обязательные определения, «Главное», связи, `build_import.py <папка расшифровок> <репозиторий>`), `tools/lectures/phys/` (физика: `build_phys.py`, тексты тем, вопросы, `make_art.py` для схем).
+- `build_phys.py` и `math2/build_import.py` хранят ключ в `key.bin` рядом с собой. Если файла нет, он создаст новый ключ, и старая ссылка перестанет подходить к новому пакету. `key.bin` никогда не коммитить.
 
 ## Решения по дизайну (не менять без просьбы)
 
