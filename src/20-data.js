@@ -38,7 +38,7 @@ function topicList(section) {
 function examList(section) {
   return Array.from(S.topics.values()).filter((t) => t.kind === 'exam' && (!section || t.section === section)).sort(byAge);
 }
-const EXAM_AT = { chem: { x: 0, y: -1250 }, math: { x: -620, y: 1250 }, phys: { x: 620, y: 1250 } };
+const EXAM_AT = { chem: { x: 0, y: -1250 }, math: { x: -1000, y: 1150 }, phys: { x: 1000, y: 1150 } };
 const examPos = (x) => x.pos || EXAM_AT[x.section];
 /* вопросы экзамена по порядку; у каждого: n, text, topics (где учить), cover: full | part | none, gap (чего нет) */
 function examQs(x) {
@@ -97,9 +97,9 @@ function nextSlot(section) {
 
 /* ---------- где стоят темы на карте ---------- */
 /* отсчёт идёт от точки, где сходятся три раздела: химия выше, математика ниже слева, физика ниже справа */
-const HOME = { chem: { x: 0, y: -640 }, math: { x: -620, y: 640 }, phys: { x: 620, y: 640 } };
-const TITLE_AT = { chem: { x: 0, y: -1060 }, math: { x: -620, y: 1060 }, phys: { x: 620, y: 1060 } };
-const CELL_W = 260, CELL_H = 180, FAR = 6000, EDGE_GAP_X = 150, EDGE_GAP_Y = 130;
+const HOME = { chem: { x: 0, y: -1250 }, math: { x: -1000, y: 1150 }, phys: { x: 1000, y: 1150 } };
+const TITLE_AT = { chem: { x: 0, y: -2150 }, math: { x: -1000, y: 2050 }, phys: { x: 1000, y: 2050 } };
+const CELL_W = 380, CELL_H = 270, FAR = 7000, EDGE_GAP_X = 260, EDGE_GAP_Y = 260;
 
 function normPos(v) {
   const p = obj(v);
@@ -144,8 +144,9 @@ function findSpot(sec, center, taken, from, jitter) {
     const p = { x: Math.round(center.x + c[0] * CELL_W + jitter.x), y: Math.round(center.y + c[1] * CELL_H + jitter.y) };
     const q = clampPos(sec, p);
     if (q.x !== p.x || q.y !== p.y) continue;
-    if (Math.abs(p.x - title.x) < 390 && Math.abs(p.y - title.y) < 130) continue;
-    if (taken.some((o) => Math.abs(o.x - p.x) < 200 && Math.abs(o.y - p.y) < 130)) continue;
+    if (Math.abs(p.x - title.x) < 520 && Math.abs(p.y - title.y) < 200) continue;
+    if (Math.abs(p.x - EXAM_AT[sec].x) < 300 && Math.abs(p.y - EXAM_AT[sec].y) < 190) continue;
+    if (taken.some((o) => Math.abs(o.x - p.x) < 300 && Math.abs(o.y - p.y) < 200)) continue;
     return p;
   }
   return clampPos(sec, center);
@@ -345,7 +346,7 @@ function render() {
   if (sec) document.body.dataset.sec = sec; else delete document.body.dataset.sec;
   document.body.classList.toggle('on-wave', wave);
   document.body.classList.toggle('locked', r.view === 'map' || $('layers').childElementCount > 0);
-  $('bg').hidden = !wave;
+  $('bg').hidden = true;
   $('map').hidden = r.view !== 'map';
   $('app').hidden = r.view === 'map';
   ['home', 'map', 'exam'].forEach((v) => {

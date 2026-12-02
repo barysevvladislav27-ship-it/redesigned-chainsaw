@@ -163,7 +163,6 @@ function maybeImport() {
 }
 
 /* ---------- запуск ---------- */
-waves($('bg'), 960, [[270, 65, '#F25C00'], [410, -75, '#A63700'], [540, 70, '#481600'], [650, -60, '#080402']]);
 document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href^="#"]');
   if (!a || e.defaultPrevented) return;

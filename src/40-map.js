@@ -2,11 +2,9 @@
 /* ---------- карта тем ---------- */
 const MapView = (function () {
   const NS = 'http://www.w3.org/2000/svg';
-  const NEAR = 0.42;   /* с этого масштаба видны названия тем */
+  const NEAR = 0.3;    /* с этого масштаба видны названия тем */
   const HOLD = 450;    /* сколько держать палец на теме, чтобы взять её */
-  const TINT = { chem: '#3B0A1C', math: '#2D2305', phys: '#3F1702' };
-  const FILL = [[0, 0.94], [0.5, 0.9], [0.74, 0.64], [1, 0]];
-  const EDGE = [[0, 1], [0.62, 0.95], [1, 0]];
+  const NEB = { chem: ['#FF8A0A', '#FF4A12'], math: ['#A98BFF', '#6C46FF'], phys: ['#2ED3B7', '#14907E'] };
   const stage = $('stage'), world = $('world'), svg = $('mapsvg'), nodes = $('mapnodes'), beam = $('beam'), eye = $('eye'), iris = $('iris'), info = $('info');
   const bar = $('movebar'), barText = $('movetext'), undoBtn = $('moveundo'), moveBtn = $('movebtn'), addBtn = $('mapadd');
   let view = { x: 0, y: 0, s: 0.3 };
@@ -65,76 +63,30 @@ const MapView = (function () {
     stops.forEach((s) => g.appendChild(sv('stop', { offset: s[0], 'stop-color': color, 'stop-opacity': s[1] })));
     return g;
   }
-  /* граффити без слов: пятна, стрелки, росчерки */
-  const DOODLE = {
-    arrow: 'M0 0 C90 -140 260 -150 330 -10 M330 -10 L262 -42 M330 -10 L348 -84',
-    zig: 'M0 0 L70 -90 L110 10 L180 -80 L215 20 L290 -60',
-    cross: 'M-55 -55 L55 55 M55 -60 L-50 55',
-    loops: 'M0 0 c60 -90 150 -40 90 20 c-60 60 -150 -30 -40 -80 c130 -60 230 60 120 120'
-  };
-  const DECOR = [
-    ['chem', 'splat', -880, -420, 54], ['chem', 'arrow', 520, -1290, 1], ['chem', 'zig', -1250, -1180, 1], ['chem', 'loops', 880, -520, 1], ['ink', 'splat', 1500, -1180, 70], ['chem', 'cross', -1700, -520, 1],
-    ['math', 'splat', -1230, 340, 42], ['math', 'cross', -1280, 1120, 1], ['math', 'loops', -420, 1420, 1.2], ['math', 'arrow', -1850, 760, 1], ['ink', 'splat', -900, 1750, 56],
-    ['phys', 'zig', 960, 400, 1], ['phys', 'splat', 260, 1380, 46], ['phys', 'arrow', 1180, 1290, 1], ['phys', 'cross', 1720, 600, 1], ['ink', 'splat', 880, 1780, 50],
-    /* мелкие вблизи тем: видно, что карта движется, даже когда приблизился */
-    ['chem', 'zig', -560, -740, 0.6], ['chem', 'splat', 420, -320, 24], ['chem', 'cross', 310, -880, 0.55],
-    ['math', 'splat', -300, 330, 22], ['math', 'zig', -1080, 900, 0.6], ['math', 'cross', -390, 880, 0.55],
-    ['phys', 'loops', 350, 870, 0.65], ['phys', 'splat', 1030, 820, 24], ['phys', 'arrow', 420, 300, 0.55]
-  ];
-  function drawDecor() {
-    const g = sv('g', {});
-    DECOR.forEach((d) => {
-      const color = d[0] === 'ink' ? '#140802' : SEC[d[0]].color;
-      if (d[1] === 'splat') {
-        const x = d[2], y = d[3], r = d[4], dots = sv('g', { fill: color, opacity: d[0] === 'ink' ? 0.5 : 0.2 });
-        [[0, 0, 1], [1.4, -0.95, 0.38], [-1.3, 1.15, 0.26], [1.65, 0.7, 0.16], [-0.25, -1.7, 0.14], [2.15, -1.55, 0.1]].forEach((q) => dots.appendChild(sv('circle', { cx: x + q[0] * r, cy: y + q[1] * r, r: q[2] * r })));
-        g.appendChild(dots);
-      } else {
-        g.appendChild(sv('path', { d: DOODLE[d[1]], transform: 'translate(' + d[2] + ' ' + d[3] + ') scale(' + d[4] + ')', fill: 'none', stroke: color, 'stroke-width': 17, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.22 }));
-      }
-    });
-    svg.appendChild(g);
-  }
+  /* туманность раздела: несколько мягких облаков вокруг его тем */
   function drawGround() {
-    let far = 2500;
-    pos.forEach((p) => { far = Math.max(far, Math.hypot(p.x, p.y) + 900); });
-    const R = Math.round(far);
     const defs = sv('defs', {});
-    SEC_IDS.forEach((k) => { defs.appendChild(fade('mf-' + k, TINT[k], R, FILL)); defs.appendChild(fade('ms-' + k, SEC[k].color, R, EDGE)); });
-    defs.appendChild(fade('ms-dark', '#140802', R, EDGE));
-    defs.appendChild(fade('ms-cream', '#FFF4E0', R, EDGE));
     svg.appendChild(defs);
-
-    const across = (a, b, dy) => sample(a, b, (x) => [x, edgeY(x) + dy]);
-    const down = (a, b, dx) => sample(a, b, (y) => [edgeX(y) + dx, y]);
-    const stem = down(joint.y, R, 0);
-    const shape = {
-      chem: pathOf(across(-R, R, 0)) + ' L' + R + ' ' + -R + ' L' + -R + ' ' + -R + ' Z',
-      math: pathOf(across(-R, joint.x, 0).concat(stem)) + ' L' + -R + ' ' + R + ' Z',
-      phys: pathOf(stem.slice().reverse().concat(across(joint.x, R, 0))) + ' L' + R + ' ' + R + ' Z'
-    };
-    SEC_IDS.forEach((k) => svg.appendChild(sv('path', { d: shape[k], fill: 'url(#mf-' + k + ')' })));
-    drawDecor();
-    /* у каждого раздела своя цветная полоса вдоль границы */
-    const band = {
-      chem: pathOf(across(-R, R, -34)),
-      math: pathOf(across(-R, joint.x - 34, 34).concat(down(joint.y + 34, R, -34))),
-      phys: pathOf(across(R, joint.x + 34, 34).concat(down(joint.y + 34, R, 34)))
-    };
-    SEC_IDS.forEach((k) => svg.appendChild(sv('path', { d: band[k], fill: 'none', stroke: 'url(#ms-' + k + ')', 'stroke-linejoin': 'round', 'data-band': k })));
-    [pathOf(across(-R, R, 0)), pathOf(stem)].forEach((d) => {
-      svg.appendChild(sv('path', { d: d, fill: 'none', stroke: 'url(#ms-dark)', 'stroke-linejoin': 'round', 'data-w': 15 }));
-      svg.appendChild(sv('path', { d: d, fill: 'none', stroke: 'url(#ms-cream)', 'stroke-linecap': 'round', 'data-w': 5.5, 'data-dash': '20 15' }));
+    SEC_IDS.forEach((k) => {
+      const pts = topicList(k).map((t) => pos.get(t.id)).concat([HOME[k]]);
+      const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+      let r = 900;
+      pts.forEach((p) => { r = Math.max(r, Math.hypot(p.x - cx, p.y - cy) + 650); });
+      const blobs = [[0, 0, 1, 1, 0, 0.5], [0.32, -0.22, 0.62, 0.52, 1, 0.42], [-0.3, 0.26, 0.55, 0.48, 0, 0.36], [0.05, 0.05, 0.3, 0.26, 1, 0.3]];
+      blobs.forEach((q, i) => {
+        const id = 'neb-' + k + i;
+        const g = sv('radialGradient', { id: id });
+        [[0, q[5]], [0.45, q[5] * 0.45], [1, 0]].forEach((st) => g.appendChild(sv('stop', { offset: st[0], 'stop-color': NEB[k][q[4]], 'stop-opacity': st[1] })));
+        defs.appendChild(g);
+        svg.appendChild(sv('ellipse', { cx: Math.round(cx + q[0] * r), cy: Math.round(cy + q[1] * r), rx: Math.round(r * q[2] * 1.15), ry: Math.round(r * q[3] * 0.9), fill: 'url(#' + id + ')' }));
+      });
     });
   }
 
   /* ---------- связи и темы ---------- */
   const endOf = (id) => ({ x: pos.get(id).x, y: pos.get(id).y, sec: S.topics.get(id).section });
   function linkPath(A, B) {
-    if (A.sec === B.sec) {
-      const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, dx = B.x - A.x, dy = B.y - A.y;
-      return 'M' + A.x + ' ' + A.y + ' Q' + (mx - dy * 0.16) + ' ' + (my + dx * 0.16) + ' ' + B.x + ' ' + B.y;
-    }
+    if (A.sec === B.sec) return 'M' + A.x + ' ' + A.y + ' L' + B.x + ' ' + B.y;
     if (A.sec !== 'chem' && B.sec !== 'chem') {
       const bend = -Math.min(260, 60 + Math.abs(B.x - A.x) * 0.12);
       return 'M' + A.x + ' ' + A.y + ' C' + (A.x + (B.x - A.x) * 0.3) + ' ' + (A.y + bend) + ' ' + (A.x + (B.x - A.x) * 0.7) + ' ' + (B.y + bend) + ' ' + B.x + ' ' + B.y;
@@ -150,9 +102,8 @@ const MapView = (function () {
       p.dataset.a = l.a; p.dataset.b = l.b;
       svg.appendChild(p);
     };
-    inner.forEach((l) => put(l, { stroke: '#E8A23C', 'data-w': 2.2 }));
-    cross.forEach((l) => put(l, { stroke: '#140802', 'data-w': 7 }));
-    cross.forEach((l) => put(l, { stroke: '#FFD23B', 'data-w': 3.4, 'data-dash': '6 9' }));
+    inner.forEach((l) => put(l, { stroke: SEC[S.topics.get(l.a).section].color, 'stroke-opacity': 0.5, 'data-w': 1.6 }));
+    cross.forEach((l) => put(l, { stroke: '#FFE7A0', 'stroke-opacity': 0.42, 'data-w': 1.4, 'data-dash': '5 7' }));
   }
   /* перерисовка при изменении тем и связей */
   function draw() {
@@ -172,7 +123,9 @@ const MapView = (function () {
     });
     topicList().forEach((t) => {
       const p = pos.get(t.id);
-      const b = h('button', { class: 'node', 'aria-label': SEC[t.section].name + ': ' + t.title, style: 'left:' + p.x + 'px;top:' + p.y + 'px;--c:' + SEC[t.section].color, onclick: () => { if (!dragged && !noClick && !moving) pick(t.id); } }, h('i'), h('span', null, t.title));
+      const st = stats(t.id), doneSteps = STEPS.filter((x) => t.steps[x.key] === true).length;
+      const g = Math.round((st.defLearned + st.qLearned + doneSteps) / (st.def + st.question + STEPS.length) * 100) / 100;
+      const b = h('button', { class: 'node', 'aria-label': SEC[t.section].name + ': ' + t.title, style: 'left:' + p.x + 'px;top:' + p.y + 'px;--c:' + SEC[t.section].color + ';--g:' + g, onclick: () => { if (!dragged && !noClick && !moving) pick(t.id); } }, h('i'), h('span', null, t.title));
       b.dataset.id = t.id;
       nodes.appendChild(b);
     });
@@ -195,7 +148,7 @@ const MapView = (function () {
   function fitView(under) {
     const sz = size(), top = 218, bottom = under || 142;
     const availH = Math.max(160, sz.h - top - bottom), availW = Math.max(200, sz.w - 20);
-    const c = { l: -900, r: 900, t: -1140, b: 1140 };
+    const c = { l: -1500, r: 1500, t: TITLE_AT.chem.y - 120, b: TITLE_AT.math.y + 120 };
     pos.forEach((p) => { c.l = Math.min(c.l, p.x - 150); c.r = Math.max(c.r, p.x + 150); c.t = Math.min(c.t, p.y - 110); c.b = Math.max(c.b, p.y + 110); });
     exams.forEach((e) => { c.t = Math.min(c.t, e.p.y - 150); c.b = Math.max(c.b, e.p.y + 150); });
     const s = Math.min(1, availW / (c.r - c.l), availH / (c.b - c.t));
@@ -238,7 +191,7 @@ const MapView = (function () {
     const list = topicList(sec).map((t) => pos.get(t.id));
     const box = boxOf(list.length ? list : [HOME[sec]]);
     const sz = size();
-    const s = Math.max(0.5, Math.min(0.8, (sz.w - 40) / (box.r - box.l + 260), (sz.h - 330) / (box.b - box.t + 200)));
+    const s = Math.max(0.3, Math.min(0.8, (sz.w - 40) / (box.r - box.l + 300), (sz.h - 330) / (box.b - box.t + 240)));
     sel = null; look = null; back = null; touched = true;
     setView(sz.w / 2 - (box.l + box.r) / 2 * s, sz.h * 0.55 - (box.t + box.b) / 2 * s, s, smooth);
     drawInfo();
@@ -264,11 +217,46 @@ const MapView = (function () {
     } else paint();
   }
 
+  /* звёзды: два слоя плитки, сдвигаются медленнее карты, поэтому кажутся далёкими */
+  const STAR_T = 512;
+  const skyBox = document.createElement('div');
+  skyBox.className = 'skybox';
+  $('map').insertBefore(skyBox, stage);
+  const skies = [[0.035, 170, 11, 0.55], [0.09, 70, 29, 0.95]].map((q) => {
+    const el = document.createElement('div');
+    el.className = 'sky';
+    el.setAttribute('aria-hidden', 'true');
+    try {
+      const c = document.createElement('canvas');
+      c.width = c.height = STAR_T;
+      const g = c.getContext('2d');
+      let seed = q[2];
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      for (let i = 0; i < q[1]; i++) {
+        const x = rnd() * STAR_T, y = rnd() * STAR_T, big = rnd() < 0.08, r = big ? 1.5 : rnd() < 0.5 ? 0.9 : 0.6;
+        const warm = rnd() < 0.35;
+        g.fillStyle = (warm ? 'rgba(255,196,140,' : 'rgba(255,246,232,') + (q[3] * (0.4 + rnd() * 0.6)).toFixed(2) + ')';
+        if (big) { g.shadowColor = 'rgba(255,220,170,.9)'; g.shadowBlur = 5; } else g.shadowBlur = 0;
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+      el.style.backgroundImage = 'url(' + c.toDataURL() + ')';
+    } catch (e) { /* без звёзд карта всё равно работает */ }
+    skyBox.appendChild(el);
+    return { el: el, k: q[0] };
+  });
+  function sky() {
+    skies.forEach((l) => {
+      const m = (v) => ((v * l.k) % STAR_T + STAR_T) % STAR_T - STAR_T;
+      l.el.style.transform = 'translate3d(' + m(view.x).toFixed(1) + 'px,' + m(view.y).toFixed(1) + 'px,0)';
+    });
+  }
+
   /* всё, что зависит от масштаба и выбора */
   function paint() {
     if (frame) { cancelAnimationFrame(frame); frame = 0; }
     const s = view.s, sz = size();
     world.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + s + ')';
+    sky();
     const near = s >= NEAR;
     world.classList.toggle('labels', near || (moving && s >= 0.28));
     world.classList.toggle('moving', moving);
@@ -361,15 +349,80 @@ const MapView = (function () {
     iris.style.transform = 'translate(' + n(60 + ox) + 'px,' + n(60 + oy) + 'px) rotate(' + n(a) + 'deg) scale(' + n(f) + ',1) rotate(' + n(-a) + 'deg)';
     const idle = aim ? '' : 'idle';
     if ($('idle').getAttribute('class') !== idle) $('idle').setAttribute('class', idle);
-    if (!target) { if (beam.firstChild) beam.replaceChildren(); return; }
-    beam.replaceChildren();
-    const from = { x: E.x + ox, y: E.y + oy };
+    if (!target) { beam.classList.remove('on'); return; }
+    if (!beamParts) beamParts = buildBeam();
+    beam.classList.add('on');
+    beam.classList.toggle('fast', live);
+    const from = { x: E.x + ox * 1.15, y: E.y + oy * 1.15 + 4 };
     const dx = target.x - from.x, dy = target.y - from.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
-    const quad = (w, e) => [[from.x + nx * e, from.y + ny * e], [target.x + nx * w, target.y + ny * w], [target.x - nx * w, target.y - ny * w], [from.x - nx * e, from.y - ny * e]].map((q) => Math.round(q[0]) + ',' + Math.round(q[1])).join(' ');
-    beam.appendChild(sv('polygon', { points: quad(29, 8), fill: '#FFF08A', opacity: 0.2 }));
-    beam.appendChild(sv('polygon', { points: quad(13, 3), fill: '#FFF8C4', opacity: 0.28 }));
-    beam.appendChild(sv('circle', { cx: target.x, cy: target.y, r: 27, fill: 'none', stroke: '#FFF08A', 'stroke-width': 3, 'stroke-dasharray': '14 6 3 6' }));
-    beam.appendChild(sv('circle', { cx: target.x, cy: target.y, r: 34, fill: 'none', stroke: '#FFF08A', 'stroke-width': 1.5, 'stroke-dasharray': '3 9', opacity: 0.8 }));
+    const rot = Math.atan2(ny, nx) * 180 / Math.PI;
+    const W = 30;
+    const r = (v) => Math.round(v * 10) / 10;
+    const cone = (w, e) => 'M' + r(from.x + nx * e) + ' ' + r(from.y + ny * e) + ' L' + r(target.x + nx * w) + ' ' + r(target.y + ny * w)
+      + ' A' + r(w) + ' ' + r(w * 0.32) + ' ' + r(rot) + ' 0 0 ' + r(target.x - nx * w) + ' ' + r(target.y - ny * w)
+      + ' L' + r(from.x - nx * e) + ' ' + r(from.y - ny * e) + ' Z';
+    const P = beamParts;
+    [P.ax, P.ax2].forEach((g) => { g.setAttribute('x1', r(from.x)); g.setAttribute('y1', r(from.y)); g.setAttribute('x2', r(target.x)); g.setAttribute('y2', r(target.y)); });
+    P.cones[0].setAttribute('d', cone(W * 1.3, 8));
+    P.cones[1].setAttribute('d', cone(W, 5));
+    P.cones[2].setAttribute('d', cone(W * 0.72, 3));
+    P.cones[3].setAttribute('d', cone(W * 0.34, 1.5));
+    [-0.62, -0.1, 0.38, 0.8].forEach((k, i) => {
+      const tx = target.x + nx * W * k, ty = target.y + ny * W * k;
+      P.rays[i].setAttribute('points', r(from.x) + ',' + r(from.y) + ' ' + r(tx + nx * 2.5) + ',' + r(ty + ny * 2.5) + ' ' + r(tx - nx * 2.5) + ',' + r(ty - ny * 2.5));
+    });
+    P.pools.forEach((el, i) => {
+      const w = [W * 1.45, W * 0.6, W][i];
+      el.setAttribute('cx', r(target.x)); el.setAttribute('cy', r(target.y));
+      el.setAttribute('rx', r(w)); el.setAttribute('ry', r(w * 0.32));
+      el.setAttribute('transform', 'rotate(' + r(rot) + ' ' + r(target.x) + ' ' + r(target.y) + ')');
+    });
+    P.flare.setAttribute('cx', r(from.x)); P.flare.setAttribute('cy', r(from.y));
+    P.dust.setAttribute('transform', 'translate(' + r(from.x) + ' ' + r(from.y) + ') rotate(' + r(Math.atan2(dy, dx) * 180 / Math.PI) + ')');
+    P.dust.style.setProperty('--len', r(len) + 'px');
+  }
+  let beamParts = null;
+  function buildBeam() {
+    const defs = sv('defs', {});
+    const lin = (id, stops) => {
+      const g = sv('linearGradient', { id: id, gradientUnits: 'userSpaceOnUse' });
+      stops.forEach((q) => g.appendChild(sv('stop', { offset: q[0], 'stop-color': q[1], 'stop-opacity': q[2] })));
+      defs.appendChild(g);
+      return g;
+    };
+    const rad = (id, stops) => {
+      const g = sv('radialGradient', { id: id });
+      stops.forEach((q) => g.appendChild(sv('stop', { offset: q[0], 'stop-color': q[1], 'stop-opacity': q[2] })));
+      defs.appendChild(g);
+    };
+    const ax = lin('bm-ax', [[0, '#FFF6D2', 0.95], [0.55, '#FFD27A', 0.45], [1, '#FFB040', 0.2]]);
+    const ax2 = lin('bm-ax2', [[0, '#FFE9A8', 0.55], [1, '#FF9A2E', 0.12]]);
+    rad('bm-pool', [[0, '#FFF8DC', 0.95], [0.4, '#FFD27A', 0.5], [1, '#FF9A2E', 0]]);
+    rad('bm-flare', [[0, '#FFFFFF', 1], [0.3, '#FFF1B8', 0.8], [1, '#FFB040', 0]]);
+    const blur = (id, d) => { const f = sv('filter', { id: id, x: '-50%', y: '-50%', width: '200%', height: '200%' }); f.appendChild(sv('feGaussianBlur', { stdDeviation: d })); defs.appendChild(f); };
+    blur('bm-soft', 9); blur('bm-soft2', 3);
+    beam.replaceChildren(defs);
+    const cones = [
+      sv('path', { fill: 'url(#bm-ax2)', filter: 'url(#bm-soft)', opacity: 0.8, class: 'soft' }),
+      sv('path', { fill: 'url(#bm-ax2)', filter: 'url(#bm-soft2)', opacity: 0.75, class: 'soft' }),
+      sv('path', { fill: 'url(#bm-ax)', opacity: 0.65 }),
+      sv('path', { fill: 'url(#bm-ax)', opacity: 0.9 })
+    ];
+    cones.forEach((c) => beam.appendChild(c));
+    const rays = [0.14, 0.18, 0.12, 0.08].map((o) => { const p = sv('polygon', { fill: '#FFF3C4', opacity: o }); beam.appendChild(p); return p; });
+    const pools = [sv('ellipse', { fill: 'url(#bm-pool)', opacity: 0.75 }), sv('ellipse', { fill: 'url(#bm-pool)' }), sv('ellipse', { fill: 'none', stroke: '#FFF1C2', 'stroke-width': 1.2, opacity: 0.75 })];
+    pools.forEach((p) => beam.appendChild(p));
+    const dust = sv('g', { class: 'dust' });
+    for (let i = 0; i < 9; i++) {
+      const c = sv('circle', { cx: 0, cy: ((i * 37) % 15) - 7, r: i % 3 ? 1.1 : 1.6, fill: '#FFF6D6' });
+      c.style.animationDelay = (-i * 0.37).toFixed(2) + 's';
+      c.style.animationDuration = (2.6 + (i % 4) * 0.45).toFixed(2) + 's';
+      dust.appendChild(c);
+    }
+    beam.appendChild(dust);
+    const flare = sv('ellipse', { rx: 15, ry: 11, fill: 'url(#bm-flare)' });
+    beam.appendChild(flare);
+    return { ax: ax, ax2: ax2, cones: cones, rays: rays, pools: pools, dust: dust, flare: flare };
   }
 
   /* ---------- карточка выбранной темы и нижние кнопки ---------- */

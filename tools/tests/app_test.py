@@ -196,7 +196,7 @@ with sync_playwright() as p:
     check('map shows nodes and zone titles', pg.locator('.node').count() == 3 and pg.locator('.ztitle').count() == 3)
     pg.screenshot(path=str(root / 'check/map.png'))
     pg.locator('.node[data-id="%s"]' % c).click(); wait(700)
-    check('selecting node shows card and beam', pg.locator('#info').is_visible() and 'электролиз' in pg.inner_text('#info') and pg.locator('#beam polygon').count() == 2)
+    check('selecting node shows card and beam', pg.locator('#info').is_visible() and 'электролиз' in pg.inner_text('#info') and pg.locator('#beam.on path').count() == 4)
     pg.screenshot(path=str(root / 'check/map-sel.png'))
     pg.locator('.info .close').click(); wait(300)
     pg.locator('#zfit').click(); wait(700)
@@ -219,7 +219,7 @@ with sync_playwright() as p:
     def fly(name):
         pg.locator('#zfit').click(); wait(700); pg.locator('.ztitle', has_text=name).click(); wait(800)
     check('new topics get a saved place inside their section', P(a)['y'] <= -130 and P(m)['x'] <= -150 and P(m)['y'] >= 130 and P(c)['x'] >= 150 and P(c)['y'] >= 130, (P(a), P(m), P(c)))
-    check('zones are gone, ground has no outer edge', pg.locator('#mapsvg path[data-zone]').count() == 0 and pg.locator('#mapsvg path[data-band]').count() == 3)
+    check('sections are nebulae, no borders drawn', pg.locator('#mapsvg path[data-zone]').count() == 0 and pg.locator('#mapsvg ellipse').count() == 12 and pg.locator('#mapsvg path[data-band]').count() == 0)
 
     fly('Физика')
     check('current section is highlighted', pg.locator('.ztitle.here').get_attribute('data-sec') == 'phys')
@@ -230,7 +230,7 @@ with sync_playwright() as p:
     pg.mouse.move(x, y); pg.mouse.down(); wait(650)
     check('long press picks the topic up', pg.locator('.node.lifted').count() == 1 and 'Двигаю' in pg.inner_text('.place'), pg.inner_text('.place'))
     pg.mouse.move(x + 50, y + 40, steps=8); wait(100)
-    check('links and beam follow while dragging', link_d() != d0 and pg.locator('#beam polygon').count() == 2)
+    check('links and beam follow while dragging', link_d() != d0 and pg.locator('#beam.on path').count() == 4)
     pg.screenshot(path=str(root / 'check/map-carry.png'))
     pg.mouse.up(); wait(600)
     p1 = P(c)
@@ -273,7 +273,7 @@ with sync_playwright() as p:
     x, y = centre(c); pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(60, y, steps=10); wait(120)
     hint = pg.inner_text('.place')
     pg.mouse.up(); wait(600)
-    check('topic cannot leave its section', P(c)['x'] == 150 and 'Граница' in hint, (P(c), hint))
+    check('topic cannot leave its section', P(c)['x'] == 260 and 'Граница' in hint, (P(c), hint))
     n_before = 0
     while pg.locator('#moveundo').is_enabled() and n_before < 12:
         pg.locator('#moveundo').click(); wait(500); n_before += 1
@@ -327,7 +327,7 @@ with sync_playwright() as p:
     btn('Двигать темы').click(); wait(200)
     pg.locator('#nav-home').click(); wait(300); pg.locator('#nav-map').click(); wait(600)
     x3, y3 = centre(c)
-    check('mode is off after leaving, place kept', pg.locator('#world.moving').count() == 0 and abs(x3 - x2) < 3 and abs(y3 - y2) < 3)
+    check('mode is off after leaving, place kept', pg.locator('#world.moving').count() == 0 and abs(x3 - x2) < 3 and abs(y3 - y2) < 3, (x2, y2, x3, y3, pg.locator('#world.moving').count()))
 
     # новая тема появляется там, куда смотришь
     fly('Математика')
@@ -340,7 +340,7 @@ with sync_playwright() as p:
     pg.fill('#f-title', 'Интегралы'); btn('Создать тему').click(); wait(700)
     extra = pg.evaluate('location.hash').split('-', 1)[1]
     q = P(extra)
-    check('new topic lands near where you look', abs(q['x'] - look_x) < 300 and abs(q['y'] - look_y) < 220, (q, look_x, look_y))
+    check('new topic lands near where you look', abs(q['x'] - look_x) < 420 and abs(q['y'] - look_y) < 300, (q, look_x, look_y))
     btn('Изменить тему').click(); wait(300)
     pg.select_option('#f-section', 'chem'); btn('Сохранить', exact=True).last.click(); wait(700)
     check('changing section moves the place too', store()['topics/' + extra]['section'] == 'chem' and P(extra)['y'] <= -130, store()['topics/' + extra])
@@ -418,7 +418,7 @@ with sync_playwright() as p:
     old.goto(test_file.as_uri() + '#map', wait_until='domcontentloaded'); old.wait_for_timeout(800)
     spot = old.evaluate("(() => { const n = document.querySelector('.node'); return [parseFloat(n.style.left), parseFloat(n.style.top)]; })()")
     untouched = old.evaluate("window.__store.get('topics/old1')")
-    check('old topic is shown in its section without rewriting it', abs(spot[0]) <= 25 and abs(spot[1] + 640) <= 25 and untouched == seed['topics/old1'], (spot, untouched))
+    check('old topic is shown in its section without rewriting it', abs(abs(spot[0]) - 380) <= 25 and abs(spot[1] + 1250) <= 25 and untouched == seed['topics/old1'], (spot, untouched))
     old.close()
 
     if not GH:

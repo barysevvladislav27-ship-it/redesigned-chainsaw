@@ -59,6 +59,25 @@ body.panning .exnode{animation-play-state:paused}
 .info p{font-size:13px;overflow-wrap:anywhere}
 .info .btn{align-self:flex-start;flex:none;margin-top:4px}
 .info .close{position:absolute;right:6px;top:6px;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--cream);font-size:24px}
+
+/* космос */
+body.on-wave{background:#060302}
+#map{background:radial-gradient(120% 70% at 50% 0%,#140803 0%,#060302 60%)}
+.skybox{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sky{position:absolute;left:0;top:0;width:calc(100% + 1024px);height:calc(100% + 1024px);background-repeat:repeat;pointer-events:none;will-change:transform}
+.node i{width:calc(var(--dot) * (0.62 + 0.5 * var(--g,0)));height:calc(var(--dot) * (0.62 + 0.5 * var(--g,0)));background:radial-gradient(circle,#FFFFFF 0,#FFF3E0 22%,var(--c) 62%);box-shadow:0 0 calc(var(--dot) * (0.35 + 1.1 * var(--g,0))) calc(var(--dot) * 0.3 * var(--g,0)) var(--c)}
+.node span{background:rgba(6,3,2,.78)}
+.node.sel i{box-shadow:0 0 0 var(--r1) rgba(6,3,2,.9),0 0 0 var(--r2) #FFF1C2,0 0 calc(var(--dot) * 1.6) calc(var(--dot) * .4) var(--c)}
+.ztitle{background:transparent;color:var(--c);text-shadow:0 0 .35em var(--c),0 .06em 0 rgba(0,0,0,.6);letter-spacing:.05em;opacity:.92}
+.ztitle.here{box-shadow:none;opacity:1;text-shadow:0 0 .5em var(--c),0 0 1.2em var(--c)}
+.zempty{color:rgba(255,240,220,.6)}
+#beam{mix-blend-mode:screen;opacity:0;transition:opacity .25s ease}
+#beam.on{opacity:1}
+#beam.fast .soft{display:none}
+#beam .dust circle{animation:dustfly 3s linear infinite;opacity:0}
+@keyframes dustfly{0%{transform:translateX(0);opacity:0}15%{opacity:.95}85%{opacity:.7}100%{transform:translateX(var(--len,200px));opacity:0}}
+.eye-wrap svg{filter:drop-shadow(0 0 16px rgba(255,170,60,.45))}
+@media (prefers-reduced-motion:reduce){#beam .dust{display:none}}
 </style>
 
 <div id="bg" class="waves" aria-hidden="true" hidden></div>
@@ -83,7 +102,9 @@ body.panning .exnode{animation-play-state:paused}
           <circle r="22" fill="url(#g-iris)"/>
           <circle r="16" fill="none" stroke="#7A2400" stroke-width="7" stroke-dasharray="1.5 3.4" opacity="0.7"/>
           <circle r="9.5" fill="#0B0301"/>
+          <ellipse cx="0" cy="3.5" rx="4" ry="2.8" fill="#FFF6D2" opacity="0.9"/>
         </g></g></g>
+        <path d="M24 88 A44 44 0 0 0 96 88" fill="none" stroke="#FFB45A" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
         <ellipse cx="45" cy="42" rx="11" ry="7" fill="#FFFFFF" opacity="0.9" transform="rotate(-32 45 42)"/>
         <circle cx="74" cy="76" r="3.5" fill="#FFFFFF" opacity="0.55"/>
         <circle cx="60" cy="60" r="45" fill="none" stroke="#140802" stroke-width="3.5"/>
