@@ -498,7 +498,7 @@ body.panning .exnode{animation-play-state:paused}
 body.on-wave{background:#060302}
 #map{background:#060302}
 .skycv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-.node i{width:calc(var(--dot) * (0.62 + 0.5 * var(--g,0)));height:calc(var(--dot) * (0.62 + 0.5 * var(--g,0)));background:radial-gradient(circle,#FFFFFF 0,#FFF3E0 22%,var(--c) 62%);box-shadow:0 0 calc(var(--dot) * (0.35 + 1.1 * var(--g,0))) calc(var(--dot) * 0.3 * var(--g,0)) var(--c)}
+.node i{width:calc(var(--dot) * (0.78 + 0.4 * var(--g,0)));height:calc(var(--dot) * (0.78 + 0.4 * var(--g,0)));background:radial-gradient(circle,#FFFFFF 0,#FFF3E0 22%,var(--c) 62%);box-shadow:0 0 calc(var(--dot) * (0.6 + 0.9 * var(--g,0))) calc(var(--dot) * (0.08 + 0.25 * var(--g,0))) var(--c)}
 .node span{background:rgba(6,3,2,.78)}
 .node.sel i{box-shadow:0 0 0 var(--r1) rgba(6,3,2,.9),0 0 0 var(--r2) #FFF1C2,0 0 calc(var(--dot) * 1.6) calc(var(--dot) * .4) var(--c)}
 .ztitle{background:transparent;color:var(--c);text-shadow:0 0 .35em var(--c),0 .06em 0 rgba(0,0,0,.6);letter-spacing:.05em;opacity:.92}
@@ -566,7 +566,7 @@ body.panning .portal{animation-play-state:paused}
 .ccard p{font-size:13px;color:#BFA48E}
 .ccard .btn{align-self:stretch}
 @media (prefers-reduced-motion:reduce){.portal{animation:none}}
-.node i{opacity:calc(.42 + .58 * var(--g,0))}
+.node i{opacity:calc(.78 + .22 * var(--g,0))}
 .node.sel i,.node.lifted i{opacity:1}
 .node.lit i::before{content:'';position:absolute;left:50%;top:50%;width:calc(var(--dot) * 2.3);height:calc(var(--dot) * 2.3);transform:translate(-50%,-50%);clip-path:polygon(50% 0,53% 47%,100% 50%,53% 53%,50% 100%,47% 53%,0 50%,47% 47%);background:radial-gradient(circle,#FFFFFF 0,rgba(255,250,235,.9) 18%,rgba(255,240,210,0) 60%);pointer-events:none}
 .world.focus .node:not(.hot){opacity:.22}
@@ -578,7 +578,6 @@ body.panning .portal{animation-play-state:paused}
 .why{position:absolute;width:var(--hit);height:var(--hit);margin:calc(var(--hit) / -2) 0 0 calc(var(--hit) / -2);padding:0;border:0;background:transparent;cursor:pointer;visibility:hidden;z-index:1}
 .world.labels .why{visibility:visible}
 .why::before{content:'';position:absolute;left:50%;top:50%;width:calc(var(--dot) * .42);height:calc(var(--dot) * .42);transform:translate(-50%,-50%) rotate(45deg);border-radius:18%;background:#2A1A0E;border:calc(var(--r1) * .7) solid rgba(255,226,150,.75)}
-.why.bridge::before{background:#FFD23B;border-color:#FFF3C4;box-shadow:0 0 calc(var(--dot) * .5) rgba(255,200,80,.8)}
 .why[aria-expanded=true]::before{background:#FFE7A0;border-color:#FFFFFF}
 .why.dim{opacity:.15}
 .whytip{position:absolute;z-index:6;transform:translate(-50%,calc(-100% - var(--dot) * .5));width:max-content;max-width:15em;padding:.5em .7em;border-radius:.4em .9em .5em 1em;background:rgba(20,10,4,.96);border:calc(var(--r1) * .6) solid #FFD23B;color:var(--cream);font-size:var(--lab);line-height:1.3;pointer-events:none;box-shadow:0 .3em 1em rgba(0,0,0,.6)}
@@ -1607,17 +1606,7 @@ const MapView = (function () {
       svg.appendChild(p);
     };
     inner.forEach((l) => put(l, { stroke: SEC[S.topics.get(l.a).section].color, 'stroke-opacity': 0.5, 'data-w': 1.6 }));
-    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    cross.forEach((l, i) => {
-      put(l, { stroke: '#FFC56A', 'stroke-opacity': 0.16, 'data-w': 9 });
-      put(l, { stroke: '#FFE7A0', 'stroke-opacity': 0.75, 'data-w': 1.6, 'data-dash': '2 9' });
-      if (calm) return;
-      const c = sv('circle', { r: 6, fill: '#FFF6D6', 'data-r': 3.2, class: 'comet' });
-      c.dataset.a = l.a; c.dataset.b = l.b;
-      const mo = sv('animateMotion', { dur: (7 + (i % 3) * 1.6) + 's', begin: (-i * 2.3) + 's', repeatCount: 'indefinite', path: linkPath(endOf(l.a), endOf(l.b)) });
-      c.appendChild(mo);
-      svg.appendChild(c);
-    });
+    cross.forEach((l) => put(l, { stroke: '#FFE7A0', 'stroke-opacity': 0.42, 'data-w': 1.4, 'data-dash': '5 7' }));
   }
   function linkMid(A, B) {
     const d = linkPath(A, B), n = d.match(/-?\d+(\.\d+)?/g).map(Number);
@@ -1630,7 +1619,7 @@ const MapView = (function () {
     links.forEach((l) => {
       if (!l.why) return;
       const m = linkMid(endOf(l.a), endOf(l.b)), k = linkKey(l);
-      const b = h('button', { class: 'why' + (S.topics.get(l.a).section !== S.topics.get(l.b).section ? ' bridge' : '') + (hot && !(hot.has(l.a) && hot.has(l.b)) ? ' dim' : ''), 'aria-label': 'Почему связаны: ' + S.topics.get(l.a).title + ' и ' + S.topics.get(l.b).title, 'aria-expanded': String(tipFor === k), style: 'left:' + m.x + 'px;top:' + m.y + 'px',
+      const b = h('button', { class: 'why' + (hot && !(hot.has(l.a) && hot.has(l.b)) ? ' dim' : ''), 'aria-label': 'Почему связаны: ' + S.topics.get(l.a).title + ' и ' + S.topics.get(l.b).title, 'aria-expanded': String(tipFor === k), style: 'left:' + m.x + 'px;top:' + m.y + 'px',
         onclick: () => { if (dragged || noClick || moving) return; tipFor = tipFor === k ? null : k; drawWhy(); } });
       b.dataset.a = l.a; b.dataset.b = l.b;
       nodes.appendChild(b);
@@ -2005,10 +1994,6 @@ const MapView = (function () {
 
     if (drift(styled.lines) || styled.sel !== sel) {
       styled.lines = s; styled.sel = sel;
-      svg.querySelectorAll('[data-r]').forEach((c) => {
-        c.setAttribute('r', Math.max(3.2, Number(c.getAttribute('data-r')) / s));
-        c.style.opacity = hot ? (hot.has(c.dataset.a) && hot.has(c.dataset.b) ? 1 : 0.1) : !sel || c.dataset.a === sel || c.dataset.b === sel ? 1 : 0.25;
-      });
       svg.querySelectorAll('[data-w]').forEach((p) => {
         p.style.strokeWidth = (Number(p.getAttribute('data-w')) / s) + 'px';
         const dash = p.getAttribute('data-dash');
@@ -2255,10 +2240,6 @@ const MapView = (function () {
     if (n) { n.style.left = to.x + 'px'; n.style.top = to.y + 'px'; }
     movePortals(carry.id);
     moveWhy(carry.id);
-    svg.querySelectorAll('circle[data-a="' + carry.id + '"] animateMotion,circle[data-b="' + carry.id + '"] animateMotion').forEach((m) => {
-      const c = m.parentNode;
-      m.setAttribute('path', linkPath(endOf(c.dataset.a), endOf(c.dataset.b)));
-    });
     svg.querySelectorAll('path[data-a="' + carry.id + '"],path[data-b="' + carry.id + '"]').forEach((l) => {
       const a = l.dataset.a, b = l.dataset.b;
       if (S.topics.has(a) && S.topics.has(b) && pos.has(a) && pos.has(b)) l.setAttribute('d', linkPath(endOf(a), endOf(b)));

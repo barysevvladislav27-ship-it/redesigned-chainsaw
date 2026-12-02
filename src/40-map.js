@@ -103,18 +103,7 @@ const MapView = (function () {
       svg.appendChild(p);
     };
     inner.forEach((l) => put(l, { stroke: SEC[S.topics.get(l.a).section].color, 'stroke-opacity': 0.5, 'data-w': 1.6 }));
-    /* мост между предметами: широкое свечение, яркая нить и комета, летящая по ней */
-    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    cross.forEach((l, i) => {
-      put(l, { stroke: '#FFC56A', 'stroke-opacity': 0.16, 'data-w': 9 });
-      put(l, { stroke: '#FFE7A0', 'stroke-opacity': 0.75, 'data-w': 1.6, 'data-dash': '2 9' });
-      if (calm) return;
-      const c = sv('circle', { r: 6, fill: '#FFF6D6', 'data-r': 3.2, class: 'comet' });
-      c.dataset.a = l.a; c.dataset.b = l.b;
-      const mo = sv('animateMotion', { dur: (7 + (i % 3) * 1.6) + 's', begin: (-i * 2.3) + 's', repeatCount: 'indefinite', path: linkPath(endOf(l.a), endOf(l.b)) });
-      c.appendChild(mo);
-      svg.appendChild(c);
-    });
+    cross.forEach((l) => put(l, { stroke: '#FFE7A0', 'stroke-opacity': 0.42, 'data-w': 1.4, 'data-dash': '5 7' }));
   }
   /* середина связи: там стоит кнопка с пояснением «почему связаны» */
   function linkMid(A, B) {
@@ -128,7 +117,7 @@ const MapView = (function () {
     links.forEach((l) => {
       if (!l.why) return;
       const m = linkMid(endOf(l.a), endOf(l.b)), k = linkKey(l);
-      const b = h('button', { class: 'why' + (S.topics.get(l.a).section !== S.topics.get(l.b).section ? ' bridge' : '') + (hot && !(hot.has(l.a) && hot.has(l.b)) ? ' dim' : ''), 'aria-label': 'Почему связаны: ' + S.topics.get(l.a).title + ' и ' + S.topics.get(l.b).title, 'aria-expanded': String(tipFor === k), style: 'left:' + m.x + 'px;top:' + m.y + 'px',
+      const b = h('button', { class: 'why' + (hot && !(hot.has(l.a) && hot.has(l.b)) ? ' dim' : ''), 'aria-label': 'Почему связаны: ' + S.topics.get(l.a).title + ' и ' + S.topics.get(l.b).title, 'aria-expanded': String(tipFor === k), style: 'left:' + m.x + 'px;top:' + m.y + 'px',
         onclick: () => { if (dragged || noClick || moving) return; tipFor = tipFor === k ? null : k; drawWhy(); } });
       b.dataset.a = l.a; b.dataset.b = l.b;
       nodes.appendChild(b);
@@ -517,10 +506,6 @@ const MapView = (function () {
     /* толщина линий: перерисовка всей большой картинки, поэтому только когда карту отпустили */
     if (drift(styled.lines) || styled.sel !== sel) {
       styled.lines = s; styled.sel = sel;
-      svg.querySelectorAll('[data-r]').forEach((c) => {
-        c.setAttribute('r', Math.max(3.2, Number(c.getAttribute('data-r')) / s));
-        c.style.opacity = hot ? (hot.has(c.dataset.a) && hot.has(c.dataset.b) ? 1 : 0.1) : !sel || c.dataset.a === sel || c.dataset.b === sel ? 1 : 0.25;
-      });
       svg.querySelectorAll('[data-w]').forEach((p) => {
         p.style.strokeWidth = (Number(p.getAttribute('data-w')) / s) + 'px';
         const dash = p.getAttribute('data-dash');
@@ -773,10 +758,6 @@ const MapView = (function () {
     if (n) { n.style.left = to.x + 'px'; n.style.top = to.y + 'px'; }
     movePortals(carry.id);
     moveWhy(carry.id);
-    svg.querySelectorAll('circle[data-a="' + carry.id + '"] animateMotion,circle[data-b="' + carry.id + '"] animateMotion').forEach((m) => {
-      const c = m.parentNode;
-      m.setAttribute('path', linkPath(endOf(c.dataset.a), endOf(c.dataset.b)));
-    });
     svg.querySelectorAll('path[data-a="' + carry.id + '"],path[data-b="' + carry.id + '"]').forEach((l) => {
       const a = l.dataset.a, b = l.dataset.b;
       if (S.topics.has(a) && S.topics.has(b) && pos.has(a) && pos.has(b)) l.setAttribute('d', linkPath(endOf(a), endOf(b)));

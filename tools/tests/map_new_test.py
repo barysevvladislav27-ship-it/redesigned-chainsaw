@@ -24,7 +24,7 @@ try:
         g = pg.evaluate("[...document.querySelectorAll('.node')].map(n => [n.dataset.id, n.style.getPropertyValue('--g')])")
         check('glow uses learned defs (ОВР learned = 1, термодинамика 0)', dict(g).get('mx28kgauzo7xot') == '1' and dict(g).get('c1thdyn') == '0', g[:8])
         check('learned topic gets sparkle', pg.locator('.node.lit[data-id="mx28kgauzo7xot"]').count() == 1)
-        check('5 bridges with comets', pg.locator('#mapsvg circle.comet').count() == 5, pg.locator('#mapsvg circle.comet').count())
+        check('no comets', pg.locator('#mapsvg circle.comet').count() == 0)
         pg.screenshot(path=str(root / 'check/mn-all.png'))
         pg.locator('.exnode[data-id="p1colmech"]').click(force=True); pg.wait_for_timeout(1500)
         hot = pg.locator('.node.hot').count()
