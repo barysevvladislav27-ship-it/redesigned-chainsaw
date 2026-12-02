@@ -1,0 +1,5 @@
+key.bin
+pack-preview.json
+__pycache__/
+src/dist/
+src/dist-github/
