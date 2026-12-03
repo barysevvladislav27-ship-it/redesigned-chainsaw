@@ -23,7 +23,7 @@ try:
             cards = pg.locator('.hxtrack .hx')
             check('%d: 3 cards' % vw, cards.count() == 3, cards.count())
             names = [cards.nth(i).locator('.exbadge').inner_text() for i in range(cards.count())]
-            check('%d: nearest first, then later, then undated' % vw, names == ['КОЛЛОКВИУМ', 'ЭКЗАМЕН', 'ЗАЧЁТ'], names)
+            check('%d: nearest first, then later, then undated' % vw, names == ['Коллоквиум', 'Экзамен', 'Зачёт'], names)
             check('%d: no page horizontal scroll' % vw, pg.evaluate('document.documentElement.scrollWidth <= innerWidth'))
             pg.screenshot(path=str(root / ('check/hx-%d-a.png' % vw)))
             pg.locator('.hxdot').nth(2).click(); pg.wait_for_timeout(900)

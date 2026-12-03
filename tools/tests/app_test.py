@@ -350,7 +350,7 @@ with sync_playwright() as p:
     pg.locator('#zfit').click(); wait(700)
 
     pg.locator('#nav-exam').click(); wait(400)
-    check('exam page: definition hidden', pg.locator('.defs .bars').count() == 1 and 'Первая строка' not in text())
+    check('exam page: definition hidden', pg.locator('.xdef .bars').count() == 1 and 'Первая строка' not in text())
     btn('Показать', exact=True).click(); wait()
     pg.locator('.rbtn.r2').click(); wait(500)
     check('exam page: marked as remembered', 'Помню 1 из 1' in text() and 'На сегодня всё повторено' in text())

@@ -535,6 +535,7 @@ function render() {
     : r.view === 'ticket' ? viewTicket(r.arg)
     : viewHome();
   app.replaceChildren(node);
+  fitWords(app);
   stickBar(node);
   const same = S.renderedKey === key;
   if (!same && glass) opening(node);

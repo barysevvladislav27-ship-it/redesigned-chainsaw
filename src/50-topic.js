@@ -16,18 +16,20 @@ function viewTopic(id) {
   const sum = S.ui.routeMode === 'z';
   return h('div', { class: 'page tpage' },
     h('div', { class: 'wrap tcolumn' },
-      topicTop(t),
-      topicStage(t),
-      topicGlass(t),
-      statusBanner(),
-      sum ? topicSummary(t) : topicRoute(t),
-      sum ? null : topicQuestions(t),
-      sum ? null : topicLinks(t),
-      h('div', { class: 'tfoot' },
-        h('button', { class: 'btn line', onclick: () => openTopicForm(t) }, 'Изменить тему'),
-        armed('Удалить тему', 'Удалить вместе с записями?', 'btn danger', async () => {
-          if (await deleteTopic(id)) go('section-' + t.section);
-        }))));
+      h('div', { class: 'tcol-a' },
+        topicTop(t),
+        topicStage(t),
+        topicGlass(t)),
+      h('div', { class: 'tcol-b' },
+        statusBanner(),
+        sum ? topicSummary(t) : topicRoute(t),
+        sum ? null : topicQuestions(t),
+        sum ? null : topicLinks(t),
+        h('div', { class: 'tfoot' },
+          h('button', { class: 'btn line', onclick: () => openTopicForm(t) }, 'Изменить тему'),
+          armed('Удалить тему', 'Удалить вместе с записями?', 'btn danger', async () => {
+            if (await deleteTopic(id)) go('section-' + t.section);
+          })))));
 }
 /* верх: назад, «Тема / Итоги», карта */
 function topicTop(t) {
@@ -585,16 +587,18 @@ function viewExamPage(x) {
   }
   const page = h('div', { class: 'page tpage exam-page' },
     h('div', { class: 'wrap tcolumn' },
-      h('div', { class: 'ttop' },
-        h('button', { class: 'round', 'aria-label': 'Назад к карте', onclick: () => go('map') }, art(ICON.back)),
-        segmented([['q', 'Вопросы'], ['c', 'Проверка']], tab, (v) => { S.ui.examTab = v; render(); }, 'Что показать'),
-        h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(x.section); go('map'); } }, 'На карте')),
-      topicStage(x),
-      glass,
-      statusBanner(),
-      body,
-      h('div', { class: 'tfoot', style: 'justify-content:flex-end' },
-        armed('Удалить ' + exWord(x).toLowerCase(), 'Удалить вместе с вопросами?', 'btn danger', async () => { if (await deleteTopic(x.id)) go('map'); }))));
+      h('div', { class: 'tcol-a' },
+        h('div', { class: 'ttop' },
+          h('button', { class: 'round', 'aria-label': 'Назад к карте', onclick: () => go('map') }, art(ICON.back)),
+          segmented([['q', 'Вопросы'], ['c', 'Проверка']], tab, (v) => { S.ui.examTab = v; render(); }, 'Что показать'),
+          h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(x.section); go('map'); } }, 'На карте')),
+        topicStage(x),
+        glass),
+      h('div', { class: 'tcol-b' },
+        statusBanner(),
+        body,
+        h('div', { class: 'tfoot', style: 'justify-content:flex-end' },
+          armed('Удалить ' + exWord(x).toLowerCase(), 'Удалить вместе с вопросами?', 'btn danger', async () => { if (await deleteTopic(x.id)) go('map'); })))));
   Stage3D.glow(ts.map((s) => (s.n ? s.k / s.n : 0)));
   return page;
 }

@@ -59,7 +59,7 @@ function hero(o) {
 let stickObs = null;
 function stickBar(node) {
   if (stickObs) { stickObs.disconnect(); stickObs = null; }
-  const hb = node.querySelector('.hero, .tstage');
+  const hb = node.querySelector('.hero, .tstage, .pstage');
   if (!hb || !('IntersectionObserver' in window)) return;
   const pct = hb.dataset.pct;
   const bar = h('div', { class: 'stick', 'aria-hidden': 'true' },
@@ -76,38 +76,126 @@ function stickBar(node) {
   stickObs.observe(hb);
 }
 
-/* ---------- главная: пульт подготовки ---------- */
+/* ---------- общие детали нового стиля: верх, витрина, полоски, две колонки ---------- */
 function daysTo(iso) {
   if (!iso) return null;
   const d = new Date(iso + 'T00:00:00'), now = new Date();
   now.setHours(0, 0, 0, 0);
   return isNaN(d) ? null : Math.round((d - now) / 86400000);
 }
-function homeExCard(x) {
-  const c = examStats(x), d = daysTo(x.date);
-  const big = d === null ? null : d === 0 ? 'сегодня' : d < 0 ? 'дата прошла' : null;
-  return h('a', { class: 'hx', href: '#topic-' + x.id, style: '--c:' + SEC[x.section].color },
-    h('span', { class: 'hx-top' }, h('span', { class: 'exbadge' }, exWord(x, true)), h('b', null, SEC[x.section].name)),
-    h('span', { class: 'hx-name' }, x.title),
-    d !== null && d > 0
-      ? h('span', { class: 'hx-days' }, h('strong', null, String(d)), h('span', null, plural(d, 'день', 'дня', 'дней').replace(/^\d+ /, ''), h('br'), 'осталось'))
-      : h('span', { class: 'hx-days' }, h('span', null, big || 'Укажи дату — тут будет счётчик дней')),
-    c.q ? [coverBar(c), h('small', null, plural(c.q, 'вопрос', 'вопроса', 'вопросов') + ': ' + c.full + ' есть в конспектах, ' + c.part + ' частично, ' + c.none + ' нет'),
-      h('span', { class: 'hx-learn' }, h('span', { class: 'hx-lbar', 'aria-hidden': 'true' }, h('i', { style: 'width:' + Math.round(c.learned / c.q * 100) + '%' })), h('b', null, 'Выучено ' + c.learned + ' из ' + c.q))] : null);
+const MONTH_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+function longDate(iso) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(str(iso));
+  return m ? parseInt(m[3], 10) + ' ' + MONTH_GEN[parseInt(m[2], 10) - 1] : '';
 }
-/* экзамены, зачёты и коллоквиумы листаются вбок: сначала ближайшие по дате, потом без даты, в конце прошедшие */
-function homeExams() {
+/* «через 3 дня», «завтра», «сегодня», «дата прошла», «дата не указана» */
+function untilWord(iso) {
+  const d = daysTo(iso);
+  return d === null ? 'дата не указана' : d < 0 ? 'дата прошла' : d === 0 ? 'сегодня' : d === 1 ? 'завтра' : 'через ' + plural(d, 'день', 'дня', 'дней');
+}
+/* экзамены по дате: ближайшие, потом без даты, в конце прошедшие */
+function examsByDate(sec) {
   const rank = (x) => { const d = daysTo(x.date); return d === null ? 1e5 : d < 0 ? 2e5 - d : d; };
-  const xs = examList().filter((x) => examQs(x).length || x.date).sort((a, b) => rank(a) - rank(b));
+  return examList(sec).slice().sort((a, b) => rank(a) - rank(b));
+}
+/* верх страницы: назад, переключатель посередине, кнопка справа */
+function npTop(back, backLabel, mid, right) {
+  return h('div', { class: 'ttop' },
+    back ? h('button', { class: 'round', 'aria-label': backLabel || 'Назад', onclick: () => go(back) }, art(ICON.back)) : null,
+    mid || h('span', { class: 'grow' }),
+    right || null);
+}
+/* полоска: части [доля, класс] */
+function npBar(parts, label) {
+  return h('div', { class: 'xbar', role: label ? 'img' : null, 'aria-label': label || null, 'aria-hidden': label ? null : 'true' },
+    parts.filter((p) => p[0] > 0).map((p) => h('i', { class: p[1] || '', style: 'flex:' + p[0] })));
+}
+/* две колонки на компьютере; на телефоне всё одной лентой */
+function npCols(head, a, b, tail) {
+  return h('div', { class: 'wrap ncols' },
+    h('div', { class: 'ncol-a' }, head || null, a),
+    h('div', { class: 'ncol-b' }, b),
+    tail ? h('div', { class: 'ncol-t' }, tail) : null);
+}
+/* крупные узкие заголовки: если самое длинное слово не влезает (например, шрифт не загрузился), уменьшаем размер */
+let fitWordsCtx = null;
+function fitWords(root) {
+  if (!root) return;
+  root.querySelectorAll('.ptitle, .hx-name, .xterm').forEach((el) => {
+    el.style.fontSize = '';
+    const box = el.clientWidth;
+    if (!box) return;
+    const cs = getComputedStyle(el), start = parseFloat(cs.fontSize);
+    const words = el.innerText.split(/\s+/).filter(Boolean);
+    if (!words.length) return;
+    fitWordsCtx = fitWordsCtx || document.createElement('canvas').getContext('2d');
+    let size = start;
+    for (; size > 22; size -= 2) {
+      fitWordsCtx.font = cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
+      if (Math.max.apply(null, words.map((w) => fitWordsCtx.measureText(w).width)) <= box) break;
+    }
+    if (size < start) el.style.fontSize = size + 'px';
+  });
+}
+window.addEventListener('resize', () => fitWords($('app')));
+if (document.fonts) document.fonts.addEventListener('loadingdone', () => fitWords($('app')));
+/* бусины тем вокруг звезды или по спирали: чем больше выучено, тем ярче */
+function beadArt(w, hgt, color, shares, kind) {
+  const cx = w * (kind === 'spiral' ? 0.64 : 0.74), cy = hgt * (kind === 'spiral' ? 0.58 : 0.6), n = Math.min(shares.length, 14);
+  let dots = '';
+  for (let i = 0; i < n; i++) {
+    const a = kind === 'spiral' ? i * 0.9 : (i / Math.max(n, 1)) * Math.PI * 2 - 1.2;
+    const r = kind === 'spiral' ? 18 + i * 7.5 : 56 + (i % 2 ? 10 : -4);
+    const op = (0.28 + 0.72 * Math.max(0, Math.min(1, shares[i]))).toFixed(2);
+    dots += '<circle cx="' + (cx + Math.cos(a) * r).toFixed(1) + '" cy="' + (cy + Math.sin(a) * r * 0.82).toFixed(1) + '" r="' + (shares[i] > 0.6 ? 6.5 : 5) + '" fill="' + color + '" fill-opacity="' + op + '"/>';
+  }
+  const ring = kind === 'spiral'
+    ? '<path d="' + Array.from({ length: 60 }, (x, i) => (i ? 'L' : 'M') + (cx + Math.cos(i * 0.22) * (12 + i * 1.9)).toFixed(1) + ' ' + (cy + Math.sin(i * 0.22) * (12 + i * 1.9) * 0.82).toFixed(1)).join(' ') + '" fill="none" stroke="' + color + '" stroke-opacity=".28" stroke-dasharray="2 6"/>'
+    : '<circle cx="' + cx + '" cy="' + cy + '" r="58" fill="none" stroke="' + color + '" stroke-opacity=".22" stroke-dasharray="2 6"/><circle cx="' + cx + '" cy="' + cy + '" r="28" fill="' + color + '" fill-opacity=".16"/><circle cx="' + cx + '" cy="' + cy + '" r="12" fill="' + color + '"/>';
+  return art('<svg class="nart" viewBox="0 0 ' + w + ' ' + hgt + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + ring + dots + '</svg>');
+}
+/* витрина без 3D: большое узкое название и бусины тем */
+function npStage(o) {
+  const size = o.title.length > 16 ? ' long' : o.title.length > 10 ? ' mid' : '';
+  return h('section', { class: 'pstage', 'data-title': o.title, 'data-back': o.back || 'home', style: '--c:' + SEC[o.sec].color },
+    beadArt(360, 300, SEC[o.sec].color, o.shares || [], o.kind || 'spiral'),
+    h('div', { class: 'ttl' }, h('p', null, o.kick), h('h1', { class: 'ptitle' + size }, o.title)));
+}
+const learnedShare = (t) => { const s = stats(t.id), all = s.def + s.question; return all ? (s.defLearned + s.qLearned) / all : 0; };
+
+/* ---------- главная ---------- */
+function homeExCard(x) {
+  const c = examStats(x), d = daysTo(x.date), color = SEC[x.section].color;
+  /* «Коллоквиум «Электричество»» → «Электричество»: слово «коллоквиум» уже есть строкой выше */
+  const m = new RegExp('^' + exWord(x) + '\\s*«(.+)»$', 'i').exec(x.title.trim());
+  const name = m ? m[1] : x.title;
+  const size = name.length > 26 ? ' long' : name.length > 14 ? ' mid' : '';
+  const shares = examTopicStats(x).map((s) => (s.n ? s.k / s.n : 0));
+  return h('a', { class: 'hx', href: '#topic-' + x.id, style: '--c:' + color },
+    beadArt(320, 250, color, shares, 'star'),
+    h('span', { class: 'hx-ttl' },
+      h('span', { class: 'hx-kick' }, h('span', { class: 'exbadge' }, exWord(x)), ', ' + SEC[x.section].name.toLowerCase()),
+      h('span', { class: 'hx-name' + size }, name)),
+    h('span', { class: 'hx-glass' },
+      h('span', { class: 'hx-row' },
+        h('span', null, h('small', null, x.date ? longDate(x.date) : 'Дата не указана'), h('b', null, d === null ? 'Укажи дату' : untilWord(x.date).replace(/^./, (m) => m.toUpperCase()))),
+        c.q ? h('span', { class: 'tg-chip' }, plural(c.q, 'вопрос', 'вопроса', 'вопросов')) : null),
+      c.q ? npBar([[c.learned, 'k'], [c.q - c.learned, '']]) : null,
+      h('span', { class: 'hx-facts' },
+        c.q ? h('span', null, 'Выучено ', h('b', null, c.learned + ' из ' + c.q)) : h('span', null, 'Вопросы ещё не добавлены'),
+        c.q ? h('span', null, c.none ? 'нет конспекта: ' + c.none : c.part ? 'частично: ' + c.part : 'конспект есть ко всем') : null)));
+}
+function homeExams() {
+  const xs = examsByDate().filter((x) => examQs(x).length || x.date);
   if (!xs.length) return null;
-  if (xs.length === 1) return homeExCard(xs[0]);
+  if (xs.length === 1) return h('section', { class: 'hxwrap one' }, h('div', { class: 'hxtrack' }, homeExCard(xs[0])));
   const dots = xs.map((x, i) => h('button', { class: 'hxdot', 'aria-label': (i + 1) + ' из ' + xs.length + ': ' + x.title, 'aria-current': i === 0 ? 'true' : 'false', onclick: () => track.children[i].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }) }));
   const track = h('div', { class: 'hxtrack', role: 'region', 'aria-label': 'Экзамены, зачёты и коллоквиумы' }, xs.map(homeExCard));
   let raf = 0;
   track.addEventListener('scroll', () => {
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
-      const w = track.children[0].getBoundingClientRect().width + 10;
+      const w = track.children[0].getBoundingClientRect().width + 12;
       const end = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
       const i = end ? xs.length - 1 : Math.max(0, Math.min(xs.length - 1, Math.round(track.scrollLeft / w)));
       dots.forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
@@ -122,79 +210,114 @@ function readiness(sec) {
   const fresh = items.filter((r) => r.st === 'ok').length, due = items.filter((r) => r.st === 'due').length;
   const pct = (n) => (all ? n / all * 100 : 0);
   return h('a', { class: 'rd', href: '#section-' + sec, style: '--c:' + SEC[sec].color },
-    h('span', { class: 'rd-top' }, h('b', null, SEC[sec].name), h('span', null, topicsWord(ts.length))),
+    h('i', { class: 'dot', 'aria-hidden': 'true' }),
+    h('span', { class: 'grow' }, h('b', null, SEC[sec].name),
+      h('small', null, all ? 'помню ' + fresh + ' из ' + all + (due ? ', пора повторить ' + due : '') : ts.length ? topicsWord(ts.length) + ', учить пока нечего' : 'пока нет тем')),
     h('span', { class: 'hbar rdbar', role: 'img', 'aria-label': 'Помню ' + fresh + ', пора повторить ' + due + ', всего ' + all },
-      h('i', { style: 'width:' + Math.max(pct(fresh), all && !fresh && !due ? 2 : 0) + '%' }),
-      due ? h('i', { class: 'due', style: 'width:' + pct(due) + '%' }) : null),
-    h('small', null, all ? 'помню ' + fresh + (due ? ' · пора повторить ' + due : '') + ' · всего ' + all + ' (определения и вопросы экзаменов)' : 'пока нечего учить'));
+      h('i', { style: 'width:' + Math.max(pct(fresh), all && !fresh && !due ? 3 : 0) + '%' }),
+      due ? h('i', { class: 'due', style: 'width:' + pct(due) + '%' }) : null));
 }
 function viewHome() {
-  const root = h('div', { class: 'wrap home' });
-  root.appendChild(h('div', { class: 'home-top' },
-    h('h1', null, 'Моя учёба'),
+  const head = h('div', { class: 'home-top' },
+    h('h1', { class: 'ptitle' }, 'Моя', h('br'), 'учёба'),
     h('button', { class: 'round', 'aria-label': 'Поиск', onclick: openSearch }, art(ICON.search)),
-    h('button', { class: 'round', 'aria-label': 'Копия записей', onclick: openData }, art(ICON.save))));
-
-  add(root, statusBanner());
+    h('button', { class: 'round', 'aria-label': 'Копия записей', onclick: openData }, art(ICON.save)));
+  const a = [statusBanner()];
   if (ready() && topicList().some((t) => t.example)) {
-    root.appendChild(h('div', { class: 'banner' },
+    a.push(h('div', { class: 'banner' },
       h('span', null, 'Темы с пометкой «пример» показывают, как всё работает. Когда разберёшься, убери их.'),
       armed('Убрать примеры', 'Точно убрать?', 'btn small', removeExamples)));
   } else if (ready() && !S.topics.size) {
-    root.appendChild(h('div', { class: 'banner' }, 'Начни с первой темы: выбери раздел и нажми «Новая тема».'));
+    a.push(h('div', { class: 'banner' }, 'Начни с первой темы: выбери раздел и нажми «Новая тема».'));
   }
-
+  const b = [];
   if (ready()) {
-    add(root, homeExams());
-    root.appendChild(homeRepeat());
-    add(root, homeTicket());
-    root.appendChild(h('section', { class: 'col' }, h('h2', { class: 'h2 small' }, 'Готовность'), SEC_IDS.map(readiness)));
+    a.push(homeExams(), homeRepeat(), homeTicket());
+    b.push(h('section', { class: 'rdlist' }, h('h2', { class: 'ptitle sm' }, 'Готовность'), SEC_IDS.map(readiness)));
   }
-
   const last = S.topics.get(lsGet('last') || '');
-  if (last && last.kind !== 'exam') root.appendChild(h('a', { class: 'btn wide light', href: '#topic-' + last.id }, 'Продолжить: ' + (last.title.length > 26 ? last.title.slice(0, 25) + '…' : last.title)));
-
-  root.appendChild(h('div', { class: 'sec-grid' }, SEC_IDS.map((id) => h('a', { class: 'sec-card ' + id, href: '#section-' + id, style: '--c:' + SEC[id].color },
-    h('span', { class: 'sec-mark', 'aria-hidden': 'true' }, SEC[id].mark),
-    h('span', { class: 'sec-name' }, SEC[id].name)))));
-  return root;
+  if (last && last.kind !== 'exam') a.push(h('a', { class: 'btn wide line', href: '#topic-' + last.id }, 'Продолжить: ' + (last.title.length > 26 ? last.title.slice(0, 25) + '…' : last.title)));
+  b.push(h('div', { class: 'sec-grid' }, SEC_IDS.map((id) => h('a', { class: 'sec-card ' + id, href: '#section-' + id, style: '--c:' + SEC[id].color },
+    h('span', { class: 'sec-name' }, id === 'math' ? 'Матем.' : SEC[id].name),
+    h('small', null, topicList(id).length ? topicsWord(topicList(id).length) : 'нет тем')))));
+  return h('div', { class: 'page npage tpage home' }, npCols(head, a, b));
 }
 
 /* ---------- раздел ---------- */
-function topicCard(t) {
-  const s = stats(t.id);
-  const chips = [];
-  if (t.example) chips.push(h('span', { class: 'chip' }, 'пример'));
-  if (s.def) chips.push(h('span', { class: 'chip' }, (byTeacher(t) ? 'дословно: ' : 'определения: ') + s.defLearned + ' из ' + s.def));
-  if (s.question) chips.push(h('span', { class: 'chip' }, 'вопросы: ' + s.qLearned + ' из ' + s.question));
-  if (s.note) chips.push(h('span', { class: 'chip' }, plural(s.note, 'конспект', 'конспекта', 'конспектов')));
-  if (s.hwOpen) chips.push(h('span', { class: 'chip hot' }, 'домашка не сделана: ' + s.hwOpen));
-  return h('a', { class: 'tcard', href: '#topic-' + t.id, style: '--c:' + SEC[t.section].color },
-    h('b', null, t.title),
-    t.about ? h('p', { class: 'clamp' }, t.about) : null,
-    chips.length ? h('span', { class: 'chips' }, chips) : null);
+function topicCard(t, near) {
+  const s = stats(t.id), share = learnedShare(t);
+  const due = itemsOf(t.id, 'def').filter((d) => (str(d.text).trim() || str(d.sym).trim()) && repState(d, near.get(t.id)) === 'due').length;
+  const bits = [];
+  if (t.example) bits.push('пример');
+  if (due) bits.push('пора повторить ' + due);
+  if (s.def) bits.push((byTeacher(t) ? 'дословно ' : 'определения ') + s.defLearned + ' из ' + s.def);
+  if (s.question) bits.push('вопросы ' + s.qLearned + ' из ' + s.question);
+  if (s.note) bits.push(plural(s.note, 'конспект', 'конспекта', 'конспектов'));
+  return h('a', { class: 'tcard' + (due ? ' due' : ''), href: '#topic-' + t.id, style: '--c:' + SEC[t.section].color },
+    h('i', { class: 'dot', 'aria-hidden': 'true', style: 'opacity:' + (s.def + s.question ? 0.3 + 0.7 * share : 0.25).toFixed(2) }),
+    h('span', { class: 'grow' },
+      h('b', null, t.title),
+      h('small', null, bits.length ? bits.join(', ') : t.about || 'пока пусто'),
+      s.hwOpen ? h('small', { class: 'hot' }, 'домашка не сделана: ' + s.hwOpen) : null),
+    h('span', { class: 'mini', 'aria-hidden': 'true' }, h('i', { style: 'width:' + Math.round(share * 100) + '%' })));
+}
+/* стеклянная карточка ближайшего экзамена раздела */
+function secExam(sec, topics) {
+  const xs = examsByDate(sec), x = xs[0];
+  if (!x) {
+    return h('div', { class: 'tglass' },
+      h('div', { class: 'tg-ex' }, h('span', null, h('small', null, 'Экзамен'), h('b', null, 'Пока не добавлен')), h('span', { class: 'tg-chip' }, topicsWord(topics.length))),
+      h('p', { class: 'tg-about' }, 'Экзамен, зачёт или коллоквиум добавляется на карте тем.'),
+      h('button', { class: 'btn line', onclick: () => { MapView.focusZone(sec); go('map'); } }, 'Открыть карту'));
+  }
+  const c = examStats(x), near = nearExams().get(x.id);
+  const due = examQs(x).filter((q) => q.learned === true && repState(q, near) === 'due').length;
+  return [h('div', { class: 'tglass sexam' },
+    h('a', { class: 'tg-ex', href: '#topic-' + x.id },
+      h('span', null, h('small', null, exWord(x) + (x.date ? ', ' + longDate(x.date) : '')), h('b', null, x.title)),
+      h('span', { class: 'tg-chip' }, untilWord(x.date))),
+    c.q ? npBar([[c.learned, 'k'], [c.q - c.learned, '']], 'Выучено ' + c.learned + ' из ' + c.q) : null,
+    h('div', { class: 'tg-facts' },
+      c.q ? h('span', null, 'Выучено ', h('b', null, c.learned + ' из ' + c.q), due ? ', пора повторить ' + due : '') : h('span', null, 'Вопросы ещё не добавлены'),
+      c.q && c.none ? h('span', null, 'без конспекта: ', h('b', null, String(c.none))) : null),
+    h('div', { class: 'tg-acts' },
+      c.q ? h('a', { class: 'btn line', href: '#ticket-' + x.id }, 'Пробный билет') : h('button', { class: 'btn line', onclick: () => openBulk(x.id) }, 'Добавить вопросы'),
+      h('button', { class: 'btn', onclick: () => { go('topic-' + x.id); if (c.q) { S.ui.examTab = 'c'; render(); } } }, c.q ? 'Учить вопросы' : 'Открыть'))),
+  xs.length > 1 ? h('div', { class: 'xtopics more-ex' }, xs.slice(1).map((e) => {
+    const k = examStats(e);
+    return h('a', { class: 'xtp', href: '#topic-' + e.id },
+      h('span', { class: 'dot', 'aria-hidden': 'true' }),
+      h('span', { class: 'grow' }, h('b', null, e.title), h('small', null, (e.date ? longDate(e.date) + ', ' : '') + (k.q ? 'выучено ' + k.learned + ' из ' + k.q : 'вопросов пока нет'))),
+      h('span', { class: 'mini', 'aria-hidden': 'true' }, h('i', { style: 'width:' + (k.q ? Math.round(k.learned / k.q * 100) : 0) + '%' })));
+  })) : null];
 }
 function viewSection(sec) {
-  const topics = topicList(sec);
-  const list = h('div', { class: 'col', style: 'gap:16px;padding-right:6px' });
+  const topics = topicList(sec), near = nearExams();
+  const list = h('div', { class: 'tlist' });
   const fill = () => {
     const q = S.ui.filter.trim().toLowerCase();
     const found = topics.filter((t) => (t.title + ' ' + t.about).toLowerCase().includes(q));
-    list.replaceChildren.apply(list, found.map(topicCard));
+    const groups = new Map();
+    found.forEach((t) => { const k = t.chapter || ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); });
+    const keys = Array.from(groups.keys()).sort((a, b) => (a ? chapterNo(a) : 1e4) - (b ? chapterNo(b) : 1e4));
+    const kids = [];
+    keys.forEach((k) => { if (k && keys.length > 0) kids.push(h('p', { class: 'xgrp' }, k)); groups.get(k).forEach((t) => kids.push(topicCard(t, near))); });
+    list.replaceChildren.apply(list, kids);
     if (q && !found.length) list.appendChild(h('p', { class: 'sub' }, 'Тем с таким названием нет.'));
   };
   fill();
-  return h('div', { class: 'page' },
-    hero({ back: 'home', label: 'Раздел', title: SEC[sec].name, about: ready() ? topicsWord(topics.length) : '',
-      right: h('button', { class: 'btn line small', onclick: () => { const ex = examList(sec)[0]; if (ex) go('topic-' + ex.id); else { S.ui.exam.sec = sec; go('exam'); } } }, 'Экзамен') }),
-    h('div', { class: 'wrap col', style: 'gap:18px' },
-      statusBanner(),
-      examList(sec).map((x) => h('div', { style: 'margin-top:24px' }, examCard(x))),
-      h('div', { class: 'row', style: 'margin-top:24px' },
-        h('button', { class: 'btn grow', disabled: !ready(), onclick: () => openTopicForm(null, sec) }, '+ Новая тема'),
-        h('button', { class: 'btn line', onclick: () => { MapView.focusZone(sec); go('map'); } }, 'На карте')),
-      topics.length > 6 ? h('label', { class: 'line-field' }, 'Найти тему в разделе', h('input', { id: 'sec-filter', type: 'search', value: S.ui.filter, oninput: (e) => { S.ui.filter = e.target.value; fill(); } })) : null,
-      ready() && !topics.length ? emptyBox('Здесь появятся твои темы', 'Нажми «Новая тема», дай ей название. Внутри будут определения, конспект, разборы, видео, домашка и вопросы.') : list));
+  const top = npTop('home', 'Назад на главную',
+    segmented([['t', 'Темы'], ['x', 'Экзамен']], 't', (v) => { if (v !== 'x') return; const ex = examsByDate(sec)[0]; if (ex) go('topic-' + ex.id); else { S.ui.exam.sec = sec; go('exam'); } }, 'Что показать'),
+    h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(sec); go('map'); } }, 'На карте'));
+  const sems = Array.from(new Set(topics.map((t) => t.sem || 1))).sort();
+  const stage = npStage({ sec: sec, title: SEC[sec].name, back: 'home', kind: sec === 'chem' ? 'star' : 'spiral',
+    kick: (sems.length === 1 ? sems[0] + ' семестр, ' : '') + topicsWord(topics.length), shares: topics.map(learnedShare) });
+  const a = [top, stage, ready() ? secExam(sec, topics) : null, statusBanner()];
+  const b = [
+    topics.length > 6 ? h('label', { class: 'nsearch' }, art(ICON.search), h('input', { id: 'sec-filter', type: 'search', placeholder: 'Найти тему', 'aria-label': 'Найти тему в разделе', value: S.ui.filter, oninput: (e) => { S.ui.filter = e.target.value; fill(); } })) : null,
+    ready() && !topics.length ? emptyBox('Здесь появятся твои темы', 'Нажми «Новая тема», дай ей название. Внутри будут определения, конспект, разборы, видео, домашка и вопросы.') : list,
+    h('button', { class: 'btn newtopic', disabled: !ready(), onclick: () => openTopicForm(null, sec) }, '+ Новая тема')];
+  return h('div', { class: 'page npage tpage' }, npCols(null, a, b));
 }
 
 /* ---------- вопрос к зачёту ---------- */
@@ -223,16 +346,26 @@ function viewExam() {
   const e = S.ui.exam;
   const topics = topicList(e.sec === 'all' ? null : e.sec);
   const set = (patch) => { Object.assign(e, patch); render(); };
-  const body = h('div', { class: 'wrap col', style: 'gap:16px' },
+  const xs = examsByDate();
+  const a = [
+    h('h1', { class: 'ptitle' }, 'Экзамены'),
     statusBanner(),
-    examList(e.sec === 'all' ? null : e.sec).map((x) => h('div', { style: 'margin-top:20px' }, examCard(x))),
-    h('h2', { class: 'h2', style: 'margin-top:26px' }, 'ПОВТОРЕНИЕ ПО ВСЕМ ТЕМАМ'),
-    h('div', null, segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], e.sec, (v) => set({ sec: v, current: null, reveal: false, skip: [] }), 'Раздел')),
-    segmented([['defs', 'Определения'], ['questions', 'Вопросы']], e.mode, (v) => set({ mode: v }), 'Что повторять'));
-  if (ready()) add(body, e.mode === 'defs' ? examDefs(topics) : examQuestions(topics, set));
-  return h('div', { class: 'page' },
-    hero({ back: 'home', label: 'Подготовка', title: 'ЭКЗАМЕН', about: 'Вопросы к экзаменам и повторение по всем темам' }),
-    body);
+    ready() ? (xs.length ? h('div', { class: 'xlist' }, xs.map((x) => {
+      const c = examStats(x), d = daysTo(x.date);
+      return h('a', { class: 'xrow', href: '#topic-' + x.id, style: '--c:' + SEC[x.section].color },
+        h('span', { class: 'xd' }, d === null ? '—' : d < 0 ? '✓' : String(d),
+          h('small', null, d === null ? 'нет даты' : d < 0 ? 'прошёл' : d === 0 ? 'сегодня' : plural(d, 'день', 'дня', 'дней').replace(/^\d+ /, ''))),
+        h('span', { class: 'grow' },
+          h('b', null, x.title),
+          c.q ? npBar([[c.learned, 'k'], [c.q - c.learned, '']]) : null,
+          h('small', null, (x.date ? longDate(x.date) + ', ' : '') + (c.q ? 'выучено ' + c.learned + ' из ' + c.q : 'вопросы ещё не добавлены'))));
+    })) : emptyBox('Экзаменов пока нет', 'Экзамен, зачёт или коллоквиум добавляется на карте тем.')) : null];
+  const b = [
+    h('h2', { class: 'ptitle sm' }, 'Повторить', h('br'), 'все темы'),
+    segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], e.sec, (v) => set({ sec: v, current: null, reveal: false, skip: [] }), 'Раздел'),
+    segmented([['defs', 'Определения'], ['questions', 'Вопросы']], e.mode, (v) => set({ mode: v }), 'Что повторять')];
+  if (ready()) b.push(e.mode === 'defs' ? examDefs(topics) : examQuestions(topics, set));
+  return h('div', { class: 'page npage tpage' }, npCols(null, a, b));
 }
 function examDefs(topics) {
   const e = S.ui.exam;
@@ -246,7 +379,7 @@ function examDefs(topics) {
   }
   const learned = usable.filter((x) => x.d.learned === true).length, near = nearExams();
   const queue = usable.filter((x) => repState(x.d, near.get(x.t.id)) !== 'ok').sort((a, b) => e.skip.indexOf(a.d.id) - e.skip.indexOf(b.d.id));
-  const head = h('p', { 'aria-live': 'polite', style: 'font-weight:700' }, 'Помню ' + learned + ' из ' + usable.length);
+  const head = h('p', { class: 'sub', 'aria-live': 'polite' }, 'Помню ' + learned + ' из ' + usable.length);
   if (!queue.length) {
     return [head, emptyBox('На сегодня всё повторено', 'Определения вернутся сами, когда придёт срок. Можно пройти всё заново.',
       armed('Пройти заново', 'Снять все отметки?', 'btn', async () => { for (const x of usable) await patchItem(x.t.id, x.d.id, { learned: false, rep: null }); })), note];
@@ -262,27 +395,28 @@ function examDefs(topics) {
     render();
   };
   return [head,
-    h('div', { class: 'defs' },
-      h('a', { class: 'meta', href: '#topic-' + cur.t.id }, SEC[cur.t.section].name + ' → ' + cur.t.title),
-      h('p', { class: 'sub' }, byTeacher(cur.t) ? 'Определение преподавателя, дословно' : 'Определение'),
-      h('h3', null, str(cur.d.term)),
-      e.reveal ? h('p', { class: 'def-text pre' }, str(cur.d.text)) : h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i')),
+    h('div', { class: 'qcard xdef', style: '--c:' + SEC[cur.t.section].color },
+      h('div', { class: 'xdef-top' }, h('a', { href: '#topic-' + cur.t.id }, cur.t.title), h('span', null, 'осталось ' + queue.length)),
+      h('div', null,
+        h('p', { class: 'sub' }, byTeacher(cur.t) ? 'Определение преподавателя, дословно' : 'Определение'),
+        h('h3', { class: 'xterm' }, str(cur.d.term))),
+      e.reveal ? h('p', { class: 'def-text pre' }, str(cur.d.text)) : h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i'), h('i')),
       e.reveal ? thumbs(photoIds(cur.d)) : null,
       e.reveal
         ? rateRow(cur.d, answer)
         : h('button', { class: 'btn', onclick: () => { e.reveal = true; render(); } }, 'Показать'),
-      h('p', { class: 'meta' }, byTeacher(cur.t) ? 'Сначала скажи определение вслух слово в слово, потом открой и сравни.' : 'Сначала скажи определение вслух своими словами, потом открой и сравни.')),
+      h('p', { class: 'sub' }, byTeacher(cur.t) ? 'Сначала скажи определение вслух слово в слово, потом открой и сравни.' : 'Сначала скажи определение вслух своими словами, потом открой и сравни.')),
     note];
 }
 function examQuestions(topics, set) {
-  const e = S.ui.exam;
+  void set;
   const groups = topics.map((t) => ({ t: t, qs: itemsOf(t.id, 'question') })).filter((g) => g.qs.length);
   const total = groups.reduce((n, g) => n + g.qs.length, 0);
   const learned = groups.reduce((n, g) => n + g.qs.filter((q) => q.learned === true).length, 0);
   return [
-    total ? h('p', { 'aria-live': 'polite', style: 'font-weight:700' }, 'Выучено ' + learned + ' из ' + total) : emptyBox('Вопросов здесь пока нет', 'Открой тему и добавь вопросы. Список от преподавателя можно вставить целиком.'),
+    total ? h('p', { class: 'sub', 'aria-live': 'polite' }, 'Выучено ' + learned + ' из ' + total) : emptyBox('Вопросов здесь пока нет', 'Открой тему и добавь вопросы. Список от преподавателя можно вставить целиком.'),
     groups.map((g) => h('section', { class: 'col', style: 'gap:10px' },
-      h('a', { href: '#topic-' + g.t.id, style: 'font-weight:700;overflow-wrap:anywhere' }, SEC[g.t.section].name + ' → ' + g.t.title),
+      h('a', { class: 'xgrp', href: '#topic-' + g.t.id, style: '--c:' + SEC[g.t.section].color }, g.t.title),
       g.qs.map((q) => questionRow(g.t.id, q))))
   ];
 }

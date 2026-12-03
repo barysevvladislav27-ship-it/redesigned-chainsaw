@@ -530,7 +530,7 @@ body:not(.on-wave)::before{content:'';position:fixed;left:50%;top:-260px;width:m
 .symopts button{font-family:'Cambria Math','STIX Two Math','Times New Roman',serif;font-size:16px;font-weight:500;white-space:pre-wrap}
 @media (prefers-reduced-motion:reduce){.pr.bad{animation:none}#tk-ring{transition:none}}
 
-:root{--disp:'Alumni Sans','Arial Narrow',Impact,sans-serif;--bone:#EDE3D4}
+:root{--disp:'Alumni Sans','Arial Narrow','Roboto Condensed','sans-serif-condensed','Liberation Sans Narrow',Impact,sans-serif;--bone:#EDE3D4}
 .wrap.tcolumn{max-width:520px;display:flex;flex-direction:column;gap:18px;padding-top:14px}
 .tpage .btn{border-radius:16px}
 .tpage .btn.small{border-radius:13px}
@@ -663,6 +663,184 @@ body:not(.on-wave)::before{content:'';position:fixed;left:50%;top:-260px;width:m
 @media (max-width:380px){.ttop{gap:6px}.ttop .seg button{padding:0 10px}.ttop .btn.small{padding:0 11px}}
 @media (max-width:340px){.ttop .seg button{padding:0 8px;font-size:13px}.ttop .btn.small{padding:0 9px;font-size:13px}}
 .page:not(.tpage) .defs{border:1px solid var(--ln);border-radius:22px;box-shadow:none}
+
+.ptitle{margin:0;max-width:100%;font:800 76px/.84 var(--disp);text-transform:uppercase;letter-spacing:0;color:var(--bone);overflow-wrap:break-word;hyphens:manual}
+.hx-name,.xterm,.npage .tk-h b,.xd{overflow-wrap:break-word;min-width:0}
+.ptitle.sm{font-size:40px}
+.lead{font-size:16px;color:var(--tx);max-width:34em}
+.npage .wrap.ncols{max-width:560px;display:flex;flex-direction:column;gap:18px;padding-top:14px}
+.ncol-a,.ncol-b,.ncol-t{display:contents}
+.npage .seg{border-radius:99px;padding:4px;gap:2px}
+.npage .seg button{min-height:44px;border-radius:99px;font-weight:500;color:var(--tx2)}
+.npage .seg button[aria-pressed=true]{background:var(--tx);color:var(--bg);font-weight:600}
+.npage .tglass{margin:0}
+.tpage .btn.yellow,.rbtn.r2{background:var(--acc);color:#1F0C00}
+.npage .mini{flex:none;width:52px;height:4px;border-radius:2px;background:var(--ln);overflow:hidden}
+.npage .mini i{display:block;height:100%;background:var(--c,var(--acc))}
+.npage .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--acc));box-shadow:0 0 9px var(--c,var(--acc))}
+.npage .xgrp{margin:16px 0 2px;font-size:13px;color:var(--tx2)}
+.npage .xgrp:first-child{margin-top:0}
+a.xgrp{color:var(--c);font-weight:600;text-decoration:none}
+.npage .xbar i.k{background:var(--c,var(--acc));box-shadow:0 0 10px var(--c,var(--accg))}
+.pstage{position:relative;height:300px;border-radius:30px;overflow:hidden;isolation:isolate;border:1px solid var(--ln);background:radial-gradient(120% 80% at 70% 88%,color-mix(in srgb,var(--c) 24%,var(--s1)) 0%,var(--s1) 55%,#140B07 100%)}
+.nart{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.pstage .ttl{position:absolute;left:20px;right:20px;top:22px;pointer-events:none}
+.pstage .ttl p{margin:0 0 6px;font-size:13px;color:var(--tx2)}
+.pstage .ptitle{font-size:78px}
+.pstage .ptitle.mid{font-size:62px}.pstage .ptitle.long{font-size:48px}
+.npage .pstage + .tglass,.npage .pstage + .sexam{margin:-74px 12px 0}
+.more-ex{margin-top:-4px}
+.npage.home{display:block;min-height:0;overflow:visible;padding-top:0;padding-bottom:110px}
+.home-top{display:flex;align-items:flex-end;gap:10px;margin:6px 0 4px}
+.home-top .ptitle{flex:1;font:800 64px/.84 var(--disp)}
+.home-top .round{width:46px;height:46px;border-radius:50%}
+.hx{position:relative;display:block;padding:0;gap:0;border-radius:30px;overflow:hidden;isolation:isolate;border:1px solid var(--ln);color:var(--tx);box-shadow:none;background:radial-gradient(120% 80% at 70% 78%,color-mix(in srgb,var(--c) 30%,var(--s1)) 0%,var(--s1) 58%,#140B07 100%)}
+.hx .nart{position:relative;inset:auto;height:236px}
+.hx-ttl{position:absolute;left:20px;right:20px;top:20px;display:flex;flex-direction:column;gap:6px}
+.hx-kick{font-size:13px;color:var(--tx2)}
+.hx .exbadge{padding:0;border-radius:0;background:none;color:inherit;font:inherit;letter-spacing:0}
+.hx-name{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0;font:800 52px/.86 var(--disp);text-transform:uppercase;color:var(--bone);white-space:normal}
+.hx-name.mid{font-size:42px}.hx-name.long{font-size:34px}
+.hx-glass{position:relative;display:flex;flex-direction:column;gap:12px;margin:-62px 12px 12px;padding:16px;border-radius:22px;background:rgba(27,16,10,.74);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(237,227,212,.18)}
+.hx-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hx-row small{display:block;font-size:13px;color:var(--tx2);font-weight:400}
+.hx-row b{font-size:17px;font-weight:600}
+.hx .tg-chip{background:color-mix(in srgb,var(--c) 20%,transparent)}
+.hx-facts{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-size:13px;color:var(--tx2)}
+.hx-facts b{color:var(--tx);font-weight:600}
+.hxtrack{gap:12px;padding-bottom:12px}
+.hxdots{margin-top:-14px;gap:0}
+.hxdot{width:44px;height:44px}
+.replink{display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:24px;border:1px solid var(--ln);background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 10%,var(--s1)),var(--s1));color:var(--tx);text-decoration:none}
+.replink .ptitle.sm{font-size:34px}
+.rep-row small{margin-top:8px;font-size:14px;line-height:1.4}
+.replink .rep-n{font:inherit;font-weight:600;color:var(--tx)}
+.rep-go{width:48px;height:48px;background:var(--bone);color:#0F0805}
+.rep-mix{height:8px;gap:2px}
+.rep-mix i{border-radius:0;min-width:6px}
+.npage .tkcta{gap:14px;padding:14px 16px;border-radius:20px;border:1.5px dashed var(--ln);background:none}
+.npage .tk-ic{width:auto;height:auto;border-radius:0;background:none;color:var(--tx2);font:800 32px/1 var(--disp)}
+.chev{display:flex;color:var(--tx2)}
+.rdlist{display:flex;flex-direction:column}
+.rdlist .ptitle{margin-bottom:12px;font-size:34px}
+.npage .rd{flex-direction:row;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}
+.npage .rd:last-child{border-bottom:1px solid var(--ln)}
+.npage .rd b{display:block;font-weight:600;color:var(--tx)}
+.npage .rd small{display:block;font-size:13px}
+.npage .rd .hbar{flex:none;width:64px;height:6px}
+.npage .sec-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.npage .sec-card,.npage .sec-card.chem,.npage .sec-card.math,.npage .sec-card.phys{min-height:0;padding:14px 12px;gap:6px;justify-content:flex-start;border:1px solid var(--ln);border-radius:20px;transform:none;box-shadow:none;background:radial-gradient(90% 90% at 80% 100%,color-mix(in srgb,var(--c) 30%,var(--s1)),var(--s1))}
+.npage .sec-card{min-width:0;overflow:hidden}
+.npage .sec-card .sec-name{max-width:100%;font:800 28px/.9 var(--disp);text-transform:uppercase;color:color-mix(in srgb,var(--c) 70%,#fff);word-break:normal;overflow-wrap:break-word}
+.npage .sec-card small{font-size:12.5px;color:var(--tx2)}
+.tlist{display:flex;flex-direction:column}
+.npage .tcard{flex-direction:row;align-items:center;gap:12px;padding:12px 0;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;box-shadow:none;color:var(--tx)}
+.npage .tlist > .tcard:last-child{border-bottom:1px solid var(--ln)}
+.npage .tcard b{display:block;font-size:15px;font-weight:600;line-height:1.3}
+.npage .tcard small{display:block;font-size:13px;color:var(--tx2);overflow-wrap:anywhere}
+.npage .tcard small.hot{color:var(--hot2)}
+.tcard.due .dot{outline:2px solid color-mix(in srgb,var(--c) 40%,transparent);outline-offset:3px;animation:twinkle 2.6s ease-in-out infinite}
+.nsearch{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:16px;background:var(--s1);border:1px solid var(--ln);color:var(--tx2)}
+.nsearch:focus-within{border-color:var(--acc)}
+.nsearch input{flex:1;min-width:0;min-height:44px;border:0;background:none;color:var(--tx);font-size:16px;outline:none}
+.npage .btn.newtopic{background:none;border:1.5px dashed var(--accl);color:var(--acc2)}
+.rep-legend{display:flex;flex-direction:column;gap:8px}
+.rep-keys{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--tx2)}
+.rep-keys span{display:flex;align-items:center;gap:6px}
+.rep-keys i{width:8px;height:8px;border-radius:50%}
+.rep-list{display:flex;flex-direction:column}
+.npage .rrow{gap:12px;min-height:0;padding:12px 0;border-radius:0;background:none;border-top:1px solid var(--ln)}
+.npage .rep-list > a.rrow:last-of-type{border-bottom:1px solid var(--ln)}
+.npage .rrow i{box-shadow:0 0 8px var(--c)}
+.npage .rrow i.new{opacity:.5;box-shadow:none}
+.npage .rrow b{font-size:15px;font-weight:600}
+.npage .rrow small{font-size:13px}
+.npage .rtag{font-size:12.5px;font-weight:500;color:var(--tx2);max-width:44%;text-align:right}
+.npage .rtag.forgot{color:var(--hot2)}
+.npage .rtag.soon{color:color-mix(in srgb,var(--c) 75%,#fff)}
+.rep-list .linkbtn{align-self:flex-start}
+.rep-start{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;border-radius:24px;background:rgba(27,16,10,.8);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(237,227,212,.18);font-size:13px;color:var(--tx2)}
+.rep-start b{display:block;color:var(--tx);font-weight:600}
+.rep-start .btn{flex:none;min-height:50px;background:var(--bone);color:#0F0805}
+body[data-sec] .rep-start .btn{background:var(--acc);color:#1F0C00}
+.nsolo{padding-top:14px}
+.rep-where{color:color-mix(in srgb,var(--c,var(--acc)) 70%,#fff)}
+.tk-head .kick{margin:0 0 8px;font-size:13px;color:var(--tx2)}
+.npage .tk{gap:0;padding:18px 18px 6px;border-radius:26px;border:1px solid var(--ln);color:var(--tx);background:linear-gradient(165deg,color-mix(in srgb,var(--acc) 12%,var(--s1)) 0%,var(--s1) 65%)}
+.npage .tk::before,.npage .tk::after{top:58px;width:22px;height:22px;background:var(--bg);border:1px solid var(--ln)}
+.npage .tk::before{left:-12px}.npage .tk::after{right:-12px}
+.npage .tk-h{padding-bottom:16px;border-bottom:1.5px dashed var(--ln)}
+.npage .tk-h b{font:800 30px/1 var(--disp);text-transform:uppercase;color:var(--acc2)}
+.npage .tk-h span{font-size:13px;font-weight:500;color:var(--tx2)}
+.npage .tk ol{gap:0}
+.npage .tk li{grid-template-columns:30px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid rgba(237,227,212,.1);font-weight:600;line-height:1.3}
+.npage .tk li:first-child{border-top:0}
+.npage .tk li small{margin-top:3px;font-size:13px;font-weight:500;color:var(--tx2)}
+.npage .tk li.hard small{color:var(--acc2)}
+.npage .tk-n{width:auto;height:auto;border-radius:0;background:none;display:block;color:var(--tx2);font:800 30px/.9 var(--disp)}
+.npage .tk li.hard .tk-n{color:var(--acc)}
+.tk-blank p{margin:14px 0 0;font-size:15px}
+.tk-blank p.sub{margin:10px 0 12px;font-size:13px}
+.tk-mins{align-self:flex-start}
+.tk-mins button{padding:0 18px}
+.tk-acts{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.tk-acts .btn{min-height:52px;padding:0 10px}
+.npage .tk-pick button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--ln)}
+.npage .tk-timer{flex-direction:row;align-items:center;gap:14px}
+.npage .tk-clock{font:800 46px/1 var(--disp)}
+.npage .grade{border-radius:20px;padding:14px 16px}
+.npage .grade strong{font:800 58px/1 var(--disp);color:var(--acc)}
+.npage .selfq{gap:10px;padding:16px;border-radius:20px}
+.npage .selfq > p{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;font-weight:600;line-height:1.3}
+.npage .selfq > p small{margin-top:3px;font-size:13px}
+.npage .chips3 button{min-height:44px;border-radius:99px}
+.npage .chips3 button[aria-pressed=true][data-v="2"]{background:var(--acc);border-color:var(--acc);color:#1F0C00}
+.npage .chips3 button[aria-pressed=true][data-v="1"]{background:color-mix(in srgb,var(--acc) 35%,var(--s2));border-color:color-mix(in srgb,var(--acc) 50%,var(--s2));color:var(--tx)}
+.npage .ncol-a > .ptitle:first-child,.npage .wrap.ncols > .ptitle:first-child{margin-top:12px}
+.xlist{display:flex;flex-direction:column}
+.xrow{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--ln);color:var(--tx);text-decoration:none}
+.xrow:last-child{border-bottom:1px solid var(--ln)}
+.xd{flex:none;width:58px;text-align:center;font:800 40px/.85 var(--disp);color:color-mix(in srgb,var(--c) 75%,#fff)}
+.xd small{display:block;margin-top:4px;font:500 11.5px/1.3 var(--body);color:var(--tx2)}
+.xrow .grow{display:flex;flex-direction:column;gap:6px}
+.xrow b{font-weight:600;line-height:1.3}
+.xrow small{font-size:13px;color:var(--tx2)}
+.xrow .xbar{height:6px}
+.xdef{gap:14px}
+.xdef-top{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--tx2)}
+.xdef-top a{color:color-mix(in srgb,var(--c) 75%,#fff);text-decoration:none;font-weight:600}
+.xterm{margin:2px 0 0;font:800 40px/.9 var(--disp);text-transform:uppercase;color:var(--bone);overflow-wrap:anywhere;hyphens:auto}
+.xdef .bars i{height:12px;border-radius:6px}
+.xdef .bars i:last-child{width:60%}
+.npage .item{border-radius:16px}
+body:not(.on-wave) .nav div{border-radius:99px;padding:5px;gap:2px;background:rgba(27,16,10,.74);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(237,227,212,.18)}
+body:not(.on-wave) .nav a{color:var(--tx2);font-weight:500;border-radius:99px}
+body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F0805;font-weight:600;border-radius:99px}
+.tk-mins button{flex:none;white-space:nowrap}
+.npage .xdef .xterm{font:800 38px/.9 var(--disp)}
+.npage .tk-ic{font:600 24px/1 var(--body)}
+@media (max-width:380px){.ptitle{font-size:64px}.pstage .ptitle{font-size:64px}.pstage .ptitle.mid{font-size:52px}.pstage .ptitle.long{font-size:42px}.home-top .ptitle{font-size:56px}.hx-name{font-size:44px}.hx-name.mid{font-size:36px}.hx-name.long{font-size:30px}.tk-acts{grid-template-columns:1fr}.npage .seg button{padding:0 9px;font-size:13px}}
+@media (max-width:999px){
+  .enter .ncols > * > *,.enter .tcol-a > *,.enter .tcol-b > *{animation:openUp .5s cubic-bezier(.22,1,.36,1) both;animation-delay:.3s}
+  .tcol-a,.tcol-b{display:contents}
+}
+@media (min-width:1000px){
+  .npage .wrap.ncols{max-width:1180px;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);grid-template-areas:"a b" "t b";grid-template-rows:auto 1fr;gap:18px 56px;align-items:start;padding-top:20px}
+  .ncol-a{grid-area:a;display:flex;flex-direction:column;gap:18px;min-width:0}
+  .ncol-b{grid-area:b;display:flex;flex-direction:column;gap:18px;min-width:0}
+  .ncol-t{grid-area:t;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .npage.home .wrap.ncols{grid-template-columns:minmax(0,1fr) minmax(0,400px)}
+  .npage .ncol-b > .ptitle:first-child{margin-top:12px}
+  .rep-start{position:static}
+  .tk-page .ncol-b{padding-top:12px}
+  .tpage:not(.npage) .wrap.tcolumn{max-width:1180px;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:0 56px;align-items:start;padding-top:20px}
+  .tcol-a{display:flex;flex-direction:column;gap:18px;min-width:0;position:sticky;top:84px}
+  .tcol-b{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .tcol-a .tstage{aspect-ratio:1/1}
+  .tcol-b > .troute:first-child,.tcol-b > .tsum:first-child{padding-top:6px}
+}
+@media (min-width:1000px) and (max-height:819px){.tcol-a{position:static}}
+@media (prefers-reduced-motion:reduce){.tcard.due .dot{animation:none}}
 </style>
 <style>
 #map{position:fixed;inset:0;z-index:2;overflow:hidden;color:var(--cream)}
@@ -1563,6 +1741,7 @@ function render() {
     : r.view === 'ticket' ? viewTicket(r.arg)
     : viewHome();
   app.replaceChildren(node);
+  fitWords(app);
   stickBar(node);
   const same = S.renderedKey === key;
   if (!same && glass) opening(node);
@@ -1633,7 +1812,7 @@ function hero(o) {
 let stickObs = null;
 function stickBar(node) {
   if (stickObs) { stickObs.disconnect(); stickObs = null; }
-  const hb = node.querySelector('.hero, .tstage');
+  const hb = node.querySelector('.hero, .tstage, .pstage');
   if (!hb || !('IntersectionObserver' in window)) return;
   const pct = hb.dataset.pct;
   const bar = h('div', { class: 'stick', 'aria-hidden': 'true' },
@@ -1656,30 +1835,109 @@ function daysTo(iso) {
   now.setHours(0, 0, 0, 0);
   return isNaN(d) ? null : Math.round((d - now) / 86400000);
 }
+const MONTH_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+function longDate(iso) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(str(iso));
+  return m ? parseInt(m[3], 10) + ' ' + MONTH_GEN[parseInt(m[2], 10) - 1] : '';
+}
+function untilWord(iso) {
+  const d = daysTo(iso);
+  return d === null ? 'дата не указана' : d < 0 ? 'дата прошла' : d === 0 ? 'сегодня' : d === 1 ? 'завтра' : 'через ' + plural(d, 'день', 'дня', 'дней');
+}
+function examsByDate(sec) {
+  const rank = (x) => { const d = daysTo(x.date); return d === null ? 1e5 : d < 0 ? 2e5 - d : d; };
+  return examList(sec).slice().sort((a, b) => rank(a) - rank(b));
+}
+function npTop(back, backLabel, mid, right) {
+  return h('div', { class: 'ttop' },
+    back ? h('button', { class: 'round', 'aria-label': backLabel || 'Назад', onclick: () => go(back) }, art(ICON.back)) : null,
+    mid || h('span', { class: 'grow' }),
+    right || null);
+}
+function npBar(parts, label) {
+  return h('div', { class: 'xbar', role: label ? 'img' : null, 'aria-label': label || null, 'aria-hidden': label ? null : 'true' },
+    parts.filter((p) => p[0] > 0).map((p) => h('i', { class: p[1] || '', style: 'flex:' + p[0] })));
+}
+function npCols(head, a, b, tail) {
+  return h('div', { class: 'wrap ncols' },
+    h('div', { class: 'ncol-a' }, head || null, a),
+    h('div', { class: 'ncol-b' }, b),
+    tail ? h('div', { class: 'ncol-t' }, tail) : null);
+}
+let fitWordsCtx = null;
+function fitWords(root) {
+  if (!root) return;
+  root.querySelectorAll('.ptitle, .hx-name, .xterm').forEach((el) => {
+    el.style.fontSize = '';
+    const box = el.clientWidth;
+    if (!box) return;
+    const cs = getComputedStyle(el), start = parseFloat(cs.fontSize);
+    const words = el.innerText.split(/\s+/).filter(Boolean);
+    if (!words.length) return;
+    fitWordsCtx = fitWordsCtx || document.createElement('canvas').getContext('2d');
+    let size = start;
+    for (; size > 22; size -= 2) {
+      fitWordsCtx.font = cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
+      if (Math.max.apply(null, words.map((w) => fitWordsCtx.measureText(w).width)) <= box) break;
+    }
+    if (size < start) el.style.fontSize = size + 'px';
+  });
+}
+window.addEventListener('resize', () => fitWords($('app')));
+if (document.fonts) document.fonts.addEventListener('loadingdone', () => fitWords($('app')));
+function beadArt(w, hgt, color, shares, kind) {
+  const cx = w * (kind === 'spiral' ? 0.64 : 0.74), cy = hgt * (kind === 'spiral' ? 0.58 : 0.6), n = Math.min(shares.length, 14);
+  let dots = '';
+  for (let i = 0; i < n; i++) {
+    const a = kind === 'spiral' ? i * 0.9 : (i / Math.max(n, 1)) * Math.PI * 2 - 1.2;
+    const r = kind === 'spiral' ? 18 + i * 7.5 : 56 + (i % 2 ? 10 : -4);
+    const op = (0.28 + 0.72 * Math.max(0, Math.min(1, shares[i]))).toFixed(2);
+    dots += '<circle cx="' + (cx + Math.cos(a) * r).toFixed(1) + '" cy="' + (cy + Math.sin(a) * r * 0.82).toFixed(1) + '" r="' + (shares[i] > 0.6 ? 6.5 : 5) + '" fill="' + color + '" fill-opacity="' + op + '"/>';
+  }
+  const ring = kind === 'spiral'
+    ? '<path d="' + Array.from({ length: 60 }, (x, i) => (i ? 'L' : 'M') + (cx + Math.cos(i * 0.22) * (12 + i * 1.9)).toFixed(1) + ' ' + (cy + Math.sin(i * 0.22) * (12 + i * 1.9) * 0.82).toFixed(1)).join(' ') + '" fill="none" stroke="' + color + '" stroke-opacity=".28" stroke-dasharray="2 6"/>'
+    : '<circle cx="' + cx + '" cy="' + cy + '" r="58" fill="none" stroke="' + color + '" stroke-opacity=".22" stroke-dasharray="2 6"/><circle cx="' + cx + '" cy="' + cy + '" r="28" fill="' + color + '" fill-opacity=".16"/><circle cx="' + cx + '" cy="' + cy + '" r="12" fill="' + color + '"/>';
+  return art('<svg class="nart" viewBox="0 0 ' + w + ' ' + hgt + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + ring + dots + '</svg>');
+}
+function npStage(o) {
+  const size = o.title.length > 16 ? ' long' : o.title.length > 10 ? ' mid' : '';
+  return h('section', { class: 'pstage', 'data-title': o.title, 'data-back': o.back || 'home', style: '--c:' + SEC[o.sec].color },
+    beadArt(360, 300, SEC[o.sec].color, o.shares || [], o.kind || 'spiral'),
+    h('div', { class: 'ttl' }, h('p', null, o.kick), h('h1', { class: 'ptitle' + size }, o.title)));
+}
+const learnedShare = (t) => { const s = stats(t.id), all = s.def + s.question; return all ? (s.defLearned + s.qLearned) / all : 0; };
+
 function homeExCard(x) {
-  const c = examStats(x), d = daysTo(x.date);
-  const big = d === null ? null : d === 0 ? 'сегодня' : d < 0 ? 'дата прошла' : null;
-  return h('a', { class: 'hx', href: '#topic-' + x.id, style: '--c:' + SEC[x.section].color },
-    h('span', { class: 'hx-top' }, h('span', { class: 'exbadge' }, exWord(x, true)), h('b', null, SEC[x.section].name)),
-    h('span', { class: 'hx-name' }, x.title),
-    d !== null && d > 0
-      ? h('span', { class: 'hx-days' }, h('strong', null, String(d)), h('span', null, plural(d, 'день', 'дня', 'дней').replace(/^\d+ /, ''), h('br'), 'осталось'))
-      : h('span', { class: 'hx-days' }, h('span', null, big || 'Укажи дату — тут будет счётчик дней')),
-    c.q ? [coverBar(c), h('small', null, plural(c.q, 'вопрос', 'вопроса', 'вопросов') + ': ' + c.full + ' есть в конспектах, ' + c.part + ' частично, ' + c.none + ' нет'),
-      h('span', { class: 'hx-learn' }, h('span', { class: 'hx-lbar', 'aria-hidden': 'true' }, h('i', { style: 'width:' + Math.round(c.learned / c.q * 100) + '%' })), h('b', null, 'Выучено ' + c.learned + ' из ' + c.q))] : null);
+  const c = examStats(x), d = daysTo(x.date), color = SEC[x.section].color;
+  const m = new RegExp('^' + exWord(x) + '\\s*«(.+)»$', 'i').exec(x.title.trim());
+  const name = m ? m[1] : x.title;
+  const size = name.length > 26 ? ' long' : name.length > 14 ? ' mid' : '';
+  const shares = examTopicStats(x).map((s) => (s.n ? s.k / s.n : 0));
+  return h('a', { class: 'hx', href: '#topic-' + x.id, style: '--c:' + color },
+    beadArt(320, 250, color, shares, 'star'),
+    h('span', { class: 'hx-ttl' },
+      h('span', { class: 'hx-kick' }, h('span', { class: 'exbadge' }, exWord(x)), ', ' + SEC[x.section].name.toLowerCase()),
+      h('span', { class: 'hx-name' + size }, name)),
+    h('span', { class: 'hx-glass' },
+      h('span', { class: 'hx-row' },
+        h('span', null, h('small', null, x.date ? longDate(x.date) : 'Дата не указана'), h('b', null, d === null ? 'Укажи дату' : untilWord(x.date).replace(/^./, (m) => m.toUpperCase()))),
+        c.q ? h('span', { class: 'tg-chip' }, plural(c.q, 'вопрос', 'вопроса', 'вопросов')) : null),
+      c.q ? npBar([[c.learned, 'k'], [c.q - c.learned, '']]) : null,
+      h('span', { class: 'hx-facts' },
+        c.q ? h('span', null, 'Выучено ', h('b', null, c.learned + ' из ' + c.q)) : h('span', null, 'Вопросы ещё не добавлены'),
+        c.q ? h('span', null, c.none ? 'нет конспекта: ' + c.none : c.part ? 'частично: ' + c.part : 'конспект есть ко всем') : null)));
 }
 function homeExams() {
-  const rank = (x) => { const d = daysTo(x.date); return d === null ? 1e5 : d < 0 ? 2e5 - d : d; };
-  const xs = examList().filter((x) => examQs(x).length || x.date).sort((a, b) => rank(a) - rank(b));
+  const xs = examsByDate().filter((x) => examQs(x).length || x.date);
   if (!xs.length) return null;
-  if (xs.length === 1) return homeExCard(xs[0]);
+  if (xs.length === 1) return h('section', { class: 'hxwrap one' }, h('div', { class: 'hxtrack' }, homeExCard(xs[0])));
   const dots = xs.map((x, i) => h('button', { class: 'hxdot', 'aria-label': (i + 1) + ' из ' + xs.length + ': ' + x.title, 'aria-current': i === 0 ? 'true' : 'false', onclick: () => track.children[i].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }) }));
   const track = h('div', { class: 'hxtrack', role: 'region', 'aria-label': 'Экзамены, зачёты и коллоквиумы' }, xs.map(homeExCard));
   let raf = 0;
   track.addEventListener('scroll', () => {
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
-      const w = track.children[0].getBoundingClientRect().width + 10;
+      const w = track.children[0].getBoundingClientRect().width + 12;
       const end = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
       const i = end ? xs.length - 1 : Math.max(0, Math.min(xs.length - 1, Math.round(track.scrollLeft / w)));
       dots.forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
@@ -1693,78 +1951,112 @@ function readiness(sec) {
   const fresh = items.filter((r) => r.st === 'ok').length, due = items.filter((r) => r.st === 'due').length;
   const pct = (n) => (all ? n / all * 100 : 0);
   return h('a', { class: 'rd', href: '#section-' + sec, style: '--c:' + SEC[sec].color },
-    h('span', { class: 'rd-top' }, h('b', null, SEC[sec].name), h('span', null, topicsWord(ts.length))),
+    h('i', { class: 'dot', 'aria-hidden': 'true' }),
+    h('span', { class: 'grow' }, h('b', null, SEC[sec].name),
+      h('small', null, all ? 'помню ' + fresh + ' из ' + all + (due ? ', пора повторить ' + due : '') : ts.length ? topicsWord(ts.length) + ', учить пока нечего' : 'пока нет тем')),
     h('span', { class: 'hbar rdbar', role: 'img', 'aria-label': 'Помню ' + fresh + ', пора повторить ' + due + ', всего ' + all },
-      h('i', { style: 'width:' + Math.max(pct(fresh), all && !fresh && !due ? 2 : 0) + '%' }),
-      due ? h('i', { class: 'due', style: 'width:' + pct(due) + '%' }) : null),
-    h('small', null, all ? 'помню ' + fresh + (due ? ' · пора повторить ' + due : '') + ' · всего ' + all + ' (определения и вопросы экзаменов)' : 'пока нечего учить'));
+      h('i', { style: 'width:' + Math.max(pct(fresh), all && !fresh && !due ? 3 : 0) + '%' }),
+      due ? h('i', { class: 'due', style: 'width:' + pct(due) + '%' }) : null));
 }
 function viewHome() {
-  const root = h('div', { class: 'wrap home' });
-  root.appendChild(h('div', { class: 'home-top' },
-    h('h1', null, 'Моя учёба'),
+  const head = h('div', { class: 'home-top' },
+    h('h1', { class: 'ptitle' }, 'Моя', h('br'), 'учёба'),
     h('button', { class: 'round', 'aria-label': 'Поиск', onclick: openSearch }, art(ICON.search)),
-    h('button', { class: 'round', 'aria-label': 'Копия записей', onclick: openData }, art(ICON.save))));
-
-  add(root, statusBanner());
+    h('button', { class: 'round', 'aria-label': 'Копия записей', onclick: openData }, art(ICON.save)));
+  const a = [statusBanner()];
   if (ready() && topicList().some((t) => t.example)) {
-    root.appendChild(h('div', { class: 'banner' },
+    a.push(h('div', { class: 'banner' },
       h('span', null, 'Темы с пометкой «пример» показывают, как всё работает. Когда разберёшься, убери их.'),
       armed('Убрать примеры', 'Точно убрать?', 'btn small', removeExamples)));
   } else if (ready() && !S.topics.size) {
-    root.appendChild(h('div', { class: 'banner' }, 'Начни с первой темы: выбери раздел и нажми «Новая тема».'));
+    a.push(h('div', { class: 'banner' }, 'Начни с первой темы: выбери раздел и нажми «Новая тема».'));
   }
-
+  const b = [];
   if (ready()) {
-    add(root, homeExams());
-    root.appendChild(homeRepeat());
-    add(root, homeTicket());
-    root.appendChild(h('section', { class: 'col' }, h('h2', { class: 'h2 small' }, 'Готовность'), SEC_IDS.map(readiness)));
+    a.push(homeExams(), homeRepeat(), homeTicket());
+    b.push(h('section', { class: 'rdlist' }, h('h2', { class: 'ptitle sm' }, 'Готовность'), SEC_IDS.map(readiness)));
   }
-
   const last = S.topics.get(lsGet('last') || '');
-  if (last && last.kind !== 'exam') root.appendChild(h('a', { class: 'btn wide light', href: '#topic-' + last.id }, 'Продолжить: ' + (last.title.length > 26 ? last.title.slice(0, 25) + '…' : last.title)));
-
-  root.appendChild(h('div', { class: 'sec-grid' }, SEC_IDS.map((id) => h('a', { class: 'sec-card ' + id, href: '#section-' + id, style: '--c:' + SEC[id].color },
-    h('span', { class: 'sec-mark', 'aria-hidden': 'true' }, SEC[id].mark),
-    h('span', { class: 'sec-name' }, SEC[id].name)))));
-  return root;
+  if (last && last.kind !== 'exam') a.push(h('a', { class: 'btn wide line', href: '#topic-' + last.id }, 'Продолжить: ' + (last.title.length > 26 ? last.title.slice(0, 25) + '…' : last.title)));
+  b.push(h('div', { class: 'sec-grid' }, SEC_IDS.map((id) => h('a', { class: 'sec-card ' + id, href: '#section-' + id, style: '--c:' + SEC[id].color },
+    h('span', { class: 'sec-name' }, id === 'math' ? 'Матем.' : SEC[id].name),
+    h('small', null, topicList(id).length ? topicsWord(topicList(id).length) : 'нет тем')))));
+  return h('div', { class: 'page npage tpage home' }, npCols(head, a, b));
 }
 
-function topicCard(t) {
-  const s = stats(t.id);
-  const chips = [];
-  if (t.example) chips.push(h('span', { class: 'chip' }, 'пример'));
-  if (s.def) chips.push(h('span', { class: 'chip' }, (byTeacher(t) ? 'дословно: ' : 'определения: ') + s.defLearned + ' из ' + s.def));
-  if (s.question) chips.push(h('span', { class: 'chip' }, 'вопросы: ' + s.qLearned + ' из ' + s.question));
-  if (s.note) chips.push(h('span', { class: 'chip' }, plural(s.note, 'конспект', 'конспекта', 'конспектов')));
-  if (s.hwOpen) chips.push(h('span', { class: 'chip hot' }, 'домашка не сделана: ' + s.hwOpen));
-  return h('a', { class: 'tcard', href: '#topic-' + t.id, style: '--c:' + SEC[t.section].color },
-    h('b', null, t.title),
-    t.about ? h('p', { class: 'clamp' }, t.about) : null,
-    chips.length ? h('span', { class: 'chips' }, chips) : null);
+function topicCard(t, near) {
+  const s = stats(t.id), share = learnedShare(t);
+  const due = itemsOf(t.id, 'def').filter((d) => (str(d.text).trim() || str(d.sym).trim()) && repState(d, near.get(t.id)) === 'due').length;
+  const bits = [];
+  if (t.example) bits.push('пример');
+  if (due) bits.push('пора повторить ' + due);
+  if (s.def) bits.push((byTeacher(t) ? 'дословно ' : 'определения ') + s.defLearned + ' из ' + s.def);
+  if (s.question) bits.push('вопросы ' + s.qLearned + ' из ' + s.question);
+  if (s.note) bits.push(plural(s.note, 'конспект', 'конспекта', 'конспектов'));
+  return h('a', { class: 'tcard' + (due ? ' due' : ''), href: '#topic-' + t.id, style: '--c:' + SEC[t.section].color },
+    h('i', { class: 'dot', 'aria-hidden': 'true', style: 'opacity:' + (s.def + s.question ? 0.3 + 0.7 * share : 0.25).toFixed(2) }),
+    h('span', { class: 'grow' },
+      h('b', null, t.title),
+      h('small', null, bits.length ? bits.join(', ') : t.about || 'пока пусто'),
+      s.hwOpen ? h('small', { class: 'hot' }, 'домашка не сделана: ' + s.hwOpen) : null),
+    h('span', { class: 'mini', 'aria-hidden': 'true' }, h('i', { style: 'width:' + Math.round(share * 100) + '%' })));
+}
+function secExam(sec, topics) {
+  const xs = examsByDate(sec), x = xs[0];
+  if (!x) {
+    return h('div', { class: 'tglass' },
+      h('div', { class: 'tg-ex' }, h('span', null, h('small', null, 'Экзамен'), h('b', null, 'Пока не добавлен')), h('span', { class: 'tg-chip' }, topicsWord(topics.length))),
+      h('p', { class: 'tg-about' }, 'Экзамен, зачёт или коллоквиум добавляется на карте тем.'),
+      h('button', { class: 'btn line', onclick: () => { MapView.focusZone(sec); go('map'); } }, 'Открыть карту'));
+  }
+  const c = examStats(x), near = nearExams().get(x.id);
+  const due = examQs(x).filter((q) => q.learned === true && repState(q, near) === 'due').length;
+  return [h('div', { class: 'tglass sexam' },
+    h('a', { class: 'tg-ex', href: '#topic-' + x.id },
+      h('span', null, h('small', null, exWord(x) + (x.date ? ', ' + longDate(x.date) : '')), h('b', null, x.title)),
+      h('span', { class: 'tg-chip' }, untilWord(x.date))),
+    c.q ? npBar([[c.learned, 'k'], [c.q - c.learned, '']], 'Выучено ' + c.learned + ' из ' + c.q) : null,
+    h('div', { class: 'tg-facts' },
+      c.q ? h('span', null, 'Выучено ', h('b', null, c.learned + ' из ' + c.q), due ? ', пора повторить ' + due : '') : h('span', null, 'Вопросы ещё не добавлены'),
+      c.q && c.none ? h('span', null, 'без конспекта: ', h('b', null, String(c.none))) : null),
+    h('div', { class: 'tg-acts' },
+      c.q ? h('a', { class: 'btn line', href: '#ticket-' + x.id }, 'Пробный билет') : h('button', { class: 'btn line', onclick: () => openBulk(x.id) }, 'Добавить вопросы'),
+      h('button', { class: 'btn', onclick: () => { go('topic-' + x.id); if (c.q) { S.ui.examTab = 'c'; render(); } } }, c.q ? 'Учить вопросы' : 'Открыть'))),
+  xs.length > 1 ? h('div', { class: 'xtopics more-ex' }, xs.slice(1).map((e) => {
+    const k = examStats(e);
+    return h('a', { class: 'xtp', href: '#topic-' + e.id },
+      h('span', { class: 'dot', 'aria-hidden': 'true' }),
+      h('span', { class: 'grow' }, h('b', null, e.title), h('small', null, (e.date ? longDate(e.date) + ', ' : '') + (k.q ? 'выучено ' + k.learned + ' из ' + k.q : 'вопросов пока нет'))),
+      h('span', { class: 'mini', 'aria-hidden': 'true' }, h('i', { style: 'width:' + (k.q ? Math.round(k.learned / k.q * 100) : 0) + '%' })));
+  })) : null];
 }
 function viewSection(sec) {
-  const topics = topicList(sec);
-  const list = h('div', { class: 'col', style: 'gap:16px;padding-right:6px' });
+  const topics = topicList(sec), near = nearExams();
+  const list = h('div', { class: 'tlist' });
   const fill = () => {
     const q = S.ui.filter.trim().toLowerCase();
     const found = topics.filter((t) => (t.title + ' ' + t.about).toLowerCase().includes(q));
-    list.replaceChildren.apply(list, found.map(topicCard));
+    const groups = new Map();
+    found.forEach((t) => { const k = t.chapter || ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); });
+    const keys = Array.from(groups.keys()).sort((a, b) => (a ? chapterNo(a) : 1e4) - (b ? chapterNo(b) : 1e4));
+    const kids = [];
+    keys.forEach((k) => { if (k && keys.length > 0) kids.push(h('p', { class: 'xgrp' }, k)); groups.get(k).forEach((t) => kids.push(topicCard(t, near))); });
+    list.replaceChildren.apply(list, kids);
     if (q && !found.length) list.appendChild(h('p', { class: 'sub' }, 'Тем с таким названием нет.'));
   };
   fill();
-  return h('div', { class: 'page' },
-    hero({ back: 'home', label: 'Раздел', title: SEC[sec].name, about: ready() ? topicsWord(topics.length) : '',
-      right: h('button', { class: 'btn line small', onclick: () => { const ex = examList(sec)[0]; if (ex) go('topic-' + ex.id); else { S.ui.exam.sec = sec; go('exam'); } } }, 'Экзамен') }),
-    h('div', { class: 'wrap col', style: 'gap:18px' },
-      statusBanner(),
-      examList(sec).map((x) => h('div', { style: 'margin-top:24px' }, examCard(x))),
-      h('div', { class: 'row', style: 'margin-top:24px' },
-        h('button', { class: 'btn grow', disabled: !ready(), onclick: () => openTopicForm(null, sec) }, '+ Новая тема'),
-        h('button', { class: 'btn line', onclick: () => { MapView.focusZone(sec); go('map'); } }, 'На карте')),
-      topics.length > 6 ? h('label', { class: 'line-field' }, 'Найти тему в разделе', h('input', { id: 'sec-filter', type: 'search', value: S.ui.filter, oninput: (e) => { S.ui.filter = e.target.value; fill(); } })) : null,
-      ready() && !topics.length ? emptyBox('Здесь появятся твои темы', 'Нажми «Новая тема», дай ей название. Внутри будут определения, конспект, разборы, видео, домашка и вопросы.') : list));
+  const top = npTop('home', 'Назад на главную',
+    segmented([['t', 'Темы'], ['x', 'Экзамен']], 't', (v) => { if (v !== 'x') return; const ex = examsByDate(sec)[0]; if (ex) go('topic-' + ex.id); else { S.ui.exam.sec = sec; go('exam'); } }, 'Что показать'),
+    h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(sec); go('map'); } }, 'На карте'));
+  const sems = Array.from(new Set(topics.map((t) => t.sem || 1))).sort();
+  const stage = npStage({ sec: sec, title: SEC[sec].name, back: 'home', kind: sec === 'chem' ? 'star' : 'spiral',
+    kick: (sems.length === 1 ? sems[0] + ' семестр, ' : '') + topicsWord(topics.length), shares: topics.map(learnedShare) });
+  const a = [top, stage, ready() ? secExam(sec, topics) : null, statusBanner()];
+  const b = [
+    topics.length > 6 ? h('label', { class: 'nsearch' }, art(ICON.search), h('input', { id: 'sec-filter', type: 'search', placeholder: 'Найти тему', 'aria-label': 'Найти тему в разделе', value: S.ui.filter, oninput: (e) => { S.ui.filter = e.target.value; fill(); } })) : null,
+    ready() && !topics.length ? emptyBox('Здесь появятся твои темы', 'Нажми «Новая тема», дай ей название. Внутри будут определения, конспект, разборы, видео, домашка и вопросы.') : list,
+    h('button', { class: 'btn newtopic', disabled: !ready(), onclick: () => openTopicForm(null, sec) }, '+ Новая тема')];
+  return h('div', { class: 'page npage tpage' }, npCols(null, a, b));
 }
 
 const EXAM_NAME = { zachet: 'Зачёт', session: 'Сессия' };
@@ -1791,16 +2083,26 @@ function viewExam() {
   const e = S.ui.exam;
   const topics = topicList(e.sec === 'all' ? null : e.sec);
   const set = (patch) => { Object.assign(e, patch); render(); };
-  const body = h('div', { class: 'wrap col', style: 'gap:16px' },
+  const xs = examsByDate();
+  const a = [
+    h('h1', { class: 'ptitle' }, 'Экзамены'),
     statusBanner(),
-    examList(e.sec === 'all' ? null : e.sec).map((x) => h('div', { style: 'margin-top:20px' }, examCard(x))),
-    h('h2', { class: 'h2', style: 'margin-top:26px' }, 'ПОВТОРЕНИЕ ПО ВСЕМ ТЕМАМ'),
-    h('div', null, segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], e.sec, (v) => set({ sec: v, current: null, reveal: false, skip: [] }), 'Раздел')),
-    segmented([['defs', 'Определения'], ['questions', 'Вопросы']], e.mode, (v) => set({ mode: v }), 'Что повторять'));
-  if (ready()) add(body, e.mode === 'defs' ? examDefs(topics) : examQuestions(topics, set));
-  return h('div', { class: 'page' },
-    hero({ back: 'home', label: 'Подготовка', title: 'ЭКЗАМЕН', about: 'Вопросы к экзаменам и повторение по всем темам' }),
-    body);
+    ready() ? (xs.length ? h('div', { class: 'xlist' }, xs.map((x) => {
+      const c = examStats(x), d = daysTo(x.date);
+      return h('a', { class: 'xrow', href: '#topic-' + x.id, style: '--c:' + SEC[x.section].color },
+        h('span', { class: 'xd' }, d === null ? '—' : d < 0 ? '✓' : String(d),
+          h('small', null, d === null ? 'нет даты' : d < 0 ? 'прошёл' : d === 0 ? 'сегодня' : plural(d, 'день', 'дня', 'дней').replace(/^\d+ /, ''))),
+        h('span', { class: 'grow' },
+          h('b', null, x.title),
+          c.q ? npBar([[c.learned, 'k'], [c.q - c.learned, '']]) : null,
+          h('small', null, (x.date ? longDate(x.date) + ', ' : '') + (c.q ? 'выучено ' + c.learned + ' из ' + c.q : 'вопросы ещё не добавлены'))));
+    })) : emptyBox('Экзаменов пока нет', 'Экзамен, зачёт или коллоквиум добавляется на карте тем.')) : null];
+  const b = [
+    h('h2', { class: 'ptitle sm' }, 'Повторить', h('br'), 'все темы'),
+    segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], e.sec, (v) => set({ sec: v, current: null, reveal: false, skip: [] }), 'Раздел'),
+    segmented([['defs', 'Определения'], ['questions', 'Вопросы']], e.mode, (v) => set({ mode: v }), 'Что повторять')];
+  if (ready()) b.push(e.mode === 'defs' ? examDefs(topics) : examQuestions(topics, set));
+  return h('div', { class: 'page npage tpage' }, npCols(null, a, b));
 }
 function examDefs(topics) {
   const e = S.ui.exam;
@@ -1814,7 +2116,7 @@ function examDefs(topics) {
   }
   const learned = usable.filter((x) => x.d.learned === true).length, near = nearExams();
   const queue = usable.filter((x) => repState(x.d, near.get(x.t.id)) !== 'ok').sort((a, b) => e.skip.indexOf(a.d.id) - e.skip.indexOf(b.d.id));
-  const head = h('p', { 'aria-live': 'polite', style: 'font-weight:700' }, 'Помню ' + learned + ' из ' + usable.length);
+  const head = h('p', { class: 'sub', 'aria-live': 'polite' }, 'Помню ' + learned + ' из ' + usable.length);
   if (!queue.length) {
     return [head, emptyBox('На сегодня всё повторено', 'Определения вернутся сами, когда придёт срок. Можно пройти всё заново.',
       armed('Пройти заново', 'Снять все отметки?', 'btn', async () => { for (const x of usable) await patchItem(x.t.id, x.d.id, { learned: false, rep: null }); })), note];
@@ -1830,27 +2132,28 @@ function examDefs(topics) {
     render();
   };
   return [head,
-    h('div', { class: 'defs' },
-      h('a', { class: 'meta', href: '#topic-' + cur.t.id }, SEC[cur.t.section].name + ' → ' + cur.t.title),
-      h('p', { class: 'sub' }, byTeacher(cur.t) ? 'Определение преподавателя, дословно' : 'Определение'),
-      h('h3', null, str(cur.d.term)),
-      e.reveal ? h('p', { class: 'def-text pre' }, str(cur.d.text)) : h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i')),
+    h('div', { class: 'qcard xdef', style: '--c:' + SEC[cur.t.section].color },
+      h('div', { class: 'xdef-top' }, h('a', { href: '#topic-' + cur.t.id }, cur.t.title), h('span', null, 'осталось ' + queue.length)),
+      h('div', null,
+        h('p', { class: 'sub' }, byTeacher(cur.t) ? 'Определение преподавателя, дословно' : 'Определение'),
+        h('h3', { class: 'xterm' }, str(cur.d.term))),
+      e.reveal ? h('p', { class: 'def-text pre' }, str(cur.d.text)) : h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i'), h('i')),
       e.reveal ? thumbs(photoIds(cur.d)) : null,
       e.reveal
         ? rateRow(cur.d, answer)
         : h('button', { class: 'btn', onclick: () => { e.reveal = true; render(); } }, 'Показать'),
-      h('p', { class: 'meta' }, byTeacher(cur.t) ? 'Сначала скажи определение вслух слово в слово, потом открой и сравни.' : 'Сначала скажи определение вслух своими словами, потом открой и сравни.')),
+      h('p', { class: 'sub' }, byTeacher(cur.t) ? 'Сначала скажи определение вслух слово в слово, потом открой и сравни.' : 'Сначала скажи определение вслух своими словами, потом открой и сравни.')),
     note];
 }
 function examQuestions(topics, set) {
-  const e = S.ui.exam;
+  void set;
   const groups = topics.map((t) => ({ t: t, qs: itemsOf(t.id, 'question') })).filter((g) => g.qs.length);
   const total = groups.reduce((n, g) => n + g.qs.length, 0);
   const learned = groups.reduce((n, g) => n + g.qs.filter((q) => q.learned === true).length, 0);
   return [
-    total ? h('p', { 'aria-live': 'polite', style: 'font-weight:700' }, 'Выучено ' + learned + ' из ' + total) : emptyBox('Вопросов здесь пока нет', 'Открой тему и добавь вопросы. Список от преподавателя можно вставить целиком.'),
+    total ? h('p', { class: 'sub', 'aria-live': 'polite' }, 'Выучено ' + learned + ' из ' + total) : emptyBox('Вопросов здесь пока нет', 'Открой тему и добавь вопросы. Список от преподавателя можно вставить целиком.'),
     groups.map((g) => h('section', { class: 'col', style: 'gap:10px' },
-      h('a', { href: '#topic-' + g.t.id, style: 'font-weight:700;overflow-wrap:anywhere' }, SEC[g.t.section].name + ' → ' + g.t.title),
+      h('a', { class: 'xgrp', href: '#topic-' + g.t.id, style: '--c:' + SEC[g.t.section].color }, g.t.title),
       g.qs.map((q) => questionRow(g.t.id, q))))
   ];
 }
@@ -3230,18 +3533,20 @@ function viewTopic(id) {
   const sum = S.ui.routeMode === 'z';
   return h('div', { class: 'page tpage' },
     h('div', { class: 'wrap tcolumn' },
-      topicTop(t),
-      topicStage(t),
-      topicGlass(t),
-      statusBanner(),
-      sum ? topicSummary(t) : topicRoute(t),
-      sum ? null : topicQuestions(t),
-      sum ? null : topicLinks(t),
-      h('div', { class: 'tfoot' },
-        h('button', { class: 'btn line', onclick: () => openTopicForm(t) }, 'Изменить тему'),
-        armed('Удалить тему', 'Удалить вместе с записями?', 'btn danger', async () => {
-          if (await deleteTopic(id)) go('section-' + t.section);
-        }))));
+      h('div', { class: 'tcol-a' },
+        topicTop(t),
+        topicStage(t),
+        topicGlass(t)),
+      h('div', { class: 'tcol-b' },
+        statusBanner(),
+        sum ? topicSummary(t) : topicRoute(t),
+        sum ? null : topicQuestions(t),
+        sum ? null : topicLinks(t),
+        h('div', { class: 'tfoot' },
+          h('button', { class: 'btn line', onclick: () => openTopicForm(t) }, 'Изменить тему'),
+          armed('Удалить тему', 'Удалить вместе с записями?', 'btn danger', async () => {
+            if (await deleteTopic(id)) go('section-' + t.section);
+          })))));
 }
 function topicTop(t) {
   return h('div', { class: 'ttop' },
@@ -3775,16 +4080,18 @@ function viewExamPage(x) {
   }
   const page = h('div', { class: 'page tpage exam-page' },
     h('div', { class: 'wrap tcolumn' },
-      h('div', { class: 'ttop' },
-        h('button', { class: 'round', 'aria-label': 'Назад к карте', onclick: () => go('map') }, art(ICON.back)),
-        segmented([['q', 'Вопросы'], ['c', 'Проверка']], tab, (v) => { S.ui.examTab = v; render(); }, 'Что показать'),
-        h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(x.section); go('map'); } }, 'На карте')),
-      topicStage(x),
-      glass,
-      statusBanner(),
-      body,
-      h('div', { class: 'tfoot', style: 'justify-content:flex-end' },
-        armed('Удалить ' + exWord(x).toLowerCase(), 'Удалить вместе с вопросами?', 'btn danger', async () => { if (await deleteTopic(x.id)) go('map'); }))));
+      h('div', { class: 'tcol-a' },
+        h('div', { class: 'ttop' },
+          h('button', { class: 'round', 'aria-label': 'Назад к карте', onclick: () => go('map') }, art(ICON.back)),
+          segmented([['q', 'Вопросы'], ['c', 'Проверка']], tab, (v) => { S.ui.examTab = v; render(); }, 'Что показать'),
+          h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(x.section); go('map'); } }, 'На карте')),
+        topicStage(x),
+        glass),
+      h('div', { class: 'tcol-b' },
+        statusBanner(),
+        body,
+        h('div', { class: 'tfoot', style: 'justify-content:flex-end' },
+          armed('Удалить ' + exWord(x).toLowerCase(), 'Удалить вместе с вопросами?', 'btn danger', async () => { if (await deleteTopic(x.id)) go('map'); })))));
   Stage3D.glow(ts.map((s) => (s.n ? s.k / s.n : 0)));
   return page;
 }
@@ -3846,13 +4153,13 @@ function repItems(sec) {
     if (!str(d.text).trim() && !str(d.sym).trim()) return;
     const nd = near.get(t.id) || '';
     out.push({ tid: t.id, id: d.id, kind: 'def', sec: t.section, it: d, near: nd, st: repState(d, nd), red: d.red === true,
-      title: str(d.term) || 'Определение', sub: SEC[t.section].name + (d.red ? ' · выделено красным' : ' · определение'), where: t.title });
+      title: str(d.term) || 'Определение', sub: (byTeacher(t) ? 'определение преподавателя' : 'определение') + (d.red ? ', выделено красным' : ''), where: t.title });
   }));
   examList(sec).forEach((x) => examQs(x).forEach((q) => {
     if (!str(q.text).trim()) return;
     const nd = near.get(x.id) || '';
     out.push({ tid: x.id, id: q.id, kind: 'q', sec: x.section, it: q, near: nd, st: repState(q, nd), red: false,
-      title: (q.n ? q.n + '. ' : '') + str(q.text), sub: SEC[x.section].name + ' · вопрос: ' + exWord(x).toLowerCase(), where: x.title });
+      title: (q.n ? q.n + '. ' : '') + str(q.text), sub: 'вопрос: ' + exWord(x).toLowerCase() + (q.lvl === '45' ? ', на 4–5' : ''), where: x.title });
   }));
   return out;
 }
@@ -3908,21 +4215,32 @@ function repNote(it) {
   return h('p', { class: 'repnote' }, d <= 0 ? 'Пора повторить' : 'Повтор ' + shortDate(r.due) + ' (' + inDays(d) + ')');
 }
 
-function homeRepeat() {
-  const list = toRepeat(), c = repCounts(list);
+const GO_ARROW = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const GO_CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+const repMinutes = (n) => Math.max(1, Math.round(n * 0.65));
+function repParts(c) {
   const parts = [];
-  if (c.due) parts.push(c.due + ' пора вспомнить');
-  if (c.new) parts.push(plural(c.new, 'новое', 'новых', 'новых'));
-  if (c.forgot) parts.push(c.forgot + ' забыл');
+  if (c.forgot) parts.push('забыл ' + c.forgot);
+  if (c.due) parts.push('пора вспомнить ' + c.due);
+  if (c.new) parts.push('новых ' + c.new);
+  return parts.join(', ');
+}
+function repMix(list) {
   const by = {};
   list.forEach((r) => { by[r.sec] = (by[r.sec] || 0) + 1; });
-  return h('a', { class: 'panel replink', href: '#repeat' },
+  return SEC_IDS.filter((s) => by[s]).map((s) => ({ sec: s, n: by[s] }));
+}
+function homeRepeat() {
+  const list = toRepeat(), c = repCounts(list);
+  const mix = repMix(list);
+  return h('a', { class: 'replink', href: '#repeat' },
     h('span', { class: 'rep-row' },
-      h('span', { class: 'grow' }, h('h2', { class: 'h2 small' }, 'Сегодня повторить'),
-        h('small', null, c.all ? parts.join(' · ') : list.waiting ? 'На сегодня всё. Завтра будут новые карточки.' : 'Всё повторено. Новое появится, когда придёт срок.')),
-      c.all ? h('strong', { class: 'rep-n' }, String(c.all)) : null,
-      h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→')),
-    c.all ? h('span', { class: 'rep-mix', 'aria-hidden': 'true' }, SEC_IDS.filter((s) => by[s]).map((s) => h('i', { style: 'flex:' + by[s] + ';background:' + SEC[s].color }))) : null);
+      h('span', { class: 'grow' }, h('h2', { class: 'ptitle sm' }, 'Сегодня повторить'),
+        c.all
+          ? h('small', null, h('b', { class: 'rep-n' }, String(c.all)), ' ' + plural(c.all, 'карточка', 'карточки', 'карточек').replace(/^\d+ /, '') + ', около ' + plural(repMinutes(c.all), 'минуты', 'минут', 'минут') + '. ' + repParts(c).replace(/^./, (m) => m.toUpperCase()) + '.')
+          : h('small', null, list.waiting ? 'На сегодня всё. Завтра будут новые карточки.' : 'Всё повторено. Новое появится, когда придёт срок.')),
+      h('span', { class: 'rep-go', 'aria-hidden': 'true' }, art(GO_ARROW))),
+    c.all ? h('span', { class: 'xbar rep-mix', 'aria-hidden': 'true' }, mix.map((m) => h('i', { style: 'flex:' + m.n + ';background:' + SEC[m.sec].color }))) : null);
 }
 function ticketExams() {
   return examList().filter((x) => examQs(x).some((q) => str(q.text).trim()));
@@ -3934,63 +4252,85 @@ function homeTicket() {
   const x = xs.slice().sort((a, b) => rank(a) - rank(b))[0];
   return h('a', { class: 'tkcta', href: '#ticket', style: '--c:' + SEC[x.section].color },
     h('span', { class: 'tk-ic', 'aria-hidden': 'true' }, '№'),
-    h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, (xs.length > 1 ? 'Выбери экзамен · ' : x.title + ' · ') + '5 вопросов на время')),
-    h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→'));
+    h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, (xs.length > 1 ? '5 вопросов на время, как на экзамене' : x.title + ', 5 вопросов на время'))),
+    h('span', { class: 'chev', 'aria-hidden': 'true' }, art(GO_CHEV)));
 }
 
 function repCardOf(k) {
   const tp = S.topics.get(k.tid), it = itemOf(k.tid, k.id);
   if (!tp || !it) return null;
   if (it.kind === 'def') {
-    return { it: it, label: SEC[tp.section].name + ' · ' + tp.title + (it.red ? ' · выделено красным' : ''), prompt: str(it.term) || 'Определение',
+    return { it: it, sec: tp.section, label: tp.title + (it.red ? ', выделено красным' : ''), prompt: str(it.term) || 'Определение',
       body: h('div', { class: 'col', style: 'gap:8px' }, h('p', { class: 'def-text pre' }, inlineText(defAnswer(it, tp.section))), thumbs(photoIds(it))),
       hint: !byTeacher(tp) ? 'Скажи определение своими словами.' : str(it.sym).trim() ? 'Можно ответить словами или символами.' : 'Определение дословно: скажи слово в слово.' };
   }
   const ts = qTopics(it);
-  return { it: it, label: exWord(tp) + ' · ' + SEC[tp.section].name + (it.n ? ' · вопрос №' + it.n : '') + (it.lvl === '45' ? ' · на 4–5' : ''), prompt: str(it.text),
+  return { it: it, sec: tp.section, label: tp.title + (it.n ? ', вопрос №' + it.n : '') + (it.lvl === '45' ? ', на 4–5' : ''), prompt: str(it.text),
     body: h('div', { class: 'col', style: 'gap:8px' },
       str(it.answer) ? h('div', { class: 'nbody qans' }, noteBody({ text: it.answer, art: it.art })) : h('p', { class: 'sub' }, 'Ответа пока нет. Найди его в конспекте темы.'),
       ts.length ? h('div', { class: 'chips' }, h('span', { class: 'sub' }, 'Где учить:'), ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))) : null),
     hint: 'Расскажи ответ вслух или набросай план на листке.' };
 }
+function repRow(r) {
+  const soon = r.st === 'due' && r.near && repOf(r.it).due > today();
+  return h('a', { class: 'rrow', href: '#topic-' + r.tid, style: '--c:' + SEC[r.sec].color },
+    h('i', { class: r.st, 'aria-hidden': 'true' }),
+    h('span', { class: 'grow' }, h('b', null, r.title), h('small', null, r.sub)),
+    h('span', { class: 'rtag ' + r.st + (soon ? ' soon' : '') }, r.st === 'forgot' ? 'забыл' : r.st === 'new' ? 'новое' : soon ? exWordFor(r.tid) + ' ' + inDays(daysTo(r.near)) : 'пора'));
+}
+function exWordFor(tid) {
+  const t = S.topics.get(tid);
+  if (t && t.kind === 'exam') return exWord(t).toLowerCase();
+  const near = nearExams().get(tid);
+  const x = examList(t && t.section).find((e) => e.date === near);
+  return (x ? exWord(x) : 'Экзамен').toLowerCase();
+}
 function viewRepeat() {
   const st = S.ui.rep;
-  const head = hero({ back: 'home', label: 'Повтор', title: 'Сегодня повторить' });
-  const body = h('div', { class: 'wrap col', style: 'gap:14px;margin-top:18px' }, statusBanner());
-  const page = h('div', { class: 'page' }, head, body);
-  if (!ready()) return page;
-  if (st.on) { add(body, repSession(st)); return page; }
+  const subj = segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], st.sec, (v) => { st.sec = v; st.all = false; render(); }, 'Какой предмет');
+  if (st.sec !== 'all') document.body.dataset.sec = st.sec;
+  const top = npTop('home', 'Назад на главную', st.on ? null : subj);
+  const title = h('h1', { class: 'ptitle' }, 'Сегодня', h('br'), 'повторить');
+  if (!ready()) return h('div', { class: 'page npage tpage' }, npCols(null, [top, title, statusBanner()], []));
+  if (st.on) return h('div', { class: 'page npage tpage' }, h('div', { class: 'wrap tcolumn nsolo' }, top, statusBanner(), repSession(st)));
   const list = toRepeat(st.sec === 'all' ? null : st.sec), c = repCounts(list);
-  body.appendChild(segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], st.sec, (v) => { st.sec = v; render(); }, 'Какой предмет'));
+  const a = [top, title, statusBanner()];
   if (!c.all) {
     const later = repItems(st.sec === 'all' ? null : st.sec).filter((r) => r.st === 'ok').map((r) => repOf(r.it).due).sort();
-    body.appendChild(emptyBox('Сегодня всё повторено', list.waiting ? 'Новые на сегодня закончились (не больше ' + NEW_PER_DAY + ' в день). Завтра будут ещё, а пока можно потренироваться на пробном билете.' : later.length ? 'Следующий повтор: ' + shortDate(later[0]) + '. Пока можно потренироваться на пробном билете.' : 'Добавь определения в темы или вопросы к экзамену, и они появятся здесь.'));
-    return page;
+    a.push(emptyBox('Сегодня всё повторено', list.waiting ? 'Новые на сегодня закончились (не больше ' + NEW_PER_DAY + ' в день). Завтра будут ещё, а пока можно потренироваться на пробном билете.' : later.length ? 'Следующий повтор: ' + shortDate(later[0]) + '. Пока можно потренироваться на пробном билете.' : 'Добавь определения в темы или вопросы к экзамену, и они появятся здесь.'));
+    return h('div', { class: 'page npage tpage' }, npCols(null, a, []));
   }
-  body.appendChild(h('div', { class: 'rep-big' }, h('strong', null, String(c.all)), h('span', null, plural(c.all, 'карточка', 'карточки', 'карточек').replace(/^\d+ /, '') + ' на сегодня')));
-  body.appendChild(h('div', { class: 'rep-split' },
-    [['due', 'пора вспомнить'], ['new', 'ещё не учил'], ['forgot', 'забыл']].map((p) => h('div', null, h('b', null, String(c[p[0]])), h('span', null, p[1])))));
-  const show = st.all ? list : list.slice(0, 6);
-  show.forEach((r) => body.appendChild(h('a', { class: 'rrow', href: '#topic-' + r.tid, style: '--c:' + SEC[r.sec].color },
-    h('i', { 'aria-hidden': 'true' }),
-    h('span', { class: 'grow' }, h('b', null, r.title), h('small', null, r.sub)),
-    h('span', { class: 'rtag ' + r.st }, r.st === 'forgot' ? 'забыл' : r.st === 'new' ? 'новое' : r.near && repOf(r.it).due > today() ? 'экзамен скоро' : 'пора'))));
-  if (list.length > show.length) body.appendChild(h('button', { class: 'linkbtn', style: 'align-self:center', onclick: () => { st.all = true; render(); } }, 'Показать все (ещё ' + (list.length - show.length) + ')'));
-  if (list.waiting) body.appendChild(h('p', { class: 'sub' }, 'Новых карточек в день не больше ' + NEW_PER_DAY + ', чтобы не завалить себя. Ещё ' + list.waiting + ' ждут следующих дней.'))
-  body.appendChild(h('button', { class: 'btn yellow wide', style: 'margin-top:6px', onclick: () => {
-    Object.assign(st, { on: true, queue: list.map((r) => ({ tid: r.tid, id: r.id })), i: 0, reveal: false, done: 0 });
-    render(); window.scrollTo(0, 0);
-  } }, 'Начать повторять'));
-  return page;
+  const mix = repMix(list);
+  a.push(h('p', { class: 'lead' }, plural(c.all, 'карточка', 'карточки', 'карточек') + ', это около ' + plural(repMinutes(c.all), 'минуты', 'минут', 'минут') + '. ' + repParts(c).replace(/^./, (m) => m.toUpperCase()) + '.'));
+  a.push(h('div', { class: 'rep-legend' },
+    h('span', { class: 'xbar', 'aria-hidden': 'true' }, mix.map((m) => h('i', { style: 'flex:' + m.n + ';background:' + SEC[m.sec].color }))),
+    mix.length > 1 ? h('span', { class: 'rep-keys' }, mix.map((m) => h('span', null, h('i', { style: 'background:' + SEC[m.sec].color }), SEC[m.sec].name.toLowerCase() + ' ' + m.n))) : null));
+  if (list.waiting) a.push(h('p', { class: 'sub' }, 'Новых карточек в день не больше ' + NEW_PER_DAY + ', чтобы не завалить себя. Ещё ' + list.waiting + ' ждут следующих дней.'));
+  const old = list.filter((r) => r.st !== 'new'), fresh = list.filter((r) => r.st === 'new');
+  const cap = st.all ? 1e6 : 8;
+  const showOld = old.slice(0, cap), showNew = fresh.slice(0, Math.max(0, cap - showOld.length));
+  const b = [h('div', { class: 'rep-list' },
+    showOld.length ? h('p', { class: 'xgrp' }, 'Сначала то, что забыл и что пора вспомнить') : null,
+    showOld.map(repRow),
+    showNew.length ? h('p', { class: 'xgrp' }, 'Новые на сегодня') : null,
+    showNew.map(repRow),
+    list.length > showOld.length + showNew.length ? h('button', { class: 'linkbtn', onclick: () => { st.all = true; render(); } }, 'Показать все (ещё ' + (list.length - showOld.length - showNew.length) + ')') : null)];
+  const start = h('div', { class: 'rep-start' },
+    h('span', { class: 'grow' }, plural(c.all, 'карточка', 'карточки', 'карточек'), h('b', null, 'около ' + plural(repMinutes(c.all), 'минуты', 'минут', 'минут'))),
+    h('button', { class: 'btn', onclick: () => {
+      Object.assign(st, { on: true, queue: list.map((r) => ({ tid: r.tid, id: r.id })), i: 0, reveal: false, done: 0 });
+      render(); window.scrollTo(0, 0);
+    } }, 'Начать повторять'));
+  return h('div', { class: 'page npage tpage rep-page' }, npCols(null, a, b, start));
 }
 function repSession(st) {
   while (st.i < st.queue.length && !repCardOf(st.queue[st.i])) st.i++;
   const stop = h('button', { class: 'btn line wide', onclick: () => { st.on = false; render(); } }, st.i < st.queue.length ? 'Закончить на сегодня' : 'К списку');
   if (st.i >= st.queue.length) {
-    return [h('div', { class: 'panel', style: 'align-items:flex-start' },
-      h('h2', { class: 'h2 small' }, 'Готово!'),
+    return [h('div', { class: 'qcard' },
+      h('h2', { class: 'ptitle sm' }, 'Готово!'),
       h('p', null, 'Повторено: ' + plural(st.done, 'карточка', 'карточки', 'карточек') + '. Что вспомнил, вернётся позже, в свой срок.'),
-      h('a', { class: 'btn yellow', href: '#home' }, 'На главную')), stop];
+      h('a', { class: 'btn', href: '#home' }, 'На главную')), stop];
   }
   const k = st.queue[st.i], card = repCardOf(k), n = st.queue.length;
   const rate = (r) => {
@@ -4002,14 +4342,14 @@ function repSession(st) {
   };
   return [
     h('div', { class: 'rep-prog' }, h('span', null, 'Карточка ' + (st.i + 1) + ' из ' + n), h('span', null, 'осталось ' + (n - st.i))),
-    h('span', { class: 'hbar' }, h('i', { style: 'width:' + Math.round(st.i / n * 100) + '%' })),
-    h('div', { class: 'qcard', 'data-k': 'rep-card' },
-      h('span', { class: 'meta' }, card.label),
+    npBar([[st.i, 'k'], [n - st.i, '']]),
+    h('div', { class: 'qcard', 'data-k': 'rep-card', style: '--c:' + SEC[card.sec].color },
+      h('span', { class: 'meta rep-where' }, card.label),
       h('h3', { class: 'pre' }, inlineText(card.prompt)),
       st.reveal ? card.body : h('div', { class: 'bars', role: 'img', 'aria-label': 'Ответ скрыт' }, h('i'), h('i')),
       st.reveal ? [h('p', { class: 'sub', style: 'text-align:center' }, 'Как вспомнил?'), rateRow(card.it, rate)]
         : h('button', { class: 'btn', onclick: () => { st.reveal = true; render(); } }, 'Показать ответ')),
-    h('p', { class: 'hint' }, card.hint + ' Потом открой и сравни.'),
+    h('p', { class: 'sub' }, card.hint + ' Потом открой и сравни.'),
     stop];
 }
 
@@ -4071,7 +4411,8 @@ setInterval(() => {
 }, 1000);
 function viewTicket(arg) {
   const st = ticketState(), xs = ticketExams();
-  if (!ready()) return h('div', { class: 'page' }, hero({ back: 'home', label: 'Экзамен', title: 'Пробный билет' }), h('div', { class: 'wrap col', style: 'gap:14px;margin-top:18px' }, statusBanner()));
+  const title = h('h1', { class: 'ptitle' }, 'Пробный', h('br'), 'билет');
+  if (!ready()) return h('div', { class: 'page npage tpage' }, npCols(null, [npTop('home'), title, statusBanner()], []));
   if (arg && xs.some((x) => x.id === arg) && st.step === 'pick') st.xid = arg;
   if (!xs.some((x) => x.id === st.xid)) {
     const rank = (x) => { const d = daysTo(x.date); return d === null || d < 0 ? 1e5 : d; };
@@ -4079,58 +4420,57 @@ function viewTicket(arg) {
     if (st.step !== 'pick') Object.assign(st, { step: 'pick', items: [], marks: {} });
   }
   const x = S.topics.get(st.xid);
-  const body = h('div', { class: 'wrap col', style: 'gap:14px;margin-top:18px' }, statusBanner());
-  const page = h('div', { class: 'page' }, hero({ back: x ? 'topic-' + x.id : 'home', label: x ? exWord(x) + ' · ' + SEC[x.section].name : 'Экзамен', title: 'Пробный билет' }), body);
+  const top = npTop(x ? 'topic-' + x.id : 'home', x ? 'Назад: ' + x.title : 'Назад на главную');
+  const head = [top, h('div', { class: 'tk-head' }, x ? h('p', { class: 'kick' }, x.title) : null, title), statusBanner()];
+  const a = head.slice(), b = [], t = [];
+  const page = () => h('div', { class: 'page npage tpage tk-page' }, npCols(null, a, b, t.length ? t : null));
   if (x) document.body.dataset.sec = x.section;
-  if (!x) { body.appendChild(emptyBox('Пока не из чего тянуть билет', 'Добавь вопросы к экзамену или коллоквиуму, и здесь можно будет потренироваться.')); return page; }
+  if (!x) { a.push(emptyBox('Пока не из чего тянуть билет', 'Добавь вопросы к экзамену или коллоквиуму, и здесь можно будет потренироваться.')); return page(); }
   const set = (patch) => { Object.assign(st, patch); saveTicket(); render(); window.scrollTo(0, 0); };
   const lines = st.items.map(tkLine);
-  if (st.step !== 'pick' && lines.some((l) => !l)) { set({ step: 'pick', items: [], marks: {} }); return page; }
+  if (st.step !== 'pick' && lines.some((l) => !l)) { set({ step: 'pick', items: [], marks: {} }); return page(); }
   const paper = (withSub) => h('div', { class: 'tk' },
-    h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, x.title + ' · ' + st.mins + ' мин')),
-    h('ol', null, lines.map((l, i) => h('li', null, h('span', { class: 'tk-n' }, String(i + 1)), h('span', null, inlineText(l.text), withSub ? h('small', null, l.sub) : null)))));
+    h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, plural(lines.length, 'вопрос', 'вопроса', 'вопросов') + ', ' + st.mins + ' мин')),
+    h('ol', null, lines.map((l, i) => h('li', { class: l.hard ? 'hard' : null }, h('span', { class: 'tk-n' }, String(i + 1)), h('span', null, inlineText(l.text), withSub ? h('small', null, (l.hard ? '★ ' : '') + l.sub) : null)))));
 
   if (st.step === 'pick') {
-    if (st.last) body.appendChild(h('div', { class: 'grade' }, h('strong', null, String(st.last.g)), h('div', null, h('b', null, 'Прошлый билет: «' + GRADE_NAME[st.last.g] + '»'), h('small', null, st.last.miss ? 'Что не получилось (' + st.last.miss + '), уже в «Сегодня повторить».' : 'Всё ответил, так держать.'))));
-    if (xs.length > 1) body.appendChild(h('div', { class: 'col', style: 'gap:6px' }, h('b', null, 'Экзамен'),
+    if (st.last) a.push(h('div', { class: 'grade' }, h('strong', null, String(st.last.g)), h('div', null, h('b', null, 'Прошлый билет: «' + GRADE_NAME[st.last.g] + '»'), h('small', null, st.last.miss ? 'Что не получилось (' + st.last.miss + '), уже в «Сегодня повторить».' : 'Всё ответил, так держать.'))));
+    if (xs.length > 1) a.push(h('div', { class: 'col', style: 'gap:8px' }, h('span', { class: 'sub' }, 'Экзамен'),
       h('div', { class: 'tk-pick' }, xs.map((e) => h('button', { 'aria-pressed': String(e.id === st.xid), style: '--c:' + SEC[e.section].color, onclick: () => set({ xid: e.id }) }, e.title)))));
-    body.appendChild(h('div', { class: 'col', style: 'gap:6px' }, h('b', null, 'Время'),
-      segmented([[20, '20 мин'], [30, '30 мин'], [45, '45 мин']], st.mins, (v) => set({ mins: v }), 'Сколько минут')));
+    a.push(h('div', { class: 'col', style: 'gap:8px' }, h('span', { class: 'sub' }, 'Время на подготовку'),
+      segmented([[20, '20 мин'], [30, '30 мин'], [45, '45 мин']], st.mins, (v) => set({ mins: v }), 'Сколько минут', 'tk-mins')));
     const qn = examQs(x).filter((q) => str(q.text).trim()).length;
-    body.appendChild(h('p', { class: 'sub' }, 'В билете ' + TK_SIZE + ' вопросов из ' + qn + ': обычные, один «на 4–5», если такие есть, и одно определение по темам ' + exOf(x) + '.'));
-    body.appendChild(h('button', { class: 'btn yellow wide', onclick: () => set({ step: 'drawn', items: drawTicket(x), marks: {}, start: 0 }) }, 'Тянуть билет'));
-    return page;
+    t.push(h('button', { class: 'btn wide', onclick: () => set({ step: 'drawn', items: drawTicket(x), marks: {}, start: 0 }) }, 'Тянуть билет'));
+    b.push(h('div', { class: 'tk tk-blank' },
+      h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, TK_SIZE + ' вопросов')),
+      h('p', null, 'В билете ' + TK_SIZE + ' вопросов из ' + qn + ': обычные, один «на 4–5», если такие есть, и одно определение по темам ' + exOf(x) + '.'),
+      h('p', { class: 'sub' }, 'Потом сам оценишь каждый ответ: ответил, частично или не смог. Что не вышло, попадёт в повтор.')));
+    return page();
   }
   if (st.step === 'drawn') {
-    body.appendChild(paper(true));
-    body.appendChild(h('button', { class: 'btn yellow wide', onclick: () => set({ step: 'run', start: Date.now() }) }, 'Начать отвечать'));
-    body.appendChild(h('button', { class: 'btn line wide', onclick: () => set({ items: drawTicket(x) }) }, 'Тянуть другой'));
-    return page;
+    b.push(paper(true));
+    t.push(h('div', { class: 'tk-acts' },
+      h('button', { class: 'btn line', onclick: () => set({ items: drawTicket(x) }) }, 'Тянуть другой'),
+      h('button', { class: 'btn', onclick: () => set({ step: 'run', start: Date.now() }) }, 'Начать отвечать')));
+    t.push(h('p', { class: 'sub' }, 'Время: ' + st.mins + ' минут. Отвечай вслух или на листке, потом откроешь ответы и сам оценишь.'));
+    return page();
   }
   if (st.step === 'run') {
     const left = st.mins * 60 - (Date.now() - st.start) / 1000;
-    body.appendChild(h('div', { class: 'panel tk-timer' },
+    a.push(h('div', { class: 'tglass tk-timer' },
       art('<svg class="tk-ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="tk-bg"/><circle id="tk-ring" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="' + (213.6 * Math.min(1, Math.max(0, 1 - left / (st.mins * 60)))) + '" transform="rotate(-90 40 40)"/></svg>'),
       h('div', null, h('div', { class: 'tk-clock', id: 'tk-clock', role: 'timer' }, left > 0 ? fmtTime(left) : 'Время вышло'), h('small', { class: 'sub' }, 'Отвечай вслух или на листке'))));
-    body.appendChild(paper(false));
-    body.appendChild(h('button', { class: 'btn yellow wide', onclick: () => set({ step: 'check', used: Math.round((Date.now() - st.start) / 1000) }) }, 'Готово, проверить'));
-    body.appendChild(armed('Бросить билет', 'Точно бросить?', 'btn line wide', async () => set({ step: 'pick', items: [], marks: {} })));
-    return page;
+    t.push(h('div', { class: 'tk-acts' },
+      armed('Бросить билет', 'Точно бросить?', 'btn line', async () => set({ step: 'pick', items: [], marks: {} })),
+      h('button', { class: 'btn', onclick: () => set({ step: 'check', used: Math.round((Date.now() - st.start) / 1000) }) }, 'Готово, проверить')));
+    b.push(paper(false));
+    return page();
   }
   const g = tkGrade(lines, st.marks);
-  body.appendChild(h('p', { class: 'sub' }, 'Ушло ' + fmtTime(st.used) + ' из ' + st.mins + ' минут. Открой ответы и честно отметь каждый вопрос.'));
-  lines.forEach((l, i) => {
-    const open = !!S.ui.open['tk:' + i];
-    body.appendChild(h('div', { class: 'selfq', 'data-k': 'tk-' + i },
-      h('p', null, h('b', null, (i + 1) + '. '), inlineText(l.text), h('small', null, l.sub)),
-      h('button', { class: 'linkbtn', 'aria-expanded': String(open), onclick: () => { S.ui.open['tk:' + i] = !open; render(); } }, open ? 'Скрыть ответ' : 'Показать ответ'),
-      open ? (l.answer ? h('div', { class: 'nbody qans' }, noteBody({ text: l.answer, art: l.art })) : h('p', { class: 'sub' }, 'Ответа пока нет.')) : null,
-      h('div', { class: 'chips3', role: 'group', 'aria-label': 'Как ответил' },
-        [[2, 'Ответил'], [1, 'Частично'], [0, 'Не смог']].map((m) => h('button', { 'data-v': String(m[0]), 'aria-pressed': String(st.marks[i] === m[0]), onclick: () => { st.marks[i] = m[0]; saveTicket(); render(); } }, m[1])))));
-  });
-  body.appendChild(h('div', { class: 'grade' }, h('strong', null, g ? String(g) : '—'),
+  a.push(h('p', { class: 'sub' }, 'Ушло ' + fmtTime(st.used) + ' из ' + st.mins + ' минут. Открой ответы и честно отметь каждый вопрос.'));
+  t.push(h('div', { class: 'grade' }, h('strong', null, g ? String(g) : '—'),
     h('div', null, h('b', null, g ? 'Примерно «' + GRADE_NAME[g] + '»' : 'Отметь все ' + lines.length), h('small', null, g ? 'Не смог и частично — уйдут в повтор.' : 'Тогда появится примерная оценка.'))));
-  body.appendChild(h('button', { class: 'btn yellow wide', disabled: !g, onclick: async () => {
+  t.push(h('button', { class: 'btn wide', disabled: !g, onclick: async () => {
     let miss = 0;
     for (let i = 0; i < st.items.length; i++) {
       const m = st.marks[i];
@@ -4141,7 +4481,16 @@ function viewTicket(arg) {
     set({ step: 'pick', items: [], marks: {}, last: { g: g, miss: miss } });
     toast('Итог записан');
   } }, 'Записать итог'));
-  return page;
+  lines.forEach((l, i) => {
+    const open = !!S.ui.open['tk:' + i];
+    b.push(h('div', { class: 'selfq', 'data-k': 'tk-' + i },
+      h('p', null, h('span', { class: 'tk-n' }, String(i + 1)), h('span', null, inlineText(l.text), h('small', null, (l.hard ? '★ ' : '') + l.sub))),
+      h('button', { class: 'linkbtn', 'aria-expanded': String(open), onclick: () => { S.ui.open['tk:' + i] = !open; render(); } }, open ? 'Скрыть ответ' : 'Показать ответ'),
+      open ? (l.answer ? h('div', { class: 'nbody qans' }, noteBody({ text: l.answer, art: l.art })) : h('p', { class: 'sub' }, 'Ответа пока нет.')) : null,
+      h('div', { class: 'chips3', role: 'group', 'aria-label': 'Как ответил' },
+        [[2, 'Ответил'], [1, 'Частично'], [0, 'Не смог']].map((m) => h('button', { 'data-v': String(m[0]), 'aria-pressed': String(st.marks[i] === m[0]), onclick: () => { st.marks[i] = m[0]; saveTicket(); render(); } }, m[1])))));
+  });
+  return page();
 }
 
 const QMODES = [['cards', 'Карточки'], ['pairs', 'Пары'], ['cloze', 'Пропуск'], ['sym', 'Символы']];

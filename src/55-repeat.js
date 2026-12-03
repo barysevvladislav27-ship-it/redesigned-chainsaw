@@ -56,13 +56,13 @@ function repItems(sec) {
     if (!str(d.text).trim() && !str(d.sym).trim()) return;
     const nd = near.get(t.id) || '';
     out.push({ tid: t.id, id: d.id, kind: 'def', sec: t.section, it: d, near: nd, st: repState(d, nd), red: d.red === true,
-      title: str(d.term) || 'Определение', sub: SEC[t.section].name + (d.red ? ' · выделено красным' : ' · определение'), where: t.title });
+      title: str(d.term) || 'Определение', sub: (byTeacher(t) ? 'определение преподавателя' : 'определение') + (d.red ? ', выделено красным' : ''), where: t.title });
   }));
   examList(sec).forEach((x) => examQs(x).forEach((q) => {
     if (!str(q.text).trim()) return;
     const nd = near.get(x.id) || '';
     out.push({ tid: x.id, id: q.id, kind: 'q', sec: x.section, it: q, near: nd, st: repState(q, nd), red: false,
-      title: (q.n ? q.n + '. ' : '') + str(q.text), sub: SEC[x.section].name + ' · вопрос: ' + exWord(x).toLowerCase(), where: x.title });
+      title: (q.n ? q.n + '. ' : '') + str(q.text), sub: 'вопрос: ' + exWord(x).toLowerCase() + (q.lvl === '45' ? ', на 4–5' : ''), where: x.title });
   }));
   return out;
 }
@@ -126,21 +126,34 @@ function repNote(it) {
 }
 
 /* ---------- главная: короткий блок «Сегодня повторить» и вход в билет ---------- */
-function homeRepeat() {
-  const list = toRepeat(), c = repCounts(list);
+const GO_ARROW = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const GO_CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+/* примерно 40 секунд на карточку */
+const repMinutes = (n) => Math.max(1, Math.round(n * 0.65));
+/* «забыл 1, пора вспомнить 3, новых 11» */
+function repParts(c) {
   const parts = [];
-  if (c.due) parts.push(c.due + ' пора вспомнить');
-  if (c.new) parts.push(plural(c.new, 'новое', 'новых', 'новых'));
-  if (c.forgot) parts.push(c.forgot + ' забыл');
+  if (c.forgot) parts.push('забыл ' + c.forgot);
+  if (c.due) parts.push('пора вспомнить ' + c.due);
+  if (c.new) parts.push('новых ' + c.new);
+  return parts.join(', ');
+}
+function repMix(list) {
   const by = {};
   list.forEach((r) => { by[r.sec] = (by[r.sec] || 0) + 1; });
-  return h('a', { class: 'panel replink', href: '#repeat' },
+  return SEC_IDS.filter((s) => by[s]).map((s) => ({ sec: s, n: by[s] }));
+}
+function homeRepeat() {
+  const list = toRepeat(), c = repCounts(list);
+  const mix = repMix(list);
+  return h('a', { class: 'replink', href: '#repeat' },
     h('span', { class: 'rep-row' },
-      h('span', { class: 'grow' }, h('h2', { class: 'h2 small' }, 'Сегодня повторить'),
-        h('small', null, c.all ? parts.join(' · ') : list.waiting ? 'На сегодня всё. Завтра будут новые карточки.' : 'Всё повторено. Новое появится, когда придёт срок.')),
-      c.all ? h('strong', { class: 'rep-n' }, String(c.all)) : null,
-      h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→')),
-    c.all ? h('span', { class: 'rep-mix', 'aria-hidden': 'true' }, SEC_IDS.filter((s) => by[s]).map((s) => h('i', { style: 'flex:' + by[s] + ';background:' + SEC[s].color }))) : null);
+      h('span', { class: 'grow' }, h('h2', { class: 'ptitle sm' }, 'Сегодня повторить'),
+        c.all
+          ? h('small', null, h('b', { class: 'rep-n' }, String(c.all)), ' ' + plural(c.all, 'карточка', 'карточки', 'карточек').replace(/^\d+ /, '') + ', около ' + plural(repMinutes(c.all), 'минуты', 'минут', 'минут') + '. ' + repParts(c).replace(/^./, (m) => m.toUpperCase()) + '.')
+          : h('small', null, list.waiting ? 'На сегодня всё. Завтра будут новые карточки.' : 'Всё повторено. Новое появится, когда придёт срок.')),
+      h('span', { class: 'rep-go', 'aria-hidden': 'true' }, art(GO_ARROW))),
+    c.all ? h('span', { class: 'xbar rep-mix', 'aria-hidden': 'true' }, mix.map((m) => h('i', { style: 'flex:' + m.n + ';background:' + SEC[m.sec].color }))) : null);
 }
 function ticketExams() {
   return examList().filter((x) => examQs(x).some((q) => str(q.text).trim()));
@@ -152,8 +165,8 @@ function homeTicket() {
   const x = xs.slice().sort((a, b) => rank(a) - rank(b))[0];
   return h('a', { class: 'tkcta', href: '#ticket', style: '--c:' + SEC[x.section].color },
     h('span', { class: 'tk-ic', 'aria-hidden': 'true' }, '№'),
-    h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, (xs.length > 1 ? 'Выбери экзамен · ' : x.title + ' · ') + '5 вопросов на время')),
-    h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→'));
+    h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, (xs.length > 1 ? '5 вопросов на время, как на экзамене' : x.title + ', 5 вопросов на время'))),
+    h('span', { class: 'chev', 'aria-hidden': 'true' }, art(GO_CHEV)));
 }
 
 /* ---------- экран «Сегодня повторить» ---------- */
@@ -161,55 +174,78 @@ function repCardOf(k) {
   const tp = S.topics.get(k.tid), it = itemOf(k.tid, k.id);
   if (!tp || !it) return null;
   if (it.kind === 'def') {
-    return { it: it, label: SEC[tp.section].name + ' · ' + tp.title + (it.red ? ' · выделено красным' : ''), prompt: str(it.term) || 'Определение',
+    return { it: it, sec: tp.section, label: tp.title + (it.red ? ', выделено красным' : ''), prompt: str(it.term) || 'Определение',
       body: h('div', { class: 'col', style: 'gap:8px' }, h('p', { class: 'def-text pre' }, inlineText(defAnswer(it, tp.section))), thumbs(photoIds(it))),
       hint: !byTeacher(tp) ? 'Скажи определение своими словами.' : str(it.sym).trim() ? 'Можно ответить словами или символами.' : 'Определение дословно: скажи слово в слово.' };
   }
   const ts = qTopics(it);
-  return { it: it, label: exWord(tp) + ' · ' + SEC[tp.section].name + (it.n ? ' · вопрос №' + it.n : '') + (it.lvl === '45' ? ' · на 4–5' : ''), prompt: str(it.text),
+  return { it: it, sec: tp.section, label: tp.title + (it.n ? ', вопрос №' + it.n : '') + (it.lvl === '45' ? ', на 4–5' : ''), prompt: str(it.text),
     body: h('div', { class: 'col', style: 'gap:8px' },
       str(it.answer) ? h('div', { class: 'nbody qans' }, noteBody({ text: it.answer, art: it.art })) : h('p', { class: 'sub' }, 'Ответа пока нет. Найди его в конспекте темы.'),
       ts.length ? h('div', { class: 'chips' }, h('span', { class: 'sub' }, 'Где учить:'), ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))) : null),
     hint: 'Расскажи ответ вслух или набросай план на листке.' };
 }
+function repRow(r) {
+  const soon = r.st === 'due' && r.near && repOf(r.it).due > today();
+  return h('a', { class: 'rrow', href: '#topic-' + r.tid, style: '--c:' + SEC[r.sec].color },
+    h('i', { class: r.st, 'aria-hidden': 'true' }),
+    h('span', { class: 'grow' }, h('b', null, r.title), h('small', null, r.sub)),
+    h('span', { class: 'rtag ' + r.st + (soon ? ' soon' : '') }, r.st === 'forgot' ? 'забыл' : r.st === 'new' ? 'новое' : soon ? exWordFor(r.tid) + ' ' + inDays(daysTo(r.near)) : 'пора'));
+}
+/* какое слово писать у карточки: коллоквиум, зачёт или экзамен */
+function exWordFor(tid) {
+  const t = S.topics.get(tid);
+  if (t && t.kind === 'exam') return exWord(t).toLowerCase();
+  const near = nearExams().get(tid);
+  const x = examList(t && t.section).find((e) => e.date === near);
+  return (x ? exWord(x) : 'Экзамен').toLowerCase();
+}
 function viewRepeat() {
   const st = S.ui.rep;
-  const head = hero({ back: 'home', label: 'Повтор', title: 'Сегодня повторить' });
-  const body = h('div', { class: 'wrap col', style: 'gap:14px;margin-top:18px' }, statusBanner());
-  const page = h('div', { class: 'page' }, head, body);
-  if (!ready()) return page;
-  if (st.on) { add(body, repSession(st)); return page; }
+  const subj = segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], st.sec, (v) => { st.sec = v; st.all = false; render(); }, 'Какой предмет');
+  if (st.sec !== 'all') document.body.dataset.sec = st.sec;
+  const top = npTop('home', 'Назад на главную', st.on ? null : subj);
+  const title = h('h1', { class: 'ptitle' }, 'Сегодня', h('br'), 'повторить');
+  if (!ready()) return h('div', { class: 'page npage tpage' }, npCols(null, [top, title, statusBanner()], []));
+  if (st.on) return h('div', { class: 'page npage tpage' }, h('div', { class: 'wrap tcolumn nsolo' }, top, statusBanner(), repSession(st)));
   const list = toRepeat(st.sec === 'all' ? null : st.sec), c = repCounts(list);
-  body.appendChild(segmented([['all', 'Все'], ['chem', 'Химия'], ['math', 'Матем.'], ['phys', 'Физика']], st.sec, (v) => { st.sec = v; render(); }, 'Какой предмет'));
+  const a = [top, title, statusBanner()];
   if (!c.all) {
     const later = repItems(st.sec === 'all' ? null : st.sec).filter((r) => r.st === 'ok').map((r) => repOf(r.it).due).sort();
-    body.appendChild(emptyBox('Сегодня всё повторено', list.waiting ? 'Новые на сегодня закончились (не больше ' + NEW_PER_DAY + ' в день). Завтра будут ещё, а пока можно потренироваться на пробном билете.' : later.length ? 'Следующий повтор: ' + shortDate(later[0]) + '. Пока можно потренироваться на пробном билете.' : 'Добавь определения в темы или вопросы к экзамену, и они появятся здесь.'));
-    return page;
+    a.push(emptyBox('Сегодня всё повторено', list.waiting ? 'Новые на сегодня закончились (не больше ' + NEW_PER_DAY + ' в день). Завтра будут ещё, а пока можно потренироваться на пробном билете.' : later.length ? 'Следующий повтор: ' + shortDate(later[0]) + '. Пока можно потренироваться на пробном билете.' : 'Добавь определения в темы или вопросы к экзамену, и они появятся здесь.'));
+    return h('div', { class: 'page npage tpage' }, npCols(null, a, []));
   }
-  body.appendChild(h('div', { class: 'rep-big' }, h('strong', null, String(c.all)), h('span', null, plural(c.all, 'карточка', 'карточки', 'карточек').replace(/^\d+ /, '') + ' на сегодня')));
-  body.appendChild(h('div', { class: 'rep-split' },
-    [['due', 'пора вспомнить'], ['new', 'ещё не учил'], ['forgot', 'забыл']].map((p) => h('div', null, h('b', null, String(c[p[0]])), h('span', null, p[1])))));
-  const show = st.all ? list : list.slice(0, 6);
-  show.forEach((r) => body.appendChild(h('a', { class: 'rrow', href: '#topic-' + r.tid, style: '--c:' + SEC[r.sec].color },
-    h('i', { 'aria-hidden': 'true' }),
-    h('span', { class: 'grow' }, h('b', null, r.title), h('small', null, r.sub)),
-    h('span', { class: 'rtag ' + r.st }, r.st === 'forgot' ? 'забыл' : r.st === 'new' ? 'новое' : r.near && repOf(r.it).due > today() ? 'экзамен скоро' : 'пора'))));
-  if (list.length > show.length) body.appendChild(h('button', { class: 'linkbtn', style: 'align-self:center', onclick: () => { st.all = true; render(); } }, 'Показать все (ещё ' + (list.length - show.length) + ')'));
-  if (list.waiting) body.appendChild(h('p', { class: 'sub' }, 'Новых карточек в день не больше ' + NEW_PER_DAY + ', чтобы не завалить себя. Ещё ' + list.waiting + ' ждут следующих дней.'))
-  body.appendChild(h('button', { class: 'btn yellow wide', style: 'margin-top:6px', onclick: () => {
-    Object.assign(st, { on: true, queue: list.map((r) => ({ tid: r.tid, id: r.id })), i: 0, reveal: false, done: 0 });
-    render(); window.scrollTo(0, 0);
-  } }, 'Начать повторять'));
-  return page;
+  const mix = repMix(list);
+  a.push(h('p', { class: 'lead' }, plural(c.all, 'карточка', 'карточки', 'карточек') + ', это около ' + plural(repMinutes(c.all), 'минуты', 'минут', 'минут') + '. ' + repParts(c).replace(/^./, (m) => m.toUpperCase()) + '.'));
+  a.push(h('div', { class: 'rep-legend' },
+    h('span', { class: 'xbar', 'aria-hidden': 'true' }, mix.map((m) => h('i', { style: 'flex:' + m.n + ';background:' + SEC[m.sec].color }))),
+    mix.length > 1 ? h('span', { class: 'rep-keys' }, mix.map((m) => h('span', null, h('i', { style: 'background:' + SEC[m.sec].color }), SEC[m.sec].name.toLowerCase() + ' ' + m.n))) : null));
+  if (list.waiting) a.push(h('p', { class: 'sub' }, 'Новых карточек в день не больше ' + NEW_PER_DAY + ', чтобы не завалить себя. Ещё ' + list.waiting + ' ждут следующих дней.'));
+  const old = list.filter((r) => r.st !== 'new'), fresh = list.filter((r) => r.st === 'new');
+  const cap = st.all ? 1e6 : 8;
+  const showOld = old.slice(0, cap), showNew = fresh.slice(0, Math.max(0, cap - showOld.length));
+  const b = [h('div', { class: 'rep-list' },
+    showOld.length ? h('p', { class: 'xgrp' }, 'Сначала то, что забыл и что пора вспомнить') : null,
+    showOld.map(repRow),
+    showNew.length ? h('p', { class: 'xgrp' }, 'Новые на сегодня') : null,
+    showNew.map(repRow),
+    list.length > showOld.length + showNew.length ? h('button', { class: 'linkbtn', onclick: () => { st.all = true; render(); } }, 'Показать все (ещё ' + (list.length - showOld.length - showNew.length) + ')') : null)];
+  const start = h('div', { class: 'rep-start' },
+    h('span', { class: 'grow' }, plural(c.all, 'карточка', 'карточки', 'карточек'), h('b', null, 'около ' + plural(repMinutes(c.all), 'минуты', 'минут', 'минут'))),
+    h('button', { class: 'btn', onclick: () => {
+      Object.assign(st, { on: true, queue: list.map((r) => ({ tid: r.tid, id: r.id })), i: 0, reveal: false, done: 0 });
+      render(); window.scrollTo(0, 0);
+    } }, 'Начать повторять'));
+  return h('div', { class: 'page npage tpage rep-page' }, npCols(null, a, b, start));
 }
 function repSession(st) {
   while (st.i < st.queue.length && !repCardOf(st.queue[st.i])) st.i++;
   const stop = h('button', { class: 'btn line wide', onclick: () => { st.on = false; render(); } }, st.i < st.queue.length ? 'Закончить на сегодня' : 'К списку');
   if (st.i >= st.queue.length) {
-    return [h('div', { class: 'panel', style: 'align-items:flex-start' },
-      h('h2', { class: 'h2 small' }, 'Готово!'),
+    return [h('div', { class: 'qcard' },
+      h('h2', { class: 'ptitle sm' }, 'Готово!'),
       h('p', null, 'Повторено: ' + plural(st.done, 'карточка', 'карточки', 'карточек') + '. Что вспомнил, вернётся позже, в свой срок.'),
-      h('a', { class: 'btn yellow', href: '#home' }, 'На главную')), stop];
+      h('a', { class: 'btn', href: '#home' }, 'На главную')), stop];
   }
   const k = st.queue[st.i], card = repCardOf(k), n = st.queue.length;
   const rate = (r) => {
@@ -221,14 +257,14 @@ function repSession(st) {
   };
   return [
     h('div', { class: 'rep-prog' }, h('span', null, 'Карточка ' + (st.i + 1) + ' из ' + n), h('span', null, 'осталось ' + (n - st.i))),
-    h('span', { class: 'hbar' }, h('i', { style: 'width:' + Math.round(st.i / n * 100) + '%' })),
-    h('div', { class: 'qcard', 'data-k': 'rep-card' },
-      h('span', { class: 'meta' }, card.label),
+    npBar([[st.i, 'k'], [n - st.i, '']]),
+    h('div', { class: 'qcard', 'data-k': 'rep-card', style: '--c:' + SEC[card.sec].color },
+      h('span', { class: 'meta rep-where' }, card.label),
       h('h3', { class: 'pre' }, inlineText(card.prompt)),
       st.reveal ? card.body : h('div', { class: 'bars', role: 'img', 'aria-label': 'Ответ скрыт' }, h('i'), h('i')),
       st.reveal ? [h('p', { class: 'sub', style: 'text-align:center' }, 'Как вспомнил?'), rateRow(card.it, rate)]
         : h('button', { class: 'btn', onclick: () => { st.reveal = true; render(); } }, 'Показать ответ')),
-    h('p', { class: 'hint' }, card.hint + ' Потом открой и сравни.'),
+    h('p', { class: 'sub' }, card.hint + ' Потом открой и сравни.'),
     stop];
 }
 
@@ -293,8 +329,9 @@ setInterval(() => {
 }, 1000);
 function viewTicket(arg) {
   const st = ticketState(), xs = ticketExams();
+  const title = h('h1', { class: 'ptitle' }, 'Пробный', h('br'), 'билет');
   /* пока записи грузятся, билет не трогаем: иначе начатый билет сбросится после перезагрузки */
-  if (!ready()) return h('div', { class: 'page' }, hero({ back: 'home', label: 'Экзамен', title: 'Пробный билет' }), h('div', { class: 'wrap col', style: 'gap:14px;margin-top:18px' }, statusBanner()));
+  if (!ready()) return h('div', { class: 'page npage tpage' }, npCols(null, [npTop('home'), title, statusBanner()], []));
   if (arg && xs.some((x) => x.id === arg) && st.step === 'pick') st.xid = arg;
   if (!xs.some((x) => x.id === st.xid)) {
     const rank = (x) => { const d = daysTo(x.date); return d === null || d < 0 ? 1e5 : d; };
@@ -302,59 +339,58 @@ function viewTicket(arg) {
     if (st.step !== 'pick') Object.assign(st, { step: 'pick', items: [], marks: {} });
   }
   const x = S.topics.get(st.xid);
-  const body = h('div', { class: 'wrap col', style: 'gap:14px;margin-top:18px' }, statusBanner());
-  const page = h('div', { class: 'page' }, hero({ back: x ? 'topic-' + x.id : 'home', label: x ? exWord(x) + ' · ' + SEC[x.section].name : 'Экзамен', title: 'Пробный билет' }), body);
+  const top = npTop(x ? 'topic-' + x.id : 'home', x ? 'Назад: ' + x.title : 'Назад на главную');
+  const head = [top, h('div', { class: 'tk-head' }, x ? h('p', { class: 'kick' }, x.title) : null, title), statusBanner()];
+  const a = head.slice(), b = [], t = [];
+  const page = () => h('div', { class: 'page npage tpage tk-page' }, npCols(null, a, b, t.length ? t : null));
   if (x) document.body.dataset.sec = x.section;
-  if (!x) { body.appendChild(emptyBox('Пока не из чего тянуть билет', 'Добавь вопросы к экзамену или коллоквиуму, и здесь можно будет потренироваться.')); return page; }
+  if (!x) { a.push(emptyBox('Пока не из чего тянуть билет', 'Добавь вопросы к экзамену или коллоквиуму, и здесь можно будет потренироваться.')); return page(); }
   const set = (patch) => { Object.assign(st, patch); saveTicket(); render(); window.scrollTo(0, 0); };
   const lines = st.items.map(tkLine);
-  if (st.step !== 'pick' && lines.some((l) => !l)) { set({ step: 'pick', items: [], marks: {} }); return page; }
+  if (st.step !== 'pick' && lines.some((l) => !l)) { set({ step: 'pick', items: [], marks: {} }); return page(); }
   const paper = (withSub) => h('div', { class: 'tk' },
-    h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, x.title + ' · ' + st.mins + ' мин')),
-    h('ol', null, lines.map((l, i) => h('li', null, h('span', { class: 'tk-n' }, String(i + 1)), h('span', null, inlineText(l.text), withSub ? h('small', null, l.sub) : null)))));
+    h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, plural(lines.length, 'вопрос', 'вопроса', 'вопросов') + ', ' + st.mins + ' мин')),
+    h('ol', null, lines.map((l, i) => h('li', { class: l.hard ? 'hard' : null }, h('span', { class: 'tk-n' }, String(i + 1)), h('span', null, inlineText(l.text), withSub ? h('small', null, (l.hard ? '★ ' : '') + l.sub) : null)))));
 
   if (st.step === 'pick') {
-    if (st.last) body.appendChild(h('div', { class: 'grade' }, h('strong', null, String(st.last.g)), h('div', null, h('b', null, 'Прошлый билет: «' + GRADE_NAME[st.last.g] + '»'), h('small', null, st.last.miss ? 'Что не получилось (' + st.last.miss + '), уже в «Сегодня повторить».' : 'Всё ответил, так держать.'))));
-    if (xs.length > 1) body.appendChild(h('div', { class: 'col', style: 'gap:6px' }, h('b', null, 'Экзамен'),
+    if (st.last) a.push(h('div', { class: 'grade' }, h('strong', null, String(st.last.g)), h('div', null, h('b', null, 'Прошлый билет: «' + GRADE_NAME[st.last.g] + '»'), h('small', null, st.last.miss ? 'Что не получилось (' + st.last.miss + '), уже в «Сегодня повторить».' : 'Всё ответил, так держать.'))));
+    if (xs.length > 1) a.push(h('div', { class: 'col', style: 'gap:8px' }, h('span', { class: 'sub' }, 'Экзамен'),
       h('div', { class: 'tk-pick' }, xs.map((e) => h('button', { 'aria-pressed': String(e.id === st.xid), style: '--c:' + SEC[e.section].color, onclick: () => set({ xid: e.id }) }, e.title)))));
-    body.appendChild(h('div', { class: 'col', style: 'gap:6px' }, h('b', null, 'Время'),
-      segmented([[20, '20 мин'], [30, '30 мин'], [45, '45 мин']], st.mins, (v) => set({ mins: v }), 'Сколько минут')));
+    a.push(h('div', { class: 'col', style: 'gap:8px' }, h('span', { class: 'sub' }, 'Время на подготовку'),
+      segmented([[20, '20 мин'], [30, '30 мин'], [45, '45 мин']], st.mins, (v) => set({ mins: v }), 'Сколько минут', 'tk-mins')));
     const qn = examQs(x).filter((q) => str(q.text).trim()).length;
-    body.appendChild(h('p', { class: 'sub' }, 'В билете ' + TK_SIZE + ' вопросов из ' + qn + ': обычные, один «на 4–5», если такие есть, и одно определение по темам ' + exOf(x) + '.'));
-    body.appendChild(h('button', { class: 'btn yellow wide', onclick: () => set({ step: 'drawn', items: drawTicket(x), marks: {}, start: 0 }) }, 'Тянуть билет'));
-    return page;
+    t.push(h('button', { class: 'btn wide', onclick: () => set({ step: 'drawn', items: drawTicket(x), marks: {}, start: 0 }) }, 'Тянуть билет'));
+    b.push(h('div', { class: 'tk tk-blank' },
+      h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, TK_SIZE + ' вопросов')),
+      h('p', null, 'В билете ' + TK_SIZE + ' вопросов из ' + qn + ': обычные, один «на 4–5», если такие есть, и одно определение по темам ' + exOf(x) + '.'),
+      h('p', { class: 'sub' }, 'Потом сам оценишь каждый ответ: ответил, частично или не смог. Что не вышло, попадёт в повтор.')));
+    return page();
   }
   if (st.step === 'drawn') {
-    body.appendChild(paper(true));
-    body.appendChild(h('button', { class: 'btn yellow wide', onclick: () => set({ step: 'run', start: Date.now() }) }, 'Начать отвечать'));
-    body.appendChild(h('button', { class: 'btn line wide', onclick: () => set({ items: drawTicket(x) }) }, 'Тянуть другой'));
-    return page;
+    b.push(paper(true));
+    t.push(h('div', { class: 'tk-acts' },
+      h('button', { class: 'btn line', onclick: () => set({ items: drawTicket(x) }) }, 'Тянуть другой'),
+      h('button', { class: 'btn', onclick: () => set({ step: 'run', start: Date.now() }) }, 'Начать отвечать')));
+    t.push(h('p', { class: 'sub' }, 'Время: ' + st.mins + ' минут. Отвечай вслух или на листке, потом откроешь ответы и сам оценишь.'));
+    return page();
   }
   if (st.step === 'run') {
     const left = st.mins * 60 - (Date.now() - st.start) / 1000;
-    body.appendChild(h('div', { class: 'panel tk-timer' },
+    a.push(h('div', { class: 'tglass tk-timer' },
       art('<svg class="tk-ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" class="tk-bg"/><circle id="tk-ring" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="' + (213.6 * Math.min(1, Math.max(0, 1 - left / (st.mins * 60)))) + '" transform="rotate(-90 40 40)"/></svg>'),
       h('div', null, h('div', { class: 'tk-clock', id: 'tk-clock', role: 'timer' }, left > 0 ? fmtTime(left) : 'Время вышло'), h('small', { class: 'sub' }, 'Отвечай вслух или на листке'))));
-    body.appendChild(paper(false));
-    body.appendChild(h('button', { class: 'btn yellow wide', onclick: () => set({ step: 'check', used: Math.round((Date.now() - st.start) / 1000) }) }, 'Готово, проверить'));
-    body.appendChild(armed('Бросить билет', 'Точно бросить?', 'btn line wide', async () => set({ step: 'pick', items: [], marks: {} })));
-    return page;
+    t.push(h('div', { class: 'tk-acts' },
+      armed('Бросить билет', 'Точно бросить?', 'btn line', async () => set({ step: 'pick', items: [], marks: {} })),
+      h('button', { class: 'btn', onclick: () => set({ step: 'check', used: Math.round((Date.now() - st.start) / 1000) }) }, 'Готово, проверить')));
+    b.push(paper(false));
+    return page();
   }
   /* проверка: открыть ответы и честно отметить */
   const g = tkGrade(lines, st.marks);
-  body.appendChild(h('p', { class: 'sub' }, 'Ушло ' + fmtTime(st.used) + ' из ' + st.mins + ' минут. Открой ответы и честно отметь каждый вопрос.'));
-  lines.forEach((l, i) => {
-    const open = !!S.ui.open['tk:' + i];
-    body.appendChild(h('div', { class: 'selfq', 'data-k': 'tk-' + i },
-      h('p', null, h('b', null, (i + 1) + '. '), inlineText(l.text), h('small', null, l.sub)),
-      h('button', { class: 'linkbtn', 'aria-expanded': String(open), onclick: () => { S.ui.open['tk:' + i] = !open; render(); } }, open ? 'Скрыть ответ' : 'Показать ответ'),
-      open ? (l.answer ? h('div', { class: 'nbody qans' }, noteBody({ text: l.answer, art: l.art })) : h('p', { class: 'sub' }, 'Ответа пока нет.')) : null,
-      h('div', { class: 'chips3', role: 'group', 'aria-label': 'Как ответил' },
-        [[2, 'Ответил'], [1, 'Частично'], [0, 'Не смог']].map((m) => h('button', { 'data-v': String(m[0]), 'aria-pressed': String(st.marks[i] === m[0]), onclick: () => { st.marks[i] = m[0]; saveTicket(); render(); } }, m[1])))));
-  });
-  body.appendChild(h('div', { class: 'grade' }, h('strong', null, g ? String(g) : '—'),
+  a.push(h('p', { class: 'sub' }, 'Ушло ' + fmtTime(st.used) + ' из ' + st.mins + ' минут. Открой ответы и честно отметь каждый вопрос.'));
+  t.push(h('div', { class: 'grade' }, h('strong', null, g ? String(g) : '—'),
     h('div', null, h('b', null, g ? 'Примерно «' + GRADE_NAME[g] + '»' : 'Отметь все ' + lines.length), h('small', null, g ? 'Не смог и частично — уйдут в повтор.' : 'Тогда появится примерная оценка.'))));
-  body.appendChild(h('button', { class: 'btn yellow wide', disabled: !g, onclick: async () => {
+  t.push(h('button', { class: 'btn wide', disabled: !g, onclick: async () => {
     let miss = 0;
     for (let i = 0; i < st.items.length; i++) {
       const m = st.marks[i];
@@ -365,7 +401,16 @@ function viewTicket(arg) {
     set({ step: 'pick', items: [], marks: {}, last: { g: g, miss: miss } });
     toast('Итог записан');
   } }, 'Записать итог'));
-  return page;
+  lines.forEach((l, i) => {
+    const open = !!S.ui.open['tk:' + i];
+    b.push(h('div', { class: 'selfq', 'data-k': 'tk-' + i },
+      h('p', null, h('span', { class: 'tk-n' }, String(i + 1)), h('span', null, inlineText(l.text), h('small', null, (l.hard ? '★ ' : '') + l.sub))),
+      h('button', { class: 'linkbtn', 'aria-expanded': String(open), onclick: () => { S.ui.open['tk:' + i] = !open; render(); } }, open ? 'Скрыть ответ' : 'Показать ответ'),
+      open ? (l.answer ? h('div', { class: 'nbody qans' }, noteBody({ text: l.answer, art: l.art })) : h('p', { class: 'sub' }, 'Ответа пока нет.')) : null,
+      h('div', { class: 'chips3', role: 'group', 'aria-label': 'Как ответил' },
+        [[2, 'Ответил'], [1, 'Частично'], [0, 'Не смог']].map((m) => h('button', { 'data-v': String(m[0]), 'aria-pressed': String(st.marks[i] === m[0]), onclick: () => { st.marks[i] = m[0]; saveTicket(); render(); } }, m[1])))));
+  });
+  return page();
 }
 
 /* ---------- новые виды проверки на странице темы ---------- */
