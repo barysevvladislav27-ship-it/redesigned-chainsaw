@@ -165,7 +165,7 @@ function topicCard(t) {
   const s = stats(t.id);
   const chips = [];
   if (t.example) chips.push(h('span', { class: 'chip' }, 'пример'));
-  if (s.def) chips.push(h('span', { class: 'chip' }, 'дословно: ' + s.defLearned + ' из ' + s.def));
+  if (s.def) chips.push(h('span', { class: 'chip' }, (byTeacher(t) ? 'дословно: ' : 'определения: ') + s.defLearned + ' из ' + s.def));
   if (s.question) chips.push(h('span', { class: 'chip' }, 'вопросы: ' + s.qLearned + ' из ' + s.question));
   if (s.note) chips.push(h('span', { class: 'chip' }, plural(s.note, 'конспект', 'конспекта', 'конспектов')));
   if (s.hwOpen) chips.push(h('span', { class: 'chip hot' }, 'домашка не сделана: ' + s.hwOpen));
@@ -240,9 +240,9 @@ function examDefs(topics) {
   topics.forEach((t) => itemsOf(t.id, 'def').forEach((d) => all.push({ t: t, d: d })));
   const usable = all.filter((x) => str(x.d.text).trim());
   const blank = all.length - usable.length;
-  const note = blank ? h('p', { class: 'sub' }, 'Без текста пока: ' + blank + '. Такие в проверку не попадают, впиши слова преподавателя в самой теме.') : null;
+  const note = blank ? h('p', { class: 'sub' }, 'Без текста пока: ' + blank + '. Такие в проверку не попадают, впиши текст в самой теме.') : null;
   if (!usable.length) {
-    return [emptyBox('Проверять пока нечего', 'Открой тему и впиши определение в блок «Учить дословно». Оно появится здесь.'), note];
+    return [emptyBox('Проверять пока нечего', 'Открой тему и впиши определение. Оно появится здесь.'), note];
   }
   const learned = usable.filter((x) => x.d.learned === true).length, near = nearExams();
   const queue = usable.filter((x) => repState(x.d, near.get(x.t.id)) !== 'ok').sort((a, b) => e.skip.indexOf(a.d.id) - e.skip.indexOf(b.d.id));
@@ -263,15 +263,15 @@ function examDefs(topics) {
   };
   return [head,
     h('div', { class: 'defs' },
-      h('span', { class: 'stamp' }, '! УЧИТЬ ДОСЛОВНО'),
       h('a', { class: 'meta', href: '#topic-' + cur.t.id }, SEC[cur.t.section].name + ' → ' + cur.t.title),
+      h('p', { class: 'sub' }, byTeacher(cur.t) ? 'Определение преподавателя, дословно' : 'Определение'),
       h('h3', null, str(cur.d.term)),
       e.reveal ? h('p', { class: 'def-text pre' }, str(cur.d.text)) : h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i')),
       e.reveal ? thumbs(photoIds(cur.d)) : null,
       e.reveal
         ? rateRow(cur.d, answer)
         : h('button', { class: 'btn', onclick: () => { e.reveal = true; render(); } }, 'Показать'),
-      h('p', { class: 'meta' }, 'Сначала скажи определение вслух слово в слово, потом открой и сравни.')),
+      h('p', { class: 'meta' }, byTeacher(cur.t) ? 'Сначала скажи определение вслух слово в слово, потом открой и сравни.' : 'Сначала скажи определение вслух своими словами, потом открой и сравни.')),
     note];
 }
 function examQuestions(topics, set) {

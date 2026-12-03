@@ -191,6 +191,16 @@ document.addEventListener('focusout', () => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && layers.length) layers[layers.length - 1].ask();
+  /* пока открыта шторка, Tab ходит только по ней */
+  if (e.key === 'Tab' && layers.length) {
+    const box = layers[layers.length - 1].el;
+    const f = Array.from(box.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter((x) => !x.disabled && x.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (!box.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
 });
 takeImport();
 applyRoute(parseHash(location.hash.slice(1)));
