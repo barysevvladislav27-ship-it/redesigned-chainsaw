@@ -36,7 +36,7 @@ function topicTop(t) {
   return h('div', { class: 'ttop' },
     h('button', { class: 'round', 'aria-label': 'Назад к разделу «' + SEC[t.section].name + '»', onclick: () => go('section-' + t.section) }, art(ICON.back)),
     segmented([['t', 'Тема'], ['z', 'Итоги']], S.ui.routeMode, (v) => { S.ui.routeMode = v; render(); }, 'Что показать'),
-    h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(t.section); go('map'); } }, 'На карте'));
+    h('button', { class: 'btn line small', onclick: () => { MapView.focusTopic(t.id); go('map'); } }, 'На карте'));
 }
 /* витрина: огромное название и 3D-модель. Элемент один на весь сайт, чтобы модель не пересоздавалась на каждой перерисовке */
 function topicStage(t) {
@@ -483,7 +483,7 @@ function topicLinks(t) {
     })) : h('p', { class: 'sub' }, 'Свяжи эту тему с другой, из любого раздела, и на карте между ними появится линия.'),
     h('div', { class: 'row' },
       h('button', { class: 'btn grow', onclick: () => openLinkForm(t.id) }, '+ Связать с темой'),
-      h('button', { class: 'btn line', onclick: () => { MapView.focusZone(t.section); go('map'); } }, 'На карте')));
+      h('button', { class: 'btn line', onclick: () => { MapView.focusTopic(t.id); go('map'); } }, 'На карте')));
 }
 
 /* ---------- экзамен: вопросы, где их учить и что уже есть в конспектах ---------- */
@@ -591,7 +591,7 @@ function viewExamPage(x) {
         h('div', { class: 'ttop' },
           h('button', { class: 'round', 'aria-label': 'Назад к карте', onclick: () => go('map') }, art(ICON.back)),
           segmented([['q', 'Вопросы'], ['c', 'Проверка']], tab, (v) => { S.ui.examTab = v; render(); }, 'Что показать'),
-          h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(x.section); go('map'); } }, 'На карте')),
+          h('button', { class: 'btn line small', onclick: () => { MapView.focusTopic(x.id); go('map'); } }, 'На карте')),
         topicStage(x),
         glass),
       h('div', { class: 'tcol-b' },

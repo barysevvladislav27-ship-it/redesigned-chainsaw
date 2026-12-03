@@ -68,6 +68,12 @@ try:
 
         pg.evaluate("location.hash = 'map'"); wait(1800)
         check('map: topics to repeat twinkle, others do not', pg.locator('.node.due[data-id="p1"]').count() == 1 and pg.locator('.node.due[data-id="t1"]').count() == 1 and pg.locator('.node.due[data-id="m1"]').count() == 0)
+        pg.evaluate("location.hash = 'topic-p1'"); wait(1200)
+        pg.locator('.ttop .btn', has_text='На карте').click(); wait(1500)
+        check('«На карте» from a topic selects that topic', pg.locator('.node.sel[data-id="p1"]').count() == 1 and 'Электростатика' in pg.locator('#info').inner_text())
+        pg.evaluate("location.hash = 'topic-x1'"); wait(1200)
+        pg.locator('.ttop .btn', has_text='На карте').click(); wait(1500)
+        check('«На карте» from an exam shows its path', 'Горят темы' in pg.locator('#info').inner_text())
         pg.evaluate("location.hash = ''"); wait(800)
         rl = pg.locator('a.replink')
         rl.click(); wait(700)

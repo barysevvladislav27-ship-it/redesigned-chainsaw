@@ -428,6 +428,16 @@ const MapView = (function () {
     setView(sz.w / 2 - (box.l + box.r) / 2 * s, sz.h * 0.55 - (box.t + box.b) / 2 * s, s, smooth);
     drawInfo();
   }
+  /* «На карте» со страницы темы: тот же семестр, тема крупно посередине и выбрана; у экзамена — его путь */
+  function toTopic(id) {
+    const t = S.topics.get(id), p = pos.get(id);
+    if (!t || !p) { toZone(t ? t.section : 'chem', false); return; }
+    if (t.kind === 'exam') { focusX = null; hot = null; back = null; focusExam(id); return; }
+    const sz = size(), s = Math.max(NEAR, 0.75);
+    focusX = null; hot = null; back = null; touched = true;
+    setView(sz.w / 2 - p.x * s, sz.h * 0.45 - p.y * s, s, false);
+    pick(id);
+  }
   function pick(id) {
     const p = pos.get(id);
     if (!p) return;
@@ -1008,10 +1018,16 @@ const MapView = (function () {
       draw();
       if (sel && !S.topics.has(sel)) sel = null;
       drawInfo();
-      if (wanted && ready()) { const k = wanted; wanted = null; fitted = true; toZone(k, false); return; }
+      if (wanted && ready()) { const k = wanted; wanted = null; fitted = true; if (typeof k === 'object') toTopic(k.id); else toZone(k, false); return; }
       if (!fitted || !touched) { const v = fitView(); fitted = ready(); setView(v.x, v.y, v.s, false); } else paint();
     },
     focusZone: function (sec) { wanted = sec; sel = null; back = null; },
+    focusTopic: function (id) {
+      const t = S.topics.get(id);
+      if (!t) return;
+      if ((t.sem || 1) !== sem()) { S.ui.mapSem = t.sem || 1; lsSet('mapSem', String(S.ui.mapSem)); fitted = false; }
+      wanted = { id: id }; sel = null; back = null;
+    },
     /* уходим с карты: всё незаконченное отменяется, режим выключается */
     leave: function () {
       if (press) { clearTimeout(press.timer); press = null; }
