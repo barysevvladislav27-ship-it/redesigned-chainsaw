@@ -36,7 +36,7 @@ sh src/build-github.sh          # → src/dist-github/index.html
 cp src/dist-github/index.html index.html
 ```
 
-В корень попадает только собранный `index.html`; `config.js`, `cloud.js` лежат в корне и в `src/github/`.
+В корень попадает только собранный `index.html`; `config.js`, `cloud.js` лежат в корне и в `src/github/`. Шрифты (Alumni Sans, Golos Text, Dela Gothic One, Caveat; кириллица и латиница, лицензия OFL) лежат в `fonts/` с `fonts.css`: `build-github.sh` подменяет ссылку на Google Fonts на `fonts/fonts.css`, чтобы шрифты грузились и через VPN. Файлы взяты из npm-пакетов `@fontsource/*`.
 
 Важно: внутри собранной страницы все функции общие. Новое имя функции не должно совпадать с уже существующим (однажды `examCard` в `30-views.js` молча перекрылся одноимённой функцией из `50-topic.js`).
 

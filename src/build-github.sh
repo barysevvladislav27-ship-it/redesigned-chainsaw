@@ -5,6 +5,8 @@ import pathlib
 src = pathlib.Path('dist/moya-ucheba.html').read_text()
 head, rest = src.split('<style>', 1)
 head = '\n'.join(l for l in head.splitlines() if l.startswith(('<title>', '<link')))
+# шрифты берём из папки fonts/ рядом с сайтом, а не с Google: так они грузятся и через VPN
+head = '\n'.join('<link rel="stylesheet" href="fonts/fonts.css">' if 'fonts.googleapis.com' in l else l for l in head.splitlines())
 cut = rest.index('<script>')
 body, script = '<style>' + rest[:cut], rest[cut:]
 page = ('<!doctype html>\n<html lang="ru">\n<head>\n<meta charset="utf-8">\n'
