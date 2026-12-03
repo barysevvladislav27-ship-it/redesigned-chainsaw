@@ -43,13 +43,13 @@ function topicStage(t) {
     const cv = h('canvas', { 'aria-hidden': 'true' }), kick = h('p'), title = h('h1', { class: 'hero-title' });
     st = S.stage = { el: h('section', { class: 'tstage' }, cv, h('div', { class: 'ttl' }, kick, title)), cv: cv, kick: kick, title: title };
   }
-  const kind = stageKind(t);
+  const kind = stageKind(t), opts = t.kind === 'exam' ? { n: examTopicStats(t).length } : {};
   st.el.dataset.title = t.title;
   st.el.dataset.back = t.kind === 'exam' ? 'map' : 'section-' + t.section;
   st.el.setAttribute('aria-label', 'Обложка: ' + t.title);
   st.kick.textContent = (t.kind === 'exam' ? exWord(t) + ', ' + SEC[t.section].name.toLowerCase() : SEC[t.section].name) + ', ' + (t.sem || 1) + ' семестр';
   if (st.title.textContent !== t.title) { st.title.textContent = t.title; st.title.style.fontSize = ''; }
-  requestAnimationFrame(() => { if (st.el.isConnected) { fitStageTitle(st); Stage3D.show(st.cv, kind, SEC[t.section].color, t.id + ':' + kind); } });
+  requestAnimationFrame(() => { if (st.el.isConnected) { fitStageTitle(st); Stage3D.show(st.cv, kind, SEC[t.section].color, t.id + ':' + kind + ':' + (opts.n || 0), opts); } });
   if (document.fonts && !st.fontWait) { st.fontWait = true; document.fonts.ready.then(() => { if (st.el.isConnected) fitStageTitle(st); }); document.fonts.addEventListener('loadingdone', () => { if (st.el.isConnected) fitStageTitle(st); }); }
   return st.el;
 }
@@ -500,64 +500,110 @@ function examCard(x) {
     c.q ? [coverBar(c), h('small', null, 'Вопросов: ' + c.q + ' · с конспектом: ' + c.full + ' · частично: ' + c.part + ' · нет: ' + c.none)]
       : h('small', null, 'Вопросы ещё не добавлены'));
 }
+/* строка вопроса: кружок «выучено», номер (★ — на 4–5), есть ли конспект, где учить, ответ */
 function examRow(x, q) {
-  const ts = qTopics(q), cov = qCover(q), learned = q.learned === true;
-  return h('article', { class: 'exq ' + cov, id: 'q-' + q.id },
+  const ts = qTopics(q), cov = qCover(q), learned = q.learned === true, open = !!S.ui.open['qa:' + q.id];
+  return h('article', { class: 'exq ' + cov + (learned ? ' ok' : ''), id: 'q-' + q.id },
     h('button', { class: 'tick', 'aria-pressed': String(learned), 'aria-label': learned ? 'Выучено. Снять отметку' : 'Отметить как выученный', onclick: () => setLearned(x.id, q.id, !learned) }, h('i', null, learned ? '✓' : '')),
-    h('div', { class: 'grow col', style: 'gap:7px;min-width:0' },
-      h('p', { class: 'extext' }, q.n ? h('b', null, (q.lvl === '45' ? '★' : '') + q.n + '. ') : null, inlineText(str(q.text))),
-      h('div', { class: 'chips' },
-        q.lvl === '45' ? h('span', { class: 'lvl45' }, 'на 4–5') : null,
-        h('span', { class: 'cov ' + cov }, COVER_NAME[cov]),
-        ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))),
-      str(q.gap) ? h('p', { class: 'sub' }, str(q.gap)) : null,
-      str(q.answer) ? h('button', { class: 'linkbtn', 'aria-expanded': String(!!S.ui.open['qa:' + q.id]), onclick: () => {
-        const was = !!S.ui.open['qa:' + q.id];
-        S.ui.open['qa:' + q.id] = !was; render();
-        const el = was ? $('q-' + q.id) : null;
-        if (el && el.getBoundingClientRect().top < 70) window.scrollBy(0, el.getBoundingClientRect().top - 80);
-      } }, S.ui.open['qa:' + q.id] ? 'Скрыть ответ' : 'Ответ') : null,
-      str(q.answer) && S.ui.open['qa:' + q.id] ? h('div', { class: 'nbody qans' }, noteBody({ text: q.answer, art: q.art })) : null));
+    h('div', { class: 'grow col exq-body' },
+      h('p', { class: 'extext' }, q.n ? h('b', { class: q.lvl === '45' ? 'star' : null, 'aria-label': q.lvl === '45' ? 'на 4–5, № ' + q.n : null }, (q.lvl === '45' ? '★' : '') + q.n + '. ') : (q.lvl === '45' ? h('b', { class: 'star' }, '★ ') : null), inlineText(str(q.text))),
+      h('div', { class: 'exq-meta' },
+        h('span', { class: 'ctag ' + cov }, COVER_NAME[cov]),
+        ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title)),
+        str(q.answer) ? h('button', { class: 'linkbtn ans', 'aria-expanded': String(open), onclick: () => {
+          S.ui.open['qa:' + q.id] = !open; render();
+          const el = open ? $('q-' + q.id) : null;
+          if (el && el.getBoundingClientRect().top < 70) window.scrollBy(0, el.getBoundingClientRect().top - 80);
+        } }, open ? 'Скрыть ответ' : 'Ответ') : null),
+      str(q.gap) ? h('p', { class: 'sub' }, 'Чего нет: ' + str(q.gap)) : null,
+      str(q.answer) && open ? h('div', { class: 'nbody qans' }, noteBody({ text: q.answer, art: q.art })) : null,
+      learned ? repNote(itemOf(x.id, q.id) || q) : null));
 }
+/* страница экзамена/коллоквиума: витрина со звездой, дата, что уже есть, темы, вопросы, проверка */
 function viewExamPage(x) {
-  const qs = examQs(x), c = examStats(x), f = S.ui.examFilter;
-  const shown = qs.filter((q) => f === 'all' || (f === 'left' ? q.learned !== true : f === 'l45' ? q.lvl === '45' : qCover(q) === f));
-  const has45 = qs.some((q) => q.lvl === '45');
-  const pool = qs.map((q) => {
-    const ts = qTopics(q);
-    return {
-      tid: x.id, id: q.id, label: 'Вопрос ' + (q.n ? '№' + q.n : '') + (q.lvl === '45' ? ' · на 4–5' : ''), prompt: str(q.text), answer: str(q.answer), art: q.art, learned: q.learned === true,
-      hint: ts.length ? 'Где учить:' : 'Конспекта по этому вопросу пока нет.',
-      links: ts.length ? h('div', { class: 'chips' }, ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))) : null
-    };
-  });
-  return h('div', { class: 'page exam-page' },
-    hero({ back: 'map', label: exWord(x) + ' · ' + SEC[x.section].name, title: x.title,
-      about: c.q ? 'Вопросов: ' + c.q + '. Выучено: ' + c.learned + '.' : 'Вопросы ещё не добавлены',
-      progress: c.q ? { done: c.learned, total: c.q, label: 'выучено ' + c.learned + ' из ' + c.q } : null,
-      action: h('label', { class: 'exdate' }, 'Дата ' + exOf(x),
+  const qs = examQs(x), c = examStats(x), f = S.ui.examFilter, tab = S.ui.examTab === 'c' ? 'c' : 'q';
+  const ts = examTopicStats(x);
+  const d = daysTo(x.date), n45 = qs.filter((q) => q.lvl === '45').length;
+  const until = !x.date ? 'дата не указана' : d < 0 ? 'дата прошла' : d === 0 ? 'сегодня' : d === 1 ? 'завтра' : 'через ' + plural(d, 'день', 'дня', 'дней');
+  const glass = h('div', { class: 'tglass' },
+    h('div', { class: 'tg-ex' },
+      h('label', { class: 'exdate' }, 'Дата ' + exOf(x),
         h('input', { type: 'date', value: x.date, onchange: (e) => { const v = e.target.value; if (v !== x.date && (v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v))) updateTopic(x.id, { date: v }).then((ok) => { if (ok) toast(v ? 'Дата сохранена' : 'Дата убрана'); }); } })),
-      right: c.q ? h('button', { class: 'btn line small', onclick: () => scrollToId('ex-check') }, 'Проверка') : null }),
-    h('div', { class: 'wrap col', style: 'gap:6px' },
-      statusBanner(),
-      c.q ? h('section', { class: 'block' },
-        h('h2', { class: 'h2' }, 'ЧТО УЖЕ ЕСТЬ'),
+      h('span', { class: 'tg-chip' }, until)),
+    c.q ? h('div', { class: 'xbar', role: 'img', 'aria-label': 'Выучено ' + c.learned + ' из ' + c.q }, c.learned ? h('i', { class: 'k', style: 'flex:' + c.learned }) : null, h('i', { style: 'flex:' + (c.q - c.learned) })) : null,
+    h('div', { class: 'tg-facts' },
+      h('span', null, c.q ? ['Выучено ', h('b', null, c.learned + ' из ' + c.q)] : 'Вопросы ещё не добавлены'),
+      n45 ? h('span', null, '★ На 4–5: ', h('b', null, String(n45))) : null),
+    d !== null && d >= 0 && d <= 3 && c.q ? h('p', { class: 'tg-about' }, 'До ' + exOf(x) + ' меньше 3 дней: все его вопросы снова в повторе.') : null,
+    c.q ? h('div', { class: 'tg-acts' },
+      h('a', { class: 'btn line', href: '#ticket-' + x.id }, 'Пробный билет'),
+      h('button', { class: 'btn', onclick: () => { S.ui.examTab = 'c'; render(); scrollToId('ex-check'); } }, 'Учить вопросы')) : null);
+  let body;
+  if (tab === 'c') {
+    const pool = qs.map((q) => {
+      const qt = qTopics(q);
+      return {
+        tid: x.id, id: q.id, label: (q.lvl === '45' ? '★ ' : '') + 'Вопрос ' + (q.n ? '№' + q.n : '') + (q.lvl === '45' ? ' · на 4–5' : ''), prompt: str(q.text), answer: str(q.answer), art: q.art, learned: q.learned === true,
+        hint: qt.length ? 'Где учить:' : 'Конспекта по этому вопросу пока нет.',
+        links: qt.length ? h('div', { class: 'chips' }, qt.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))) : null
+      };
+    });
+    body = h('section', { class: 'tblock', id: 'ex-check' },
+      h('h2', { class: 'th2' }, 'Проверка'),
+      c.q ? h('a', { class: 'tkcta', href: '#ticket-' + x.id, style: '--c:' + SEC[x.section].color },
+        h('span', { class: 'tk-ic', 'aria-hidden': 'true' }, '№'),
+        h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, '5 вопросов на время, потом сам оцениваешь ответы')),
+        h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→')) : null,
+      quizBox('x:' + x.id, pool, emptyBox('Вопросов пока нет', 'Добавь вопросы списком на вкладке «Вопросы».')));
+  } else {
+    const coverF = f === 'full' || f === 'part' || f === 'none';
+    const pass = (q) => f === 'all' || (f === 'left' ? q.learned !== true : f === 'l45' ? q.lvl === '45' : f === 'nocov' ? qCover(q) !== 'full' : coverF ? qCover(q) === f : true);
+    const main = qs.filter((q) => q.lvl !== '45' && pass(q)), top = qs.filter((q) => q.lvl === '45' && pass(q));
+    body = [
+      c.q ? h('section', { class: 'tblock' },
+        h('div', null, h('h2', { class: 'th2' }, 'Что уже есть'), h('p', { class: 'sub' }, 'По скольким вопросам есть конспект. Нажми, чтобы показать только их.')),
         coverBar(c),
-        h('p', { class: 'covlegend' },
-          h('span', { class: 'cov full' }, 'есть: ' + c.full), h('span', { class: 'cov part' }, 'частично: ' + c.part), h('span', { class: 'cov none' }, 'нет: ' + c.none))) : null,
-      h('section', { class: 'block' },
-        h('h2', { class: 'h2' }, 'ВОПРОСЫ'),
-        c.q ? segmented([['all', 'Все']].concat(has45 ? [['l45', 'На 4–5']] : [], [['full', 'Есть'], ['part', 'Частично'], ['none', 'Нет'], ['left', 'Не выучены']]), f, (v) => { S.ui.examFilter = v; render(); }, 'Какие вопросы показать', 'wrapseg') : null,
-        c.q && !shown.length ? h('p', { class: 'sub' }, 'Таких вопросов нет.') : null,
-        shown.map((q) => examRow(x, q)),
-        h('button', { class: 'btn line', onclick: () => openBulk(x.id) }, 'Добавить вопросы списком')),
-      h('section', { class: 'block', id: 'ex-check' },
-        h('h2', { class: 'h2' }, 'ПРОВЕРКА ЗНАНИЙ'),
-        c.q ? h('a', { class: 'tkcta', href: '#ticket-' + x.id, style: '--c:' + SEC[x.section].color },
-          h('span', { class: 'tk-ic', 'aria-hidden': 'true' }, '№'),
-          h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, '5 вопросов на время, потом сам оцениваешь ответы')),
-          h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→')) : null,
-        quizBox('x:' + x.id, pool, emptyBox('Вопросов пока нет', 'Добавь вопросы к экзамену списком.'))),
-      h('div', { class: 'block row', style: 'flex-direction:row;justify-content:flex-end' },
-        armed('Удалить экзамен', 'Удалить вместе с вопросами?', 'btn danger', async () => { if (await deleteTopic(x.id)) go('map'); }))));
+        h('div', { class: 'covlegend' }, [['full', 'есть'], ['part', 'частично'], ['none', 'нет']].map((k) =>
+          h('button', { class: 'cov ' + k[0], 'aria-pressed': String(f === k[0]), onclick: () => { S.ui.examFilter = f === k[0] ? 'all' : k[0]; render(); scrollToId('ex-qs'); } }, k[1] + ': ', h('b', null, String(c[k[0]])))))) : null,
+      ts.length ? h('section', { class: 'tblock' },
+        h('div', null, h('h2', { class: 'th2' }, 'По темам'), h('p', { class: 'sub' }, 'Где учить. Нажми тему, чтобы открыть конспект.')),
+        h('div', { class: 'xtopics' }, ts.map((s) => h('a', { class: 'xtp', href: '#topic-' + s.t.id },
+          h('span', { class: 'dot', style: 'opacity:' + (0.35 + 0.65 * (s.n ? s.k / s.n : 0)).toFixed(2) }),
+          h('span', { class: 'grow' }, h('b', null, s.t.title), h('small', null, plural(s.n, 'вопрос', 'вопроса', 'вопросов') + ', выучено ' + s.k)),
+          h('span', { class: 'mini', 'aria-hidden': 'true' }, h('i', { style: 'width:' + (s.n ? Math.round(s.k / s.n * 100) : 0) + '%' })))))) : null,
+      h('section', { class: 'tblock', id: 'ex-qs' },
+        h('div', null, h('h2', { class: 'th2' }, 'Вопросы'), h('p', { class: 'sub' }, c.q ? '★ — вопрос на 4–5. Кружок отмечает выученный.' : 'Вставь вопросы списком — номера и «на 4–5» распознаются сами.')),
+        c.q ? h('div', { class: 'qmodes' }, segmented([['all', 'Все']].concat(n45 ? [['l45', '★ На 4–5']] : [], [['left', 'Не выучены'], ['nocov', 'Без конспекта']]), coverF ? '' : f, (v) => { S.ui.examFilter = v; render(); }, 'Какие вопросы показать')) : null,
+        coverF ? h('p', { class: 'sub' }, 'Показаны: ' + COVER_NAME[f] + '. ', h('button', { class: 'linkbtn', style: 'display:inline;min-height:0', onclick: () => { S.ui.examFilter = 'all'; render(); } }, 'Показать все')) : null,
+        c.q && !main.length && !top.length ? h('p', { class: 'sub' }, 'Таких вопросов нет.') : null,
+        main.length && n45 ? h('p', { class: 'xgrp' }, 'Основные вопросы') : null,
+        h('div', { class: 'xqs' }, main.map((q) => examRow(x, q))),
+        top.length ? h('p', { class: 'xgrp' }, '★ На 4–5') : null,
+        top.length ? h('div', { class: 'xqs' }, top.map((q) => examRow(x, q))) : null,
+        h('button', { class: 'btn line', onclick: () => openBulk(x.id) }, 'Добавить вопросы списком'))
+    ];
+  }
+  const page = h('div', { class: 'page tpage exam-page' },
+    h('div', { class: 'wrap tcolumn' },
+      h('div', { class: 'ttop' },
+        h('button', { class: 'round', 'aria-label': 'Назад к карте', onclick: () => go('map') }, art(ICON.back)),
+        segmented([['q', 'Вопросы'], ['c', 'Проверка']], tab, (v) => { S.ui.examTab = v; render(); }, 'Что показать'),
+        h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(x.section); go('map'); } }, 'На карте')),
+      topicStage(x),
+      glass,
+      statusBanner(),
+      body,
+      h('div', { class: 'tfoot', style: 'justify-content:flex-end' },
+        armed('Удалить ' + exWord(x).toLowerCase(), 'Удалить вместе с вопросами?', 'btn danger', async () => { if (await deleteTopic(x.id)) go('map'); }))));
+  Stage3D.glow(ts.map((s) => (s.n ? s.k / s.n : 0)));
+  return page;
+}
+/* темы экзамена по порядку первого упоминания: сколько вопросов и сколько выучено */
+function examTopicStats(x) {
+  const by = new Map();
+  examQs(x).forEach((q) => qTopics(q).forEach((t) => {
+    if (!by.has(t.id)) by.set(t.id, { t: t, n: 0, k: 0 });
+    const s = by.get(t.id); s.n++; if (q.learned === true) s.k++;
+  }));
+  return Array.from(by.values());
 }

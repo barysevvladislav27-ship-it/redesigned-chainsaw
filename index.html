@@ -613,6 +613,54 @@ body:not(.on-wave)::before{content:'';position:fixed;left:50%;top:-260px;width:m
 .lk-x.armed{width:auto;padding:0 10px;background:var(--hot);color:#fff;font-size:13px}
 .tfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:20px;margin-top:22px;border-top:1px solid var(--ln)}
 @media (max-width:380px){.th2{font-size:34px}.tg-acts{grid-template-columns:1fr}}
+
+.exam-page .tg-ex{align-items:center}
+.exam-page .exdate{flex-direction:column;align-items:flex-start;gap:0;font-weight:500}
+.exam-page .exdate input{min-height:36px;padding:0;border:0;background:none;font-size:17px;font-weight:600}
+.xbar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;background:var(--ln)}
+.xbar i{display:block;height:100%}
+.xbar i.k{background:var(--acc);box-shadow:0 0 10px var(--accg)}
+.exam-page .cbar{height:10px;border:0;border-radius:5px;gap:2px;background:none}
+.exam-page .cbar .full,.ctag.full::before,.exam-page .covlegend .cov.full::before{background:var(--acc)}
+.exam-page .cbar .part,.ctag.part::before,.exam-page .covlegend .cov.part::before{background:#F2B84B}
+.exam-page .cbar .none,.ctag.none::before,.exam-page .covlegend .cov.none::before{background:var(--hot)}
+.exam-page .covlegend{gap:6px}
+.exam-page .covlegend .cov{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border:1px solid var(--ln);border-radius:99px;background:none;color:var(--tx);font-size:13px;font-weight:500}
+.exam-page .covlegend .cov::before{content:"";width:8px;height:8px;border-radius:50%}
+.exam-page .covlegend .cov[aria-pressed=true]{border-color:var(--tx)}
+.exam-page .covlegend .cov b{font-weight:600}
+.xtopics{display:flex;flex-direction:column}
+.xtp{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--ln);color:var(--tx);text-decoration:none}
+.xtp:last-child{border-bottom:1px solid var(--ln)}
+.xtp .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.xtp b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.xtp small{display:block;font-size:13px;color:var(--tx2)}
+.xtp .mini{flex:none;width:58px;height:4px;border-radius:2px;background:var(--ln);overflow:hidden}
+.xtp .mini i{display:block;height:100%;background:var(--acc)}
+.xgrp{margin:6px 0 0;font-size:13px;color:var(--tx2)}
+.xqs{display:flex;flex-direction:column}
+.exam-page .exq{gap:8px;padding:12px 0;border:0;border-top:1px solid var(--ln);border-radius:0;background:none;scroll-margin-top:80px}
+.exam-page .xqs .exq:last-child{border-bottom:1px solid var(--ln)}
+.exam-page .exq .tick{width:40px;height:40px;margin:-8px 0 0 -6px}
+.exam-page .exq .tick i{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ln)}
+.exam-page .exq .tick[aria-pressed=true] i{background:var(--acc);border-color:var(--acc);color:#1F0C00;box-shadow:0 0 10px var(--accg)}
+.exq-body{gap:6px}
+.exam-page .extext{font-size:15px;line-height:1.4}
+.exam-page .extext b{color:var(--tx2);font-weight:600}
+.exam-page .extext b.star{color:var(--acc)}
+.exam-page .exq.ok .extext{color:var(--tx2)}
+.exq-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px}
+.ctag{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2)}
+.ctag::before{content:"";width:7px;height:7px;border-radius:50%}
+.ctag.part{color:#F2B84B}
+.ctag.none{color:var(--hot2)}
+.exam-page .exq .chip{padding:0;border:0;background:none;color:var(--tx2);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.exam-page .exq .ans{min-height:32px;color:var(--tx);font-size:13px}
+.exam-page .qans{border-left:2px solid var(--acc);padding-left:12px}
+.exam-page .tkcta{border-radius:20px}
+.exam-page .qmodes .seg button{padding:0 4px;font-size:13px}
+.ttop .seg{min-width:0;flex:0 1 auto}
+@media (max-width:380px){.ttop{gap:6px}.ttop .seg button{padding:0 10px}.ttop .btn.small{padding:0 11px}}
 </style>
 <style>
 #map{position:fixed;inset:0;z-index:2;overflow:hidden;color:var(--cream)}
@@ -866,7 +914,7 @@ const S = {
   got: { topics: false, content: false },
   topics: new Map(), content: new Map(),
   route: { view: 'home', arg: '' },
-  ui: { mapSem: Math.min(8, Math.max(1, parseInt(lsGet('mapSem') || '1', 10) || 1)), routeMode: 't', routeAll: false, shown: {}, open: {}, hwDraft: {}, exam: { sec: 'all', mode: 'defs', type: 'all', skip: [], current: null, reveal: false }, quiz: {}, examFilter: 'all', filter: '', rep: { sec: 'all', on: false, queue: [], i: 0, reveal: false, done: 0, all: false }, ticket: null, qmode: {}, pairs: {}, cloze: {}, sym: {} },
+  ui: { mapSem: Math.min(8, Math.max(1, parseInt(lsGet('mapSem') || '1', 10) || 1)), routeMode: 't', examTab: 'q', routeAll: false, shown: {}, open: {}, hwDraft: {}, exam: { sec: 'all', mode: 'defs', type: 'all', skip: [], current: null, reveal: false }, quiz: {}, examFilter: 'all', filter: '', rep: { sec: 'all', on: false, queue: [], i: 0, reveal: false, done: 0, all: false }, ticket: null, qmode: {}, pairs: {}, cloze: {}, sym: {} },
   urls: {}, pendingRender: false, renderedKey: ''
 };
 
@@ -1451,6 +1499,7 @@ function applyRoute(r) {
   if (r.view === 'repeat' && S.route.view !== 'repeat') Object.assign(S.ui.rep, { on: false, all: false });
   S.route = r;
   S.ui.routeMode = 't';
+  S.ui.examTab = 'q';
   S.ui.routeAll = false;
   S.ui.filter = '';
   if (r.view === 'topic') lsSet('last', r.arg);
@@ -2814,6 +2863,7 @@ function stageKind(t) {
 const Stage3D = (() => {
   const URLS = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'https://unpkg.com/three@0.160.0/build/three.min.js'];
   let loading = null, renderer = null, scene = null, camera = null, root = null, tick = null, want = null, shown = '', canvas = null;
+  let beadsNow = null, shares = [];
   let visible = true, active = false, t = 0, clock = null, obs = null, lights = {}, PEB = null;
   const drag = { on: false, x: 0, y: 0, vy: 0, ry: 0, rx: 0 };
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3116,43 +3166,50 @@ const Stage3D = (() => {
       const core = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, len * 0.9, 32), tinted({ bumpMap: PEB, bumpScale: 0.8, transparent: true, opacity: 0.45 })); core.rotation.z = Math.PI / 2; g.add(core);
       return [g, (tt) => { beads.forEach(([b, o]) => b.position.copy(curve.getPointAt((o + tt * 0.05) % 1))); }, [0.1, -0.85], 1, [0.35, -0.55, 0]];
     },
-    star() {
-      const g = new THREE.Group();
+    star(o) {
+      const g = new THREE.Group(), N = Math.max(3, Math.min(14, (o && o.n) || 8));
       const star = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 0), new THREE.MeshStandardMaterial({ color: COL.clone(), emissive: COL.clone(), emissiveIntensity: 1.4, roughness: 0.25, flatShading: true })); g.add(star);
       const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 1), new THREE.MeshBasicMaterial({ color: BONE(), wireframe: true, transparent: true, opacity: 0.35 })); g.add(shell);
       const ring = new THREE.Group(); ring.rotation.set(1.15, 0, 0.18); g.add(ring);
       ring.add(new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.012, 8, 200), bone({ roughness: 0.4 })));
       const beads = [];
-      for (let i = 0; i < 8; i++) {
-        const a = i / 8 * Math.PI * 2, b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 28, 20), bone({ bumpMap: PEB, bumpScale: 1, emissive: COL.clone(), emissiveIntensity: 0 }));
+      for (let i = 0; i < N; i++) {
+        const a = i / N * Math.PI * 2, b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 28, 20), bone({ bumpMap: PEB, bumpScale: 1, emissive: COL.clone(), emissiveIntensity: 0 }));
         b.position.set(Math.cos(a) * 2, Math.sin(a) * 2, 0); ring.add(b); beads.push(b);
       }
-      g.userData.beads = beads;
+      beadsNow = beads;
       return [g, (tt) => { star.rotation.set(tt * 0.3, tt * 0.45, 0); shell.rotation.set(-tt * 0.12, -tt * 0.2, 0); ring.rotation.z = 0.18 + tt * 0.08; }, [0.25, -1.05], 1, [0, 0, 0]];
     }
   };
 
-  function build(kind, color) {
+  function build(kind, color, o) {
     COL = new THREE.Color(color);
     lights.rim.color.copy(COL); lights.low.color.copy(COL);
     if (root) { scene.remove(root); root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-    const [g, tk, pos, scale, tilt] = (B[kind] || B.atom)();
+    beadsNow = null;
+    const [g, tk, pos, scale, tilt] = (B[kind] || B.atom)(o);
     const tiltG = new THREE.Group(); tiltG.rotation.set(tilt[0], tilt[1], tilt[2]); tiltG.add(g);
     root = new THREE.Group(); root.position.set(pos[0], pos[1], 0); root.scale.setScalar(scale); root.add(tiltG);
     scene.add(root);
     tick = tk; drag.ry = 0; drag.rx = 0; drag.vy = 0;
+    applyGlow();
   }
-  function show(cv, kind, color, sig) {
-    want = { cv: cv, kind: kind, color: color, sig: sig };
+  function applyGlow() {
+    if (!beadsNow) return;
+    beadsNow.forEach((b, i) => { const s = shares[i] || 0; b.material.emissiveIntensity = s * 1.3; b.material.color.copy(BONE()).lerp(COL, s * 0.7); });
+  }
+  function setGlow(list) { shares = list || []; if (window.THREE && renderer) applyGlow(); }
+  function show(cv, kind, color, sig, o) {
+    want = { cv: cv, kind: kind, color: color, sig: sig, o: o };
     active = true;
     load().then((ok) => {
       if (!ok || !want || want.cv !== cv) return;
       if (!renderer && !init(cv)) return;
-      if (shown !== want.sig) { build(want.kind, want.color); shown = want.sig; t = 0; }
+      if (shown !== want.sig) { build(want.kind, want.color, want.o); shown = want.sig; t = 0; }
     });
   }
   function leave() { active = false; want = null; }
-  return { show: show, leave: leave };
+  return { show: show, leave: leave, glow: setGlow };
 })();
 
 function scrollToId(id) {
@@ -3196,13 +3253,13 @@ function topicStage(t) {
     const cv = h('canvas', { 'aria-hidden': 'true' }), kick = h('p'), title = h('h1', { class: 'hero-title' });
     st = S.stage = { el: h('section', { class: 'tstage' }, cv, h('div', { class: 'ttl' }, kick, title)), cv: cv, kick: kick, title: title };
   }
-  const kind = stageKind(t);
+  const kind = stageKind(t), opts = t.kind === 'exam' ? { n: examTopicStats(t).length } : {};
   st.el.dataset.title = t.title;
   st.el.dataset.back = t.kind === 'exam' ? 'map' : 'section-' + t.section;
   st.el.setAttribute('aria-label', 'Обложка: ' + t.title);
   st.kick.textContent = (t.kind === 'exam' ? exWord(t) + ', ' + SEC[t.section].name.toLowerCase() : SEC[t.section].name) + ', ' + (t.sem || 1) + ' семестр';
   if (st.title.textContent !== t.title) { st.title.textContent = t.title; st.title.style.fontSize = ''; }
-  requestAnimationFrame(() => { if (st.el.isConnected) { fitStageTitle(st); Stage3D.show(st.cv, kind, SEC[t.section].color, t.id + ':' + kind); } });
+  requestAnimationFrame(() => { if (st.el.isConnected) { fitStageTitle(st); Stage3D.show(st.cv, kind, SEC[t.section].color, t.id + ':' + kind + ':' + (opts.n || 0), opts); } });
   if (document.fonts && !st.fontWait) { st.fontWait = true; document.fonts.ready.then(() => { if (st.el.isConnected) fitStageTitle(st); }); document.fonts.addEventListener('loadingdone', () => { if (st.el.isConnected) fitStageTitle(st); }); }
   return st.el;
 }
@@ -3634,65 +3691,108 @@ function examCard(x) {
       : h('small', null, 'Вопросы ещё не добавлены'));
 }
 function examRow(x, q) {
-  const ts = qTopics(q), cov = qCover(q), learned = q.learned === true;
-  return h('article', { class: 'exq ' + cov, id: 'q-' + q.id },
+  const ts = qTopics(q), cov = qCover(q), learned = q.learned === true, open = !!S.ui.open['qa:' + q.id];
+  return h('article', { class: 'exq ' + cov + (learned ? ' ok' : ''), id: 'q-' + q.id },
     h('button', { class: 'tick', 'aria-pressed': String(learned), 'aria-label': learned ? 'Выучено. Снять отметку' : 'Отметить как выученный', onclick: () => setLearned(x.id, q.id, !learned) }, h('i', null, learned ? '✓' : '')),
-    h('div', { class: 'grow col', style: 'gap:7px;min-width:0' },
-      h('p', { class: 'extext' }, q.n ? h('b', null, (q.lvl === '45' ? '★' : '') + q.n + '. ') : null, inlineText(str(q.text))),
-      h('div', { class: 'chips' },
-        q.lvl === '45' ? h('span', { class: 'lvl45' }, 'на 4–5') : null,
-        h('span', { class: 'cov ' + cov }, COVER_NAME[cov]),
-        ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))),
-      str(q.gap) ? h('p', { class: 'sub' }, str(q.gap)) : null,
-      str(q.answer) ? h('button', { class: 'linkbtn', 'aria-expanded': String(!!S.ui.open['qa:' + q.id]), onclick: () => {
-        const was = !!S.ui.open['qa:' + q.id];
-        S.ui.open['qa:' + q.id] = !was; render();
-        const el = was ? $('q-' + q.id) : null;
-        if (el && el.getBoundingClientRect().top < 70) window.scrollBy(0, el.getBoundingClientRect().top - 80);
-      } }, S.ui.open['qa:' + q.id] ? 'Скрыть ответ' : 'Ответ') : null,
-      str(q.answer) && S.ui.open['qa:' + q.id] ? h('div', { class: 'nbody qans' }, noteBody({ text: q.answer, art: q.art })) : null));
+    h('div', { class: 'grow col exq-body' },
+      h('p', { class: 'extext' }, q.n ? h('b', { class: q.lvl === '45' ? 'star' : null, 'aria-label': q.lvl === '45' ? 'на 4–5, № ' + q.n : null }, (q.lvl === '45' ? '★' : '') + q.n + '. ') : (q.lvl === '45' ? h('b', { class: 'star' }, '★ ') : null), inlineText(str(q.text))),
+      h('div', { class: 'exq-meta' },
+        h('span', { class: 'ctag ' + cov }, COVER_NAME[cov]),
+        ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title)),
+        str(q.answer) ? h('button', { class: 'linkbtn ans', 'aria-expanded': String(open), onclick: () => {
+          S.ui.open['qa:' + q.id] = !open; render();
+          const el = open ? $('q-' + q.id) : null;
+          if (el && el.getBoundingClientRect().top < 70) window.scrollBy(0, el.getBoundingClientRect().top - 80);
+        } }, open ? 'Скрыть ответ' : 'Ответ') : null),
+      str(q.gap) ? h('p', { class: 'sub' }, 'Чего нет: ' + str(q.gap)) : null,
+      str(q.answer) && open ? h('div', { class: 'nbody qans' }, noteBody({ text: q.answer, art: q.art })) : null,
+      learned ? repNote(itemOf(x.id, q.id) || q) : null));
 }
 function viewExamPage(x) {
-  const qs = examQs(x), c = examStats(x), f = S.ui.examFilter;
-  const shown = qs.filter((q) => f === 'all' || (f === 'left' ? q.learned !== true : f === 'l45' ? q.lvl === '45' : qCover(q) === f));
-  const has45 = qs.some((q) => q.lvl === '45');
-  const pool = qs.map((q) => {
-    const ts = qTopics(q);
-    return {
-      tid: x.id, id: q.id, label: 'Вопрос ' + (q.n ? '№' + q.n : '') + (q.lvl === '45' ? ' · на 4–5' : ''), prompt: str(q.text), answer: str(q.answer), art: q.art, learned: q.learned === true,
-      hint: ts.length ? 'Где учить:' : 'Конспекта по этому вопросу пока нет.',
-      links: ts.length ? h('div', { class: 'chips' }, ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))) : null
-    };
-  });
-  return h('div', { class: 'page exam-page' },
-    hero({ back: 'map', label: exWord(x) + ' · ' + SEC[x.section].name, title: x.title,
-      about: c.q ? 'Вопросов: ' + c.q + '. Выучено: ' + c.learned + '.' : 'Вопросы ещё не добавлены',
-      progress: c.q ? { done: c.learned, total: c.q, label: 'выучено ' + c.learned + ' из ' + c.q } : null,
-      action: h('label', { class: 'exdate' }, 'Дата ' + exOf(x),
+  const qs = examQs(x), c = examStats(x), f = S.ui.examFilter, tab = S.ui.examTab === 'c' ? 'c' : 'q';
+  const ts = examTopicStats(x);
+  const d = daysTo(x.date), n45 = qs.filter((q) => q.lvl === '45').length;
+  const until = !x.date ? 'дата не указана' : d < 0 ? 'дата прошла' : d === 0 ? 'сегодня' : d === 1 ? 'завтра' : 'через ' + plural(d, 'день', 'дня', 'дней');
+  const glass = h('div', { class: 'tglass' },
+    h('div', { class: 'tg-ex' },
+      h('label', { class: 'exdate' }, 'Дата ' + exOf(x),
         h('input', { type: 'date', value: x.date, onchange: (e) => { const v = e.target.value; if (v !== x.date && (v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v))) updateTopic(x.id, { date: v }).then((ok) => { if (ok) toast(v ? 'Дата сохранена' : 'Дата убрана'); }); } })),
-      right: c.q ? h('button', { class: 'btn line small', onclick: () => scrollToId('ex-check') }, 'Проверка') : null }),
-    h('div', { class: 'wrap col', style: 'gap:6px' },
-      statusBanner(),
-      c.q ? h('section', { class: 'block' },
-        h('h2', { class: 'h2' }, 'ЧТО УЖЕ ЕСТЬ'),
+      h('span', { class: 'tg-chip' }, until)),
+    c.q ? h('div', { class: 'xbar', role: 'img', 'aria-label': 'Выучено ' + c.learned + ' из ' + c.q }, c.learned ? h('i', { class: 'k', style: 'flex:' + c.learned }) : null, h('i', { style: 'flex:' + (c.q - c.learned) })) : null,
+    h('div', { class: 'tg-facts' },
+      h('span', null, c.q ? ['Выучено ', h('b', null, c.learned + ' из ' + c.q)] : 'Вопросы ещё не добавлены'),
+      n45 ? h('span', null, '★ На 4–5: ', h('b', null, String(n45))) : null),
+    d !== null && d >= 0 && d <= 3 && c.q ? h('p', { class: 'tg-about' }, 'До ' + exOf(x) + ' меньше 3 дней: все его вопросы снова в повторе.') : null,
+    c.q ? h('div', { class: 'tg-acts' },
+      h('a', { class: 'btn line', href: '#ticket-' + x.id }, 'Пробный билет'),
+      h('button', { class: 'btn', onclick: () => { S.ui.examTab = 'c'; render(); scrollToId('ex-check'); } }, 'Учить вопросы')) : null);
+  let body;
+  if (tab === 'c') {
+    const pool = qs.map((q) => {
+      const qt = qTopics(q);
+      return {
+        tid: x.id, id: q.id, label: (q.lvl === '45' ? '★ ' : '') + 'Вопрос ' + (q.n ? '№' + q.n : '') + (q.lvl === '45' ? ' · на 4–5' : ''), prompt: str(q.text), answer: str(q.answer), art: q.art, learned: q.learned === true,
+        hint: qt.length ? 'Где учить:' : 'Конспекта по этому вопросу пока нет.',
+        links: qt.length ? h('div', { class: 'chips' }, qt.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title))) : null
+      };
+    });
+    body = h('section', { class: 'tblock', id: 'ex-check' },
+      h('h2', { class: 'th2' }, 'Проверка'),
+      c.q ? h('a', { class: 'tkcta', href: '#ticket-' + x.id, style: '--c:' + SEC[x.section].color },
+        h('span', { class: 'tk-ic', 'aria-hidden': 'true' }, '№'),
+        h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, '5 вопросов на время, потом сам оцениваешь ответы')),
+        h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→')) : null,
+      quizBox('x:' + x.id, pool, emptyBox('Вопросов пока нет', 'Добавь вопросы списком на вкладке «Вопросы».')));
+  } else {
+    const coverF = f === 'full' || f === 'part' || f === 'none';
+    const pass = (q) => f === 'all' || (f === 'left' ? q.learned !== true : f === 'l45' ? q.lvl === '45' : f === 'nocov' ? qCover(q) !== 'full' : coverF ? qCover(q) === f : true);
+    const main = qs.filter((q) => q.lvl !== '45' && pass(q)), top = qs.filter((q) => q.lvl === '45' && pass(q));
+    body = [
+      c.q ? h('section', { class: 'tblock' },
+        h('div', null, h('h2', { class: 'th2' }, 'Что уже есть'), h('p', { class: 'sub' }, 'По скольким вопросам есть конспект. Нажми, чтобы показать только их.')),
         coverBar(c),
-        h('p', { class: 'covlegend' },
-          h('span', { class: 'cov full' }, 'есть: ' + c.full), h('span', { class: 'cov part' }, 'частично: ' + c.part), h('span', { class: 'cov none' }, 'нет: ' + c.none))) : null,
-      h('section', { class: 'block' },
-        h('h2', { class: 'h2' }, 'ВОПРОСЫ'),
-        c.q ? segmented([['all', 'Все']].concat(has45 ? [['l45', 'На 4–5']] : [], [['full', 'Есть'], ['part', 'Частично'], ['none', 'Нет'], ['left', 'Не выучены']]), f, (v) => { S.ui.examFilter = v; render(); }, 'Какие вопросы показать', 'wrapseg') : null,
-        c.q && !shown.length ? h('p', { class: 'sub' }, 'Таких вопросов нет.') : null,
-        shown.map((q) => examRow(x, q)),
-        h('button', { class: 'btn line', onclick: () => openBulk(x.id) }, 'Добавить вопросы списком')),
-      h('section', { class: 'block', id: 'ex-check' },
-        h('h2', { class: 'h2' }, 'ПРОВЕРКА ЗНАНИЙ'),
-        c.q ? h('a', { class: 'tkcta', href: '#ticket-' + x.id, style: '--c:' + SEC[x.section].color },
-          h('span', { class: 'tk-ic', 'aria-hidden': 'true' }, '№'),
-          h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, '5 вопросов на время, потом сам оцениваешь ответы')),
-          h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→')) : null,
-        quizBox('x:' + x.id, pool, emptyBox('Вопросов пока нет', 'Добавь вопросы к экзамену списком.'))),
-      h('div', { class: 'block row', style: 'flex-direction:row;justify-content:flex-end' },
-        armed('Удалить экзамен', 'Удалить вместе с вопросами?', 'btn danger', async () => { if (await deleteTopic(x.id)) go('map'); }))));
+        h('div', { class: 'covlegend' }, [['full', 'есть'], ['part', 'частично'], ['none', 'нет']].map((k) =>
+          h('button', { class: 'cov ' + k[0], 'aria-pressed': String(f === k[0]), onclick: () => { S.ui.examFilter = f === k[0] ? 'all' : k[0]; render(); scrollToId('ex-qs'); } }, k[1] + ': ', h('b', null, String(c[k[0]])))))) : null,
+      ts.length ? h('section', { class: 'tblock' },
+        h('div', null, h('h2', { class: 'th2' }, 'По темам'), h('p', { class: 'sub' }, 'Где учить. Нажми тему, чтобы открыть конспект.')),
+        h('div', { class: 'xtopics' }, ts.map((s) => h('a', { class: 'xtp', href: '#topic-' + s.t.id },
+          h('span', { class: 'dot', style: 'opacity:' + (0.35 + 0.65 * (s.n ? s.k / s.n : 0)).toFixed(2) }),
+          h('span', { class: 'grow' }, h('b', null, s.t.title), h('small', null, plural(s.n, 'вопрос', 'вопроса', 'вопросов') + ', выучено ' + s.k)),
+          h('span', { class: 'mini', 'aria-hidden': 'true' }, h('i', { style: 'width:' + (s.n ? Math.round(s.k / s.n * 100) : 0) + '%' })))))) : null,
+      h('section', { class: 'tblock', id: 'ex-qs' },
+        h('div', null, h('h2', { class: 'th2' }, 'Вопросы'), h('p', { class: 'sub' }, c.q ? '★ — вопрос на 4–5. Кружок отмечает выученный.' : 'Вставь вопросы списком — номера и «на 4–5» распознаются сами.')),
+        c.q ? h('div', { class: 'qmodes' }, segmented([['all', 'Все']].concat(n45 ? [['l45', '★ На 4–5']] : [], [['left', 'Не выучены'], ['nocov', 'Без конспекта']]), coverF ? '' : f, (v) => { S.ui.examFilter = v; render(); }, 'Какие вопросы показать')) : null,
+        coverF ? h('p', { class: 'sub' }, 'Показаны: ' + COVER_NAME[f] + '. ', h('button', { class: 'linkbtn', style: 'display:inline;min-height:0', onclick: () => { S.ui.examFilter = 'all'; render(); } }, 'Показать все')) : null,
+        c.q && !main.length && !top.length ? h('p', { class: 'sub' }, 'Таких вопросов нет.') : null,
+        main.length && n45 ? h('p', { class: 'xgrp' }, 'Основные вопросы') : null,
+        h('div', { class: 'xqs' }, main.map((q) => examRow(x, q))),
+        top.length ? h('p', { class: 'xgrp' }, '★ На 4–5') : null,
+        top.length ? h('div', { class: 'xqs' }, top.map((q) => examRow(x, q))) : null,
+        h('button', { class: 'btn line', onclick: () => openBulk(x.id) }, 'Добавить вопросы списком'))
+    ];
+  }
+  const page = h('div', { class: 'page tpage exam-page' },
+    h('div', { class: 'wrap tcolumn' },
+      h('div', { class: 'ttop' },
+        h('button', { class: 'round', 'aria-label': 'Назад к карте', onclick: () => go('map') }, art(ICON.back)),
+        segmented([['q', 'Вопросы'], ['c', 'Проверка']], tab, (v) => { S.ui.examTab = v; render(); }, 'Что показать'),
+        h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(x.section); go('map'); } }, 'На карте')),
+      topicStage(x),
+      glass,
+      statusBanner(),
+      body,
+      h('div', { class: 'tfoot', style: 'justify-content:flex-end' },
+        armed('Удалить ' + exWord(x).toLowerCase(), 'Удалить вместе с вопросами?', 'btn danger', async () => { if (await deleteTopic(x.id)) go('map'); }))));
+  Stage3D.glow(ts.map((s) => (s.n ? s.k / s.n : 0)));
+  return page;
+}
+function examTopicStats(x) {
+  const by = new Map();
+  examQs(x).forEach((q) => qTopics(q).forEach((t) => {
+    if (!by.has(t.id)) by.set(t.id, { t: t, n: 0, k: 0 });
+    const s = by.get(t.id); s.n++; if (q.learned === true) s.k++;
+  }));
+  return Array.from(by.values());
 }
 const LADDER = [1, 3, 7, 14, 30];
 const REP_START = '2026-12-02';

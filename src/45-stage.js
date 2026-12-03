@@ -27,6 +27,7 @@ function stageKind(t) {
 const Stage3D = (() => {
   const URLS = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'https://unpkg.com/three@0.160.0/build/three.min.js'];
   let loading = null, renderer = null, scene = null, camera = null, root = null, tick = null, want = null, shown = '', canvas = null;
+  let beadsNow = null, shares = [];
   let visible = true, active = false, t = 0, clock = null, obs = null, lights = {}, PEB = null;
   const drag = { on: false, x: 0, y: 0, vy: 0, ry: 0, rx: 0 };
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -332,42 +333,50 @@ const Stage3D = (() => {
       const core = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, len * 0.9, 32), tinted({ bumpMap: PEB, bumpScale: 0.8, transparent: true, opacity: 0.45 })); core.rotation.z = Math.PI / 2; g.add(core);
       return [g, (tt) => { beads.forEach(([b, o]) => b.position.copy(curve.getPointAt((o + tt * 0.05) % 1))); }, [0.1, -0.85], 1, [0.35, -0.55, 0]];
     },
-    star() {
-      const g = new THREE.Group();
+    star(o) {
+      const g = new THREE.Group(), N = Math.max(3, Math.min(14, (o && o.n) || 8));
       const star = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 0), new THREE.MeshStandardMaterial({ color: COL.clone(), emissive: COL.clone(), emissiveIntensity: 1.4, roughness: 0.25, flatShading: true })); g.add(star);
       const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 1), new THREE.MeshBasicMaterial({ color: BONE(), wireframe: true, transparent: true, opacity: 0.35 })); g.add(shell);
       const ring = new THREE.Group(); ring.rotation.set(1.15, 0, 0.18); g.add(ring);
       ring.add(new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.012, 8, 200), bone({ roughness: 0.4 })));
       const beads = [];
-      for (let i = 0; i < 8; i++) {
-        const a = i / 8 * Math.PI * 2, b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 28, 20), bone({ bumpMap: PEB, bumpScale: 1, emissive: COL.clone(), emissiveIntensity: 0 }));
+      for (let i = 0; i < N; i++) {
+        const a = i / N * Math.PI * 2, b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 28, 20), bone({ bumpMap: PEB, bumpScale: 1, emissive: COL.clone(), emissiveIntensity: 0 }));
         b.position.set(Math.cos(a) * 2, Math.sin(a) * 2, 0); ring.add(b); beads.push(b);
       }
-      g.userData.beads = beads;
+      beadsNow = beads;
       return [g, (tt) => { star.rotation.set(tt * 0.3, tt * 0.45, 0); shell.rotation.set(-tt * 0.12, -tt * 0.2, 0); ring.rotation.z = 0.18 + tt * 0.08; }, [0.25, -1.05], 1, [0, 0, 0]];
     }
   };
 
-  function build(kind, color) {
+  function build(kind, color, o) {
     COL = new THREE.Color(color);
     lights.rim.color.copy(COL); lights.low.color.copy(COL);
     if (root) { scene.remove(root); root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-    const [g, tk, pos, scale, tilt] = (B[kind] || B.atom)();
+    beadsNow = null;
+    const [g, tk, pos, scale, tilt] = (B[kind] || B.atom)(o);
     const tiltG = new THREE.Group(); tiltG.rotation.set(tilt[0], tilt[1], tilt[2]); tiltG.add(g);
     root = new THREE.Group(); root.position.set(pos[0], pos[1], 0); root.scale.setScalar(scale); root.add(tiltG);
     scene.add(root);
     tick = tk; drag.ry = 0; drag.rx = 0; drag.vy = 0;
+    applyGlow();
   }
+  /* звезда экзамена: бусина-тема светится тем ярче, чем больше по ней выучено */
+  function applyGlow() {
+    if (!beadsNow) return;
+    beadsNow.forEach((b, i) => { const s = shares[i] || 0; b.material.emissiveIntensity = s * 1.3; b.material.color.copy(BONE()).lerp(COL, s * 0.7); });
+  }
+  function setGlow(list) { shares = list || []; if (window.THREE && renderer) applyGlow(); }
   /* показать модель на холсте; можно вызывать на каждой перерисовке — сцена меняется, только если сменилась тема */
-  function show(cv, kind, color, sig) {
-    want = { cv: cv, kind: kind, color: color, sig: sig };
+  function show(cv, kind, color, sig, o) {
+    want = { cv: cv, kind: kind, color: color, sig: sig, o: o };
     active = true;
     load().then((ok) => {
       if (!ok || !want || want.cv !== cv) return;
       if (!renderer && !init(cv)) return;
-      if (shown !== want.sig) { build(want.kind, want.color); shown = want.sig; t = 0; }
+      if (shown !== want.sig) { build(want.kind, want.color, want.o); shown = want.sig; t = 0; }
     });
   }
   function leave() { active = false; want = null; }
-  return { show: show, leave: leave };
+  return { show: show, leave: leave, glow: setGlow };
 })();

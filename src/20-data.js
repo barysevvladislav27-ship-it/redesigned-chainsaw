@@ -470,6 +470,7 @@ function applyRoute(r) {
   if (r.view === 'repeat' && S.route.view !== 'repeat') Object.assign(S.ui.rep, { on: false, all: false });
   S.route = r;
   S.ui.routeMode = 't';
+  S.ui.examTab = 'q';
   S.ui.routeAll = false;
   S.ui.filter = '';
   if (r.view === 'topic') lsSet('last', r.arg);
