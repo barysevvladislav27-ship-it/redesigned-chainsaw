@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="only light">
 <meta name="darkreader-lock">
 <title>Моя учёба</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@700;800&family=Caveat:wght@600&family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700&display=swap">
 <style>:root{color-scheme:only light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -529,6 +529,90 @@ body:not(.on-wave)::before{content:'';position:fixed;left:50%;top:-260px;width:m
 .symq.words{font:600 18px/1.4 var(--body)}
 .symopts button{font-family:'Cambria Math','STIX Two Math','Times New Roman',serif;font-size:16px;font-weight:500;white-space:pre-wrap}
 @media (prefers-reduced-motion:reduce){.pr.bad{animation:none}#tk-ring{transition:none}}
+
+:root{--disp:'Alumni Sans','Arial Narrow',Impact,sans-serif;--bone:#EDE3D4}
+.wrap.tcolumn{max-width:520px;display:flex;flex-direction:column;gap:18px;padding-top:14px}
+.tpage .btn{border-radius:16px}
+.tpage .btn.small{border-radius:13px}
+.ttop{display:flex;align-items:center;gap:10px}
+.ttop .seg{margin:0 auto;padding:4px;border-radius:99px;gap:2px}
+.ttop .seg button{min-height:36px;padding:0 16px;border-radius:99px;font-weight:500;color:var(--tx2)}
+.ttop .seg button[aria-pressed=true]{background:var(--tx);color:var(--bg);font-weight:600}
+.ttop .round{border-radius:50%}
+.ttop .btn.small{border-radius:99px;min-height:44px;white-space:nowrap;font-weight:500}
+.tstage{position:relative;aspect-ratio:4/5;max-height:560px;width:100%;border-radius:30px;overflow:hidden;isolation:isolate;border:1px solid var(--ln);
+  background:radial-gradient(120% 80% at 70% 88%,color-mix(in srgb,var(--acc) 24%,var(--s1)) 0%,var(--s1) 55%,#140B07 100%)}
+.tstage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.tstage canvas:active{cursor:grabbing}
+.tstage .ttl{position:absolute;left:20px;right:20px;top:22px;pointer-events:none;mix-blend-mode:difference;color:var(--bone)}
+.tstage .ttl p{margin:0 0 6px;font-size:13px;opacity:.75}
+.tstage .hero-title{margin:0;font:800 84px/.84 var(--disp);text-transform:uppercase;letter-spacing:0;color:inherit;text-shadow:none;overflow-wrap:normal}
+.tglass{position:relative;z-index:2;margin:-62px 12px 0;padding:18px;border-radius:24px;background:rgba(27,16,10,.74);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(237,227,212,.18);display:flex;flex-direction:column;gap:14px}
+.tg-ex{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;color:var(--tx);text-decoration:none}
+.tg-ex small{display:block;color:var(--tx2);font-size:13px}
+.tg-ex b{font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.tg-chip{flex:none;font-size:13px;padding:5px 11px;border-radius:99px;background:color-mix(in srgb,var(--acc) 20%,transparent);white-space:nowrap}
+.tg-about{margin:-6px 0 0;font-size:13px;color:var(--tx2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tg-pips{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.tg-pips i{height:6px;border-radius:3px;background:var(--ln)}
+.tg-pips i.done{background:var(--acc);box-shadow:0 0 10px var(--accg)}
+.tg-facts{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--tx2)}
+.tg-facts b{color:var(--tx);font-weight:600}
+.tg-acts{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}
+.tg-acts .btn{min-height:48px;padding:0 8px;font-size:14px;white-space:nowrap}
+.troute{position:relative;display:flex;flex-direction:column;gap:40px;padding:26px 0 0 44px;scroll-margin-top:80px}
+.troute::before{content:"";position:absolute;left:13px;top:44px;bottom:24px;width:2px;background:repeating-linear-gradient(var(--ln) 0 6px,transparent 6px 12px)}
+.rt-lit{position:absolute;left:12px;top:44px;width:4px;height:0;border-radius:2px;background:var(--acc);box-shadow:0 0 14px var(--acc);transition:height .4s}
+.stop{position:relative;display:flex;flex-direction:column;gap:14px;min-width:0;scroll-margin-top:80px}
+.stop .mark{position:absolute;left:-52px;top:-4px;width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+.stop .mark i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;font-style:normal;background:var(--bg);border:1.5px solid var(--ln);color:var(--tx2)}
+.stop.done .mark i{background:var(--acc);border-color:var(--acc);color:#1F0C00;box-shadow:0 0 14px var(--acc)}
+.stop.now .mark i{border-color:var(--tx);color:var(--tx);box-shadow:0 0 0 5px rgba(247,235,221,.08)}
+.th2{margin:0;font:700 40px/.95 var(--disp);letter-spacing:.005em}
+.state{margin:3px 0 0;font-size:13px;color:var(--tx2)}
+.stop.blank .th2{color:var(--tx2)}
+.tblock{display:flex;flex-direction:column;gap:12px;padding-top:34px;scroll-margin-top:80px}
+.tsum{display:flex;flex-direction:column;gap:14px;padding-top:6px;scroll-margin-top:80px}
+.tsum #sec-check{gap:12px;margin-top:20px}
+.tpage .note{padding:16px 16px 6px;border-radius:20px}
+.tpage .note > b{font-size:16px;font-weight:600}
+.tpage .nbody.fold{max-height:200px}
+.tdefs{margin-top:8px}
+.tpage .defs{padding:0;border:0;border-radius:0;background:none;box-shadow:none;gap:0;margin:0}
+.defs-head{display:flex;flex-direction:column;gap:2px;padding-bottom:12px}
+.defs-head h3{margin:0;font-size:18px;font-weight:600}
+.tpage .def{padding:14px 0;border-top:1px solid var(--ln)}
+.tpage .def > b{font-size:16px;font-weight:600}
+.tpage .def.red{border-left:0;padding-left:0}
+.tpage .redtag{background:none;color:var(--hot2);border:1px solid rgba(224,36,63,.45);font-weight:600;font-size:11.5px;padding:1px 9px;border-radius:99px}
+.tpage .def-text mark{background:none;box-shadow:none;color:var(--tx);padding:0}
+.tpage .def-sym .def-text{border-radius:12px}
+.tpage .defs > .btn{margin-top:6px}
+.tpage .tmedia .mcard{width:auto;min-height:0;flex-direction:row;align-items:center;padding:10px 12px;border-radius:16px;background:var(--s1);border:1px solid var(--ln);gap:10px;color:var(--tx)}
+.tpage .mcard .open{flex-direction:row;align-items:center;gap:12px;min-width:0}
+.tpage .mcard b{-webkit-line-clamp:2;font-weight:600}
+.tpage .mcard small{color:var(--tx2)}
+.tpage .mcard .edit{flex:none;min-height:40px;color:var(--tx2)}
+.tpage .play,.tpage .hw-photo .play{flex:none;align-self:center;width:40px;height:40px;border:0;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc2);font-weight:700;font-size:16px}
+.tpage .hw-photo{height:auto;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;border:1.5px dashed var(--ln);background:none;color:var(--tx);text-align:left}
+.tpage .hw-photo span{position:static;width:auto;padding:0;border-radius:0;background:none;font-size:14px;font-weight:500;color:var(--tx2)}
+.tpage .item{border-radius:16px}
+.tpage .qcard{padding:20px;border-radius:24px;border:1px solid var(--ln);box-shadow:none;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 11%,var(--s1)),var(--s1))}
+.tpage .sumcard{border-radius:22px;border:1px solid var(--ln);box-shadow:none}
+.tpage .qmodes .seg{border-radius:14px;padding:4px}
+.tpage .qmodes .seg button{min-height:38px;border-radius:10px;font-weight:500;color:var(--tx2)}
+.tpage .qmodes .seg button[aria-pressed=true]{background:var(--tx);color:var(--bg);font-weight:600}
+.tlinks{display:flex;flex-direction:column}
+.tpage .link-row{align-items:center;gap:4px;border-top:1px solid var(--ln)}
+.tpage .link-row:last-child{border-bottom:1px solid var(--ln)}
+.tpage .link-row a{display:flex;align-items:baseline;gap:10px;padding:11px 0;background:none;border:0;border-radius:0;box-shadow:none;color:var(--tx)}
+.tpage .link-row a::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);transform:translateY(-1px)}
+.tpage .link-row b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.tpage .link-row small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.35;color:var(--tx2);margin-top:2px}
+.lk-x{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:12px;background:none;color:var(--tx2);font-size:16px}
+.lk-x.armed{width:auto;padding:0 10px;background:var(--hot);color:#fff;font-size:13px}
+.tfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:20px;margin-top:22px;border-top:1px solid var(--ln)}
+@media (max-width:380px){.th2{font-size:34px}.tg-acts{grid-template-columns:1fr}}
 </style>
 <style>
 #map{position:fixed;inset:0;z-index:2;overflow:hidden;color:var(--cream)}
@@ -1407,9 +1491,10 @@ function render() {
     if (r.view === v) $('nav-' + v).setAttribute('aria-current', 'page');
     else $('nav-' + v).removeAttribute('aria-current');
   });
-  if (r.view === 'map') { S.renderedKey = 'map:'; MapView.update(); return; }
+  if (r.view === 'map') { Stage3D.leave(); S.renderedKey = 'map:'; MapView.update(); return; }
   MapView.leave();
   if (isTyping()) { S.pendingRender = true; return; }
+  Stage3D.leave();
   const key = r.view + ':' + r.arg, y = window.scrollY, app = $('app');
   let anchor = null;
   if (S.renderedKey === key) {
@@ -1497,7 +1582,7 @@ function hero(o) {
 let stickObs = null;
 function stickBar(node) {
   if (stickObs) { stickObs.disconnect(); stickObs = null; }
-  const hb = node.querySelector('.hero');
+  const hb = node.querySelector('.hero, .tstage');
   if (!hb || !('IntersectionObserver' in window)) return;
   const pct = hb.dataset.pct;
   const bar = h('div', { class: 'stick', 'aria-hidden': 'true' },
@@ -2704,6 +2789,371 @@ const MapView = (function () {
     }
   };
 })();
+const STAGE_KINDS = {
+  chem: [[/атом|электрон|орбитал|квантов|изотоп|периодическ|ядр/, 'atom'], [/кристалл|решётк|решетк|металл|тв[её]рд/, 'lattice'],
+    [/связ|молекул|гибридиз|полярн|изомер|органич/, 'molecule'],
+    [/раствор|концентрац|кислот|основани|сол[иья]|электролит|гидролиз|равновеси|реакци|скорост|окисл|восстанов|овр|термохим|энтальпи|энерги/, 'flask']],
+  math: [[/интеграл|первообразн|площад/, 'integral'], [/(^|[^а-яё])предел|последовательн|бесконечно мал|непрерывн|асимптот|(^|[^а-яё])ряд/, 'limit'],
+    [/матриц|определител|вектор|линейн|систем|пространств|комплексн/, 'vectors'],
+    [/производн|касательн|дифференц|лопитал|экстремум|монотонн|выпукл|тейлор|о среднем|ролл|лагранж|коши|функци/, 'derivative']],
+  phys: [[/вращ|момент|инерци|гироскоп/, 'spinner'], [/работ|энерги|мощност/, 'energy'], [/импульс|столкнов|центр масс|ньютон|(^|[^а-яё])сил[аыуе]?([^а-яё]|$)|динамик/, 'cradle'],
+    [/(^|[^а-яё])ток|сопротивлен|магнит|индукц|проводник|катушк|закон ома/, 'coil'], [/поле|заряд|кулон|гаусс|потенциал|диэлектр|конденсатор|диполь|электр/, 'field'],
+    [/кинематик|скорост|ускорен|перемещен|вектор|движени/, 'arrows']]
+};
+const STAGE_DEFAULT = { chem: 'atom', math: 'derivative', phys: 'field' };
+function stageKind(t) {
+  if (t.kind === 'exam') return 'star';
+  const list = STAGE_KINDS[t.section] || [];
+  for (const src of [str(t.title), str(t.about)]) {
+    const s = src.toLowerCase();
+    for (const [re, k] of list) if (re.test(s)) return k;
+  }
+  return STAGE_DEFAULT[t.section] || 'atom';
+}
+
+const Stage3D = (() => {
+  const URLS = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'https://unpkg.com/three@0.160.0/build/three.min.js'];
+  let loading = null, renderer = null, scene = null, camera = null, root = null, tick = null, want = null, shown = '', canvas = null;
+  let visible = true, active = false, t = 0, clock = null, obs = null, lights = {}, PEB = null;
+  const drag = { on: false, x: 0, y: 0, vy: 0, ry: 0, rx: 0 };
+  const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function load() {
+    if (window.THREE) return Promise.resolve(true);
+    if (loading) return loading;
+    loading = new Promise((res) => {
+      const next = (i) => {
+        if (i >= URLS.length) { res(false); return; }
+        const s = document.createElement('script');
+        s.src = URLS[i]; s.async = true;
+        s.onload = () => res(!!window.THREE);
+        s.onerror = () => { s.remove(); next(i + 1); };
+        document.head.appendChild(s);
+      };
+      next(0);
+    });
+    return loading;
+  }
+  function pebble() {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 7) for (let x = (y / 7 % 2) * 3.5; x < 256; x += 7) {
+      const r = 2.1 + Math.random() * 0.6, gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, '#d8d8d8'); gr.addColorStop(1, '#808080'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+    const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(3, 2);
+    return tx;
+  }
+  function init(cv) {
+    try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { renderer = null; return false; }
+    canvas = cv;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50); camera.position.set(0, 0, 9);
+    scene.add(new THREE.HemisphereLight(0xFFF1E0, 0x1A0C05, 0.9));
+    const key = new THREE.DirectionalLight(0xFFF6EC, 2.6); key.position.set(-4, 5, 6); scene.add(key);
+    lights.rim = new THREE.DirectionalLight(0xffffff, 5); lights.rim.position.set(4, 1.5, -5); scene.add(lights.rim);
+    lights.low = new THREE.PointLight(0xffffff, 16, 12); lights.low.position.set(2.5, -3, 2); scene.add(lights.low);
+    PEB = pebble();
+    clock = new THREE.Clock();
+    const resize = () => {
+      const w = cv.clientWidth, hh = cv.clientHeight; if (!w || !hh) return;
+      renderer.setSize(w, hh, false); camera.aspect = w / hh; camera.fov = w / hh < 0.9 ? 36 : 30; camera.updateProjectionMatrix();
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(cv);
+    resize();
+    cv.addEventListener('pointerdown', (e) => { drag.on = true; drag.x = e.clientX; drag.y = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* ничего */ } });
+    cv.addEventListener('pointermove', (e) => {
+      if (!drag.on) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+      drag.vy = dx * 0.008; drag.ry += dx * 0.008; drag.rx = Math.max(-0.5, Math.min(0.5, drag.rx + dy * 0.004));
+    });
+    const up = () => { drag.on = false; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    if ('IntersectionObserver' in window) { obs = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; }); obs.observe(cv); }
+    renderer.setAnimationLoop(frame);
+    return true;
+  }
+  function frame() {
+    if (!active || !visible || document.hidden || !root) { if (clock) clock.getDelta(); return; }
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (!reduce()) t += dt;
+    if (!drag.on) { drag.vy *= 0.94; drag.ry += drag.vy + (reduce() ? 0 : dt * 0.12); drag.rx *= 0.97; }
+    root.rotation.y = drag.ry; root.rotation.x = drag.rx;
+    if (tick) tick(t);
+    renderer.render(scene, camera);
+  }
+
+  let COL = null;
+  const BONE = () => new THREE.Color(0xE6D9C6);
+  const bone = (o) => new THREE.MeshPhysicalMaterial(Object.assign({ color: BONE(), roughness: 0.6, sheen: 1, sheenRoughness: 0.45, sheenColor: COL.clone(), clearcoat: 0.15, clearcoatRoughness: 0.6 }, o || {}));
+  const tinted = (o) => new THREE.MeshPhysicalMaterial(Object.assign({ color: COL.clone().lerp(BONE(), 0.35), roughness: 0.5, sheen: 1, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.5 }, o || {}));
+  const glow = (k) => new THREE.MeshStandardMaterial({ color: COL.clone(), emissive: COL.clone(), emissiveIntensity: k, roughness: 0.3 });
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const tube = (pts, r, m, seg) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), seg || 160, r, 12), m);
+  function arrow(from, to, r, m) {
+    const g = new THREE.Group(), d = to.clone().sub(from), len = d.length();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, Math.max(0.01, len - r * 5), 14), m);
+    body.position.y = (len - r * 5) / 2; g.add(body);
+    const head = new THREE.Mesh(new THREE.ConeGeometry(r * 2.6, r * 6, 18), m); head.position.y = len - r * 3; g.add(head);
+    g.position.copy(from); g.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+    return g;
+  }
+  function axes(len, m) {
+    const g = new THREE.Group();
+    g.add(arrow(V(-len, 0, 0), V(len + 0.2, 0, 0), 0.028, m));
+    g.add(arrow(V(0, -len * 0.55, 0), V(0, len * 0.8, 0), 0.028, m));
+    return g;
+  }
+
+  const B = {
+    atom() {
+      const g = new THREE.Group(), nuc = new THREE.Group(), sg = new THREE.SphereGeometry(0.23, 36, 24);
+      const mb = bone({ bumpMap: PEB, bumpScale: 1.2 }), mt = tinted({ bumpMap: PEB, bumpScale: 1.2 });
+      const pts = [[0, 0, 0]];
+      for (let i = 0; i < 14; i++) { const y = 1 - (i + 0.5) / 14 * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; pts.push([Math.cos(a) * r * 0.3, y * 0.3, Math.sin(a) * r * 0.3]); }
+      pts.forEach((p, i) => { const m = new THREE.Mesh(sg, i % 2 ? mt : mb); m.position.set(p[0], p[1], p[2]); nuc.add(m); });
+      g.add(nuc);
+      const R = 1.55, ring = new THREE.TorusGeometry(R, 0.016, 10, 200), eg = new THREE.SphereGeometry(0.085, 20, 14), els = [];
+      [[Math.PI / 2, 0, 0], [Math.PI / 2 + 0.2, 0, Math.PI / 3], [Math.PI / 2 - 0.2, 0, -Math.PI / 3]].forEach((r, i) => {
+        const piv = new THREE.Group(); piv.rotation.set(r[0], r[1], r[2]);
+        piv.add(new THREE.Mesh(ring, bone({ roughness: 0.4 })));
+        const e = new THREE.Mesh(eg, glow(2)); piv.add(e); els.push([e, i * 2.1, 0.9 + i * 0.25]); g.add(piv);
+      });
+      return [g, (tt) => { els.forEach(([e, ph, sp]) => { const a = ph + tt * sp; e.position.set(Math.cos(a) * R, Math.sin(a) * R, 0); }); nuc.rotation.y = tt * 0.15; }, [0.3, -0.75], 1.4, [0.35, 0, 0.12]];
+    },
+    molecule() {
+      const g = new THREE.Group(), c = new THREE.Mesh(new THREE.SphereGeometry(0.46, 40, 28), tinted({ bumpMap: PEB, bumpScale: 1.1 }));
+      g.add(c);
+      const dirs = [V(1, 1, 1), V(-1, -1, 1), V(-1, 1, -1), V(1, -1, -1)].map((v) => v.normalize());
+      const hs = new THREE.SphereGeometry(0.3, 32, 22), bm = bone({ bumpMap: PEB, bumpScale: 1.1 }), stick = bone({ roughness: 0.35 });
+      dirs.forEach((d) => {
+        const p = d.clone().multiplyScalar(1.25), s = new THREE.Mesh(hs, bm); s.position.copy(p); g.add(s);
+        const bond = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.25, 16), stick);
+        bond.position.copy(d.clone().multiplyScalar(0.62)); bond.quaternion.setFromUnitVectors(V(0, 1, 0), d); g.add(bond);
+      });
+      const e = new THREE.Group(), eg = new THREE.SphereGeometry(0.06, 14, 10);
+      for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(eg, glow(2)); e.add(m); }
+      g.add(e);
+      return [g, (tt) => { e.children.forEach((m, i) => { const a = tt * 1.4 + i * Math.PI, d = dirs[0]; const p = d.clone().multiplyScalar(0.62 + 0.4 * Math.sin(a)); m.position.set(p.x + 0.12 * Math.cos(a * 2), p.y, p.z + 0.12 * Math.sin(a * 2)); }); g.rotation.z = Math.sin(tt * 0.3) * 0.1; }, [0.2, -0.7], 1.25, [0.2, 0.4, 0]];
+    },
+    lattice() {
+      const g = new THREE.Group(), sg = new THREE.SphereGeometry(0.17, 28, 20), st = 0.72;
+      const ma = tinted({ bumpMap: PEB, bumpScale: 1 }), mb = bone({ bumpMap: PEB, bumpScale: 1 }), rod = bone({ roughness: 0.35 });
+      const rg = new THREE.CylinderGeometry(0.025, 0.025, st, 8), balls = [];
+      for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+        const m = new THREE.Mesh(sg, (x + y + z) % 2 ? ma : mb); m.position.set(x * st, y * st, z * st); g.add(m); balls.push(m);
+        [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach((d) => {
+          if (x + d[0] > 1 || y + d[1] > 1 || z + d[2] > 1) return;
+          const r = new THREE.Mesh(rg, rod); r.position.set((x + d[0] / 2) * st, (y + d[1] / 2) * st, (z + d[2] / 2) * st);
+          if (d[0]) r.rotation.z = Math.PI / 2; if (d[2]) r.rotation.x = Math.PI / 2; g.add(r);
+        });
+      }
+      return [g, (tt) => { balls.forEach((b, i) => { b.scale.setScalar(1 + 0.06 * Math.sin(tt * 2 + i * 0.7)); }); }, [0.2, -0.75], 1.2, [0.5, 0.6, 0]];
+    },
+    flask() {
+      const g = new THREE.Group(), prof = [[0, 0], [0.95, 0], [1.05, 0.12], [1.0, 0.3], [0.32, 1.45], [0.28, 1.6], [0.28, 2.2], [0.34, 2.3]];
+      const glass = new THREE.MeshPhysicalMaterial({ color: 0xF4EEE6, roughness: 0.15, transparent: true, opacity: 0.28, side: THREE.DoubleSide, sheen: 1, sheenColor: COL.clone(), depthWrite: false });
+      g.add(new THREE.Mesh(new THREE.LatheGeometry(prof.map((p) => new THREE.Vector2(p[0], p[1])), 64), glass));
+      const liq = [[0, 0.04], [0.9, 0.04], [0.97, 0.15], [0.93, 0.3], [0.62, 0.8], [0, 0.8]];
+      g.add(new THREE.Mesh(new THREE.LatheGeometry(liq.map((p) => new THREE.Vector2(p[0], p[1])), 64), new THREE.MeshStandardMaterial({ color: COL.clone(), emissive: COL.clone(), emissiveIntensity: 0.6, transparent: true, opacity: 0.85, roughness: 0.2 })));
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.04, 10, 40), bone({ roughness: 0.3 })); rim.rotation.x = Math.PI / 2; rim.position.y = 2.3; g.add(rim);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.35, 0.12, 64), bone({ bumpMap: PEB, bumpScale: 0.8, sheen: 0.4 })); base.position.y = -0.07; g.add(base);
+      const bub = [], bg = new THREE.SphereGeometry(0.06, 12, 8), bm = glow(1.2);
+      for (let i = 0; i < 14; i++) { const b = new THREE.Mesh(bg, bm); b.userData = { a: Math.random() * 6.28, r: Math.random() * 0.55, o: Math.random(), s: 0.25 + Math.random() * 0.3 }; g.add(b); bub.push(b); }
+      return [g, (tt) => {
+        bub.forEach((b) => { const u = b.userData, k = (u.o + tt * u.s) % 1, y = 0.1 + k * 2.3, w = y < 0.8 ? 0.9 - y * 0.4 : 0.22;
+          b.position.set(Math.cos(u.a + tt * 0.5) * u.r * w, y, Math.sin(u.a + tt * 0.5) * u.r * w); b.scale.setScalar(y > 2.25 ? 0.01 : 0.6 + k * 0.6); });
+      }, [0.3, -1.95], 1.05, [0.25, 0, 0]];
+    },
+    derivative() {
+      const g = new THREE.Group(), f = (x) => 0.16 * x * x * x - 0.62 * x, df = (x) => 0.48 * x * x - 0.62;
+      g.add(axes(2.2, bone({ roughness: 0.35 })));
+      const pts = []; for (let x = -2.05; x <= 2.05; x += 0.05) pts.push(V(x, f(x), 0));
+      g.add(tube(pts, 0.075, tinted({ roughness: 0.35, bumpMap: PEB, bumpScale: 0.6 }), 220));
+      const piv = new THREE.Group(), rm = bone({ roughness: 0.3, sheenColor: new THREE.Color(0xffffff) });
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.4, 12), rm); rod.rotation.z = Math.PI / 2; piv.add(rod); g.add(piv);
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 28, 18), glow(1.6)); g.add(dot);
+      return [g, (tt) => { const x = Math.sin(tt * 0.45) * 1.7, y = f(x); dot.position.set(x, y, 0); piv.position.set(x, y, 0); piv.rotation.z = Math.atan(df(x)); }, [0.15, -0.55], 1, [0.12, -0.55, 0]];
+    },
+    limit() {
+      const g = new THREE.Group(), L = 0.6;
+      g.add(axes(2.2, bone({ roughness: 0.35 })));
+      g.add(tube([V(-2.1, L, 0), V(2.3, L, 0)], 0.02, glow(0.9), 4));
+      const pts = [], beads = [], bg = new THREE.SphereGeometry(0.1, 22, 16), bm = tinted({ bumpMap: PEB, bumpScale: 0.8 });
+      for (let x = -2; x <= 2.2; x += 0.04) { const k = (x + 2) * 2.2; pts.push(V(x, L + 1.1 * Math.cos(k) * Math.exp(-k * 0.35), 0)); }
+      g.add(tube(pts, 0.04, bone({ roughness: 0.4 }), 200));
+      for (let n = 1; n <= 9; n++) { const x = -2 + n * 0.45, k = (x + 2) * 2.2, b = new THREE.Mesh(bg, bm); b.position.set(x, L + 1.1 * Math.cos(k) * Math.exp(-k * 0.35), 0); g.add(b); beads.push(b); }
+      return [g, (tt) => { beads.forEach((b, i) => { const p = Math.max(0, Math.sin(tt * 1.6 - i * 0.5)); b.scale.setScalar(1 + p * 0.5); }); }, [0.15, -0.6], 0.95, [0.1, -0.5, 0]];
+    },
+    integral() {
+      const g = new THREE.Group(), f = (x) => 0.9 + 0.55 * Math.sin(x * 1.3) + 0.12 * x;
+      g.add(axes(2.2, bone({ roughness: 0.35 })));
+      const pts = []; for (let x = -1.9; x <= 2.0; x += 0.05) pts.push(V(x, f(x), 0));
+      g.add(tube(pts, 0.06, glow(0.9), 200));
+      const bars = [], n = 10, w = 3.6 / n, bm = bone({ bumpMap: PEB, bumpScale: 0.8 }), tm = tinted({ bumpMap: PEB, bumpScale: 0.8 });
+      for (let i = 0; i < n; i++) { const x = -1.8 + w * (i + 0.5), b = new THREE.Mesh(new THREE.BoxGeometry(w * 0.86, 1, 0.5), i % 2 ? bm : tm); b.userData.h = f(x); b.position.x = x; g.add(b); bars.push(b); }
+      return [g, (tt) => { bars.forEach((b, i) => { const k = Math.min(1, Math.max(0.02, Math.sin(tt * 0.8 - i * 0.18) * 0.5 + 0.6)), hh = b.userData.h * k; b.scale.y = hh; b.position.y = hh / 2; }); }, [0.15, -0.95], 0.95, [0.2, -0.55, 0]];
+    },
+    vectors() {
+      const g = new THREE.Group(), a = V(1.6, 0.2, 0.3), b = V(0.4, 1.4, -0.2), c = V(0.3, 0.3, 1.5);
+      const bm = bone({ roughness: 0.35 });
+      [a, b, c].forEach((v) => g.add(arrow(V(0, 0, 0), v, 0.045, bm)));
+      const box = new THREE.BufferGeometry(), P = [V(0, 0, 0), a, b, c, a.clone().add(b), a.clone().add(c), b.clone().add(c), a.clone().add(b).add(c)];
+      const F = [[0, 1, 4, 2], [0, 1, 5, 3], [0, 2, 6, 3], [7, 4, 1, 5], [7, 4, 2, 6], [7, 5, 3, 6]], pos = [];
+      F.forEach((q) => { [[q[0], q[1], q[2]], [q[0], q[2], q[3]]].forEach((tr) => tr.forEach((i) => pos.push(P[i].x, P[i].y, P[i].z))); });
+      box.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); box.computeVertexNormals();
+      g.add(new THREE.Mesh(box, new THREE.MeshStandardMaterial({ color: COL.clone(), emissive: COL.clone(), emissiveIntensity: 0.35, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })));
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(box), new THREE.LineBasicMaterial({ color: COL.clone() })); g.add(edges);
+      const sum = arrow(V(0, 0, 0), P[7], 0.05, glow(1.2)); g.add(sum);
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 16), tinted({ bumpMap: PEB, bumpScale: 1 })); g.add(dot);
+      return [g, (tt) => { dot.scale.setScalar(1 + 0.12 * Math.sin(tt * 2)); }, [-0.75, -1.15], 0.95, [0.3, 0.6, 0]];
+    },
+    field() {
+      const g = new THREE.Group(), a = 1.15, rq = 0.42, qs = [[-a, 1], [a, -1]];
+      const E = (x, y) => { let ex = 0, ey = 0; qs.forEach(([qx, q]) => { const dx = x - qx, r3 = Math.pow(dx * dx + y * y, 1.5); ex += q * dx / r3; ey += q * y / r3; }); return [ex, ey]; };
+      const tm = glow(0.7), bg = new THREE.SphereGeometry(0.045, 12, 8), beads = [];
+      [0.42, 0.85, 1.3, 1.78].forEach((th, li) => {
+        let x = -a + Math.cos(th) * (rq + 0.02), y = Math.sin(th) * (rq + 0.02); const p = [[x, y]];
+        for (let i = 0; i < 900; i++) { const [ex, ey] = E(x, y), n = Math.hypot(ex, ey); x += ex / n * 0.025; y += ey / n * 0.025; p.push([x, y]); if (Math.hypot(x - a, y) < rq + 0.02 || Math.abs(x) > 5 || y > 4) break; }
+        for (let k = 0; k < 6; k++) {
+          const ph = k / 6 * Math.PI * 2 + li * 0.3;
+          const c = new THREE.CatmullRomCurve3(p.filter((_, i) => i % 3 === 0).map(([px, r]) => V(px, r * Math.cos(ph), r * Math.sin(ph))));
+          g.add(new THREE.Mesh(new THREE.TubeGeometry(c, 100, 0.011, 6), tm));
+          const b = new THREE.Mesh(bg, glow(2)); g.add(b); beads.push([b, c, (k * 0.37 + li * 0.21) % 1]);
+        }
+      });
+      const ax = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 2 * a - 2 * rq, 6), tm); ax.rotation.z = Math.PI / 2; g.add(ax);
+      const sg = new THREE.SphereGeometry(rq, 48, 32);
+      const p = new THREE.Mesh(sg, tinted({ bumpMap: PEB, bumpScale: 1.1 })); p.position.x = -a; g.add(p);
+      const m = new THREE.Mesh(sg, bone({ bumpMap: PEB, bumpScale: 1.1 })); m.position.x = a; g.add(m);
+      const sm = new THREE.MeshStandardMaterial({ color: 0x2A1A10, roughness: 0.6 }), bar = new THREE.BoxGeometry(0.26, 0.06, 0.06);
+      const h1 = new THREE.Mesh(bar, sm); h1.position.set(-a, 0, rq); g.add(h1);
+      const v1 = new THREE.Mesh(bar, sm); v1.rotation.z = Math.PI / 2; v1.position.set(-a, 0, rq); g.add(v1);
+      const h2 = new THREE.Mesh(bar, sm); h2.position.set(a, 0, rq); g.add(h2);
+      return [g, (tt) => { beads.forEach(([b, c, o]) => b.position.copy(c.getPointAt((o + tt * 0.12) % 1))); }, [0.1, -0.8], 1, [0.3, -0.35, -0.08]];
+    },
+    energy() {
+      const g = new THREE.Group(), f = (x) => 0.42 * x * x, df = (x) => 0.84 * x, A = 1.85, X0 = 2.05, W = 0.3, FLOOR = -0.55;
+      const rail = bone({ roughness: 0.35 }), tie = bone({ bumpMap: PEB, bumpScale: 0.8 });
+      [-W, W].forEach((z) => { const pts = []; for (let x = -X0; x <= X0 + 1e-6; x += 0.05) pts.push(V(x, f(x), z)); g.add(tube(pts, 0.04, rail, 200)); });
+      const tg = new THREE.BoxGeometry(0.07, 0.05, 2 * W + 0.12);
+      for (let x = -X0 + 0.05; x <= X0; x += 0.2) { const m = new THREE.Mesh(tg, tie); m.position.set(x, f(x) - 0.05, 0); m.rotation.z = Math.atan(df(x)); g.add(m); }
+      const pg = new THREE.CylinderGeometry(0.055, 0.055, 1, 14), fg = new THREE.CylinderGeometry(0.13, 0.15, 0.06, 24);
+      [-1.7, -1.05, 1.05, 1.7].forEach((x) => { const hh = f(x) - 0.08 - FLOOR, m = new THREE.Mesh(pg, rail); m.scale.y = hh; m.position.set(x, FLOOR + hh / 2, 0); g.add(m); const ft = new THREE.Mesh(fg, tie); ft.position.set(x, FLOOR - 0.03, 0); g.add(ft); });
+      const H = 1.9, cg = new THREE.CylinderGeometry(0.1, 0.1, 1, 28), ep = new THREE.Mesh(cg, bone({ bumpMap: PEB, bumpScale: 0.8 })), ek = new THREE.Mesh(cg, glow(0.8));
+      ep.position.z = ek.position.z = -0.75; g.add(ep, ek);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 28), rail); cap.position.set(0, FLOOR + H + 0.02, -0.75); g.add(cap);
+      const ft = new THREE.Mesh(fg, tie); ft.position.set(0, FLOOR - 0.03, -0.75); ft.scale.set(1.5, 1, 1.5); g.add(ft);
+      const R = 0.2, ball = new THREE.Mesh(new THREE.SphereGeometry(R, 36, 24), glow(0.9)); g.add(ball);
+      return [g, (tt) => {
+        const x = A * Math.cos(tt * 1.25), n = Math.hypot(df(x), 1);
+        ball.position.set(x - df(x) / n * (R + 0.04), f(x) + (R + 0.04) / n, 0); ball.rotation.z = -x / R;
+        const hp = Math.max(0.001, H * f(x) / f(A)), hk = Math.max(0.001, H - hp);
+        ep.scale.y = hp; ep.position.y = FLOOR + hp / 2; ek.scale.y = hk; ek.position.y = FLOOR + hp + hk / 2;
+      }, [0.1, -1.0], 0.92, [0.3, -0.5, 0]];
+    },
+    cradle() {
+      const g = new THREE.Group(), rod = bone({ roughness: 0.35 }), top = 1.5, L = 1.5, R = 0.22, n = 5;
+      const pg = new THREE.CylinderGeometry(0.04, 0.04, 2.2, 12);
+      [[-1.4, 0.45], [1.4, 0.45], [-1.4, -0.45], [1.4, -0.45]].forEach(([x, z]) => { const p = new THREE.Mesh(pg, rod); p.position.set(x, top - 1.1, z); g.add(p); });
+      [0.45, -0.45].forEach((z) => g.add(tube([V(-1.4, top, z), V(1.4, top, z)], 0.04, rod, 4)));
+      const base = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.1, 1.2), bone({ bumpMap: PEB, bumpScale: 0.8, sheen: 0.4 })); base.position.y = top - 2.25; g.add(base);
+      const balls = [], sm = new THREE.LineBasicMaterial({ color: 0xE6D9C6 });
+      for (let i = 0; i < n; i++) {
+        const piv = new THREE.Group(), x = (i - 2) * R * 2.02; piv.position.set(x, top, 0); g.add(piv);
+        const b = new THREE.Mesh(new THREE.SphereGeometry(R, 32, 22), i === 0 || i === n - 1 ? glow(0.8) : tinted({ bumpMap: PEB, bumpScale: 1 })); b.position.y = -L; piv.add(b);
+        const sg = new THREE.BufferGeometry().setFromPoints([V(0, 0, 0.45), V(0, -L + R, 0), V(0, 0, -0.45)]); piv.add(new THREE.Line(sg, sm));
+        balls.push(piv);
+      }
+      return [g, (tt) => {
+        const ph = tt * 2.2, s = Math.sin(ph), amp = 0.6;
+        balls[0].rotation.z = s < 0 ? s * amp : 0; balls[n - 1].rotation.z = s > 0 ? s * amp : 0;
+      }, [0.1, -0.4], 1.05, [0.25, -0.45, 0]];
+    },
+    spinner() {
+      const g = new THREE.Group(), top = new THREE.Group();
+      const disk = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.22, 64), bone({ bumpMap: PEB, bumpScale: 1 })); top.add(disk);
+      const rimm = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.07, 14, 80), tinted({ roughness: 0.4 })); rimm.rotation.x = Math.PI / 2; top.add(rimm);
+      const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.0, 16), bone({ roughness: 0.3 })); top.add(axle);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 20), bone({ roughness: 0.3 })); tip.rotation.x = Math.PI; tip.position.y = -1.1; top.add(tip);
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, d = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), glow(1.4)); d.position.set(Math.cos(a) * 0.75, 0.12, Math.sin(a) * 0.75); top.add(d); }
+      top.add(arrow(V(0, 1.0, 0), V(0, 2.0, 0), 0.05, glow(1.1)));
+      const prec = new THREE.Group(); prec.add(top); top.position.y = 1.25; top.rotation.z = 0.32; g.add(prec);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.5, 0.08, 64), bone({ bumpMap: PEB, bumpScale: 0.8, sheen: 0.4 })); base.position.y = -0.04; g.add(base);
+      top.position.set(Math.sin(0.32) * 1.25, Math.cos(0.32) * 1.1, 0);
+      return [g, (tt) => { top.rotation.y = tt * 5; prec.rotation.y = tt * 0.5; }, [0.1, -1.45], 0.9, [0.25, 0, 0]];
+    },
+    arrows() {
+      const g = new THREE.Group(), v0 = 2.4, ang = 0.95, gr = 2.2, T = 2 * v0 * Math.sin(ang) / gr, x0 = -2;
+      const P = (t) => V(x0 + v0 * Math.cos(ang) * t * 1.15, v0 * Math.sin(ang) * t - gr * t * t / 2, 0);
+      g.add(axes(2.2, bone({ roughness: 0.35 })));
+      const pts = []; for (let i = 0; i <= 60; i++) pts.push(P(T * i / 60));
+      g.add(tube(pts, 0.025, bone({ roughness: 0.4 }), 120));
+      const ghosts = new THREE.Group(), gg = new THREE.SphereGeometry(0.07, 14, 10), gm = tinted({ transparent: true, opacity: 0.6 });
+      for (let i = 1; i < 8; i++) { const m = new THREE.Mesh(gg, gm); m.position.copy(P(T * i / 8)); ghosts.add(m); }
+      g.add(ghosts);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.15, 28, 18), glow(1.4)); g.add(ball);
+      const vm = glow(1), vArr = new THREE.Group(), bodyG = new THREE.CylinderGeometry(0.03, 0.03, 1, 12); bodyG.translate(0, 0.5, 0);
+      const body = new THREE.Mesh(bodyG, vm), head = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.18, 16), vm);
+      vArr.add(body, head); g.add(vArr);
+      return [g, (tt) => {
+        const k = (tt * 0.35) % 1, tc = T * k, p = P(tc); ball.position.copy(p);
+        const v = V(v0 * Math.cos(ang) * 1.15, v0 * Math.sin(ang) - gr * tc, 0).multiplyScalar(0.38), len = v.length();
+        vArr.position.copy(p); vArr.quaternion.setFromUnitVectors(V(0, 1, 0), v.normalize());
+        body.scale.y = Math.max(0.01, len - 0.18); head.position.y = len - 0.09;
+      }, [0.2, -0.95], 1.1, [0.1, -0.5, 0]];
+    },
+    coil() {
+      const g = new THREE.Group(), pts = [], turns = 7, len = 3, R = 0.75;
+      for (let i = 0; i <= turns * 40; i++) { const a = i / 40 * Math.PI * 2, x = -len / 2 + len * i / (turns * 40); pts.push(V(x, Math.cos(a) * R, Math.sin(a) * R)); }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 600, 0.06, 10), bone({ bumpMap: PEB, bumpScale: 0.6, roughness: 0.4 })));
+      g.add(arrow(V(-2.3, 0, 0), V(2.4, 0, 0), 0.05, glow(1)));
+      const beads = [], bg = new THREE.SphereGeometry(0.07, 12, 8), bm = glow(2);
+      for (let i = 0; i < 16; i++) { const b = new THREE.Mesh(bg, bm); g.add(b); beads.push([b, i / 16]); }
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, len * 0.9, 32), tinted({ bumpMap: PEB, bumpScale: 0.8, transparent: true, opacity: 0.45 })); core.rotation.z = Math.PI / 2; g.add(core);
+      return [g, (tt) => { beads.forEach(([b, o]) => b.position.copy(curve.getPointAt((o + tt * 0.05) % 1))); }, [0.1, -0.85], 1, [0.35, -0.55, 0]];
+    },
+    star() {
+      const g = new THREE.Group();
+      const star = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 0), new THREE.MeshStandardMaterial({ color: COL.clone(), emissive: COL.clone(), emissiveIntensity: 1.4, roughness: 0.25, flatShading: true })); g.add(star);
+      const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 1), new THREE.MeshBasicMaterial({ color: BONE(), wireframe: true, transparent: true, opacity: 0.35 })); g.add(shell);
+      const ring = new THREE.Group(); ring.rotation.set(1.15, 0, 0.18); g.add(ring);
+      ring.add(new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.012, 8, 200), bone({ roughness: 0.4 })));
+      const beads = [];
+      for (let i = 0; i < 8; i++) {
+        const a = i / 8 * Math.PI * 2, b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 28, 20), bone({ bumpMap: PEB, bumpScale: 1, emissive: COL.clone(), emissiveIntensity: 0 }));
+        b.position.set(Math.cos(a) * 2, Math.sin(a) * 2, 0); ring.add(b); beads.push(b);
+      }
+      g.userData.beads = beads;
+      return [g, (tt) => { star.rotation.set(tt * 0.3, tt * 0.45, 0); shell.rotation.set(-tt * 0.12, -tt * 0.2, 0); ring.rotation.z = 0.18 + tt * 0.08; }, [0.25, -1.05], 1, [0, 0, 0]];
+    }
+  };
+
+  function build(kind, color) {
+    COL = new THREE.Color(color);
+    lights.rim.color.copy(COL); lights.low.color.copy(COL);
+    if (root) { scene.remove(root); root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+    const [g, tk, pos, scale, tilt] = (B[kind] || B.atom)();
+    const tiltG = new THREE.Group(); tiltG.rotation.set(tilt[0], tilt[1], tilt[2]); tiltG.add(g);
+    root = new THREE.Group(); root.position.set(pos[0], pos[1], 0); root.scale.setScalar(scale); root.add(tiltG);
+    scene.add(root);
+    tick = tk; drag.ry = 0; drag.rx = 0; drag.vy = 0;
+  }
+  function show(cv, kind, color, sig) {
+    want = { cv: cv, kind: kind, color: color, sig: sig };
+    active = true;
+    load().then((ok) => {
+      if (!ok || !want || want.cv !== cv) return;
+      if (!renderer && !init(cv)) return;
+      if (shown !== want.sig) { build(want.kind, want.color); shown = want.sig; t = 0; }
+    });
+  }
+  function leave() { active = false; want = null; }
+  return { show: show, leave: leave };
+})();
 
 function scrollToId(id) {
   const el = document.getElementById(id);
@@ -2718,34 +3168,92 @@ function viewTopic(id) {
         ready() ? h('div', { style: 'margin-top:24px' }, emptyBox('Такой темы больше нет', 'Возможно, она удалена.', h('button', { class: 'btn', onclick: () => go('map') }, 'Открыть карту'))) : null));
   }
   if (t.kind === 'exam') return viewExamPage(t);
-  const s = stats(id);
-  const steps = themeSteps(t), stepsDone = steps.filter((x) => x.done).length;
-  const quick = [
-    ['m-defs', String(s.def), '#FF6B7D', 'Определения', 'дословно'],
-    ['m-notes', String(s.note), 'var(--acc2)', 'Конспект', 'главное по теме'],
-    ['m-media', String(s.breakdown + s.video), 'var(--acc2)', 'Разборы', 'и видео'],
-    ['m-hw', String(s.hwOpen), 'var(--acc2)', 'Домашка', s.hwOpen ? 'не сделано' : s.hw ? 'всё сделано' : 'пока пусто']
-  ];
-  const ord = (el, n) => { if (el && el.style) el.style.order = n; return el; };
-  return h('div', { class: 'page' },
-    hero({
-      back: 'section-' + t.section, label: SEC[t.section].name + (t.example ? ' · пример' : ''), title: t.title, about: t.about,
-      progress: { done: stepsDone, total: steps.length, label: stepsDone === steps.length ? 'тема пройдена' : 'шагов пройдено: ' + stepsDone + ' из ' + steps.length },
-      right: h('button', { class: 'btn line small', onclick: () => { S.ui.routeMode = 'z'; render(); scrollToId('sec-route'); } }, 'Итоги и проверка'),
-      action: h('button', { class: 'btn', style: 'margin-top:10px;min-width:170px', onclick: () => scrollToId('sec-route') }, 'Продолжить')
-    }),
-    h('div', { class: 'wrap' },
-      h('nav', { class: 'strip', 'aria-label': 'Блоки темы' }, quick.map((q) => h('button', { onclick: () => scrollToId(q[0]) },
-        h('i', { 'aria-hidden': 'true', style: 'color:' + q[2] }, q[1]),
-        h('span', { class: 'grow' }, h('b', null, q[3]), h('small', null, q[4]))))),
-      h('div', { class: 'tgrid' },
-        h('div', { class: 'tcol tmain' }, ord(topicNotes(t), 3), ord(topicMedia(t), 4), ord(topicHomework(t), 5), ord(topicQuestions(t), 6)),
-        h('div', { class: 'tcol tside' }, ord(topicRoute(t), 1), ord(topicDefs(t), 2), ord(topicLinks(t), 7))),
-      h('div', { class: 'block row', style: 'flex-direction:row;justify-content:space-between' },
+  const sum = S.ui.routeMode === 'z';
+  return h('div', { class: 'page tpage' },
+    h('div', { class: 'wrap tcolumn' },
+      topicTop(t),
+      topicStage(t),
+      topicGlass(t),
+      statusBanner(),
+      sum ? topicSummary(t) : topicRoute(t),
+      sum ? null : topicQuestions(t),
+      sum ? null : topicLinks(t),
+      h('div', { class: 'tfoot' },
         h('button', { class: 'btn line', onclick: () => openTopicForm(t) }, 'Изменить тему'),
         armed('Удалить тему', 'Удалить вместе с записями?', 'btn danger', async () => {
           if (await deleteTopic(id)) go('section-' + t.section);
         }))));
+}
+function topicTop(t) {
+  return h('div', { class: 'ttop' },
+    h('button', { class: 'round', 'aria-label': 'Назад к разделу «' + SEC[t.section].name + '»', onclick: () => go('section-' + t.section) }, art(ICON.back)),
+    segmented([['t', 'Тема'], ['z', 'Итоги']], S.ui.routeMode, (v) => { S.ui.routeMode = v; render(); }, 'Что показать'),
+    h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(t.section); go('map'); } }, 'На карте'));
+}
+function topicStage(t) {
+  let st = S.stage;
+  if (!st) {
+    const cv = h('canvas', { 'aria-hidden': 'true' }), kick = h('p'), title = h('h1', { class: 'hero-title' });
+    st = S.stage = { el: h('section', { class: 'tstage' }, cv, h('div', { class: 'ttl' }, kick, title)), cv: cv, kick: kick, title: title };
+  }
+  const kind = stageKind(t);
+  st.el.dataset.title = t.title;
+  st.el.dataset.back = t.kind === 'exam' ? 'map' : 'section-' + t.section;
+  st.el.setAttribute('aria-label', 'Обложка: ' + t.title);
+  st.kick.textContent = (t.kind === 'exam' ? exWord(t) + ', ' + SEC[t.section].name.toLowerCase() : SEC[t.section].name) + ', ' + (t.sem || 1) + ' семестр';
+  if (st.title.textContent !== t.title) { st.title.textContent = t.title; st.title.style.fontSize = ''; }
+  requestAnimationFrame(() => { if (st.el.isConnected) { fitStageTitle(st); Stage3D.show(st.cv, kind, SEC[t.section].color, t.id + ':' + kind); } });
+  if (document.fonts && !st.fontWait) { st.fontWait = true; document.fonts.ready.then(() => { if (st.el.isConnected) fitStageTitle(st); }); document.fonts.addEventListener('loadingdone', () => { if (st.el.isConnected) fitStageTitle(st); }); }
+  return st.el;
+}
+let fitCtx = null;
+function fitStageTitle(st) {
+  const box = st.title.parentElement.clientWidth;
+  if (!box) return;
+  const fam = getComputedStyle(st.title).fontFamily, words = st.title.textContent.toUpperCase().split(/\s+/);
+  fitCtx = fitCtx || document.createElement('canvas').getContext('2d');
+  const lines = Math.max(1, words.length);
+  let size = Math.min(lines > 3 ? 84 : 120, box * 0.36);
+  for (; size > 34; size -= 2) {
+    fitCtx.font = '800 ' + size + 'px ' + fam;
+    if (Math.max.apply(null, words.map((w) => fitCtx.measureText(w).width)) <= box) break;
+  }
+  st.title.style.fontSize = size + 'px';
+  const maxH = st.el.clientHeight * 0.45;
+  while (maxH && st.title.offsetHeight > maxH && size > 30) { size -= 2; st.title.style.fontSize = size + 'px'; }
+}
+window.addEventListener('resize', () => { if (S.stage && S.stage.el.isConnected) fitStageTitle(S.stage); });
+
+function topicGlass(t) {
+  const steps = themeSteps(t), done = steps.filter((x) => x.done).length, now = steps.findIndex((x) => !x.done);
+  const eq = examQsFor(t.id), defs = itemsOf(t.id, 'def');
+  const byEx = new Map();
+  eq.forEach((e) => { if (!byEx.has(e.x.id)) byEx.set(e.x.id, { x: e.x, n: 0 }); byEx.get(e.x.id).n++; });
+  const exs = Array.from(byEx.values()).sort((a, b) => {
+    const da = daysTo(a.x.date), db = daysTo(b.x.date);
+    const ka = da === null || da < 0 ? 1e6 : da, kb = db === null || db < 0 ? 1e6 : db;
+    return ka - kb;
+  });
+  const ex = exs[0];
+  const total = defs.length + eq.length, known = defs.filter((d) => d.learned === true).length + eq.filter((e) => e.q.learned === true).length;
+  let chip = null;
+  if (ex) {
+    const d = daysTo(ex.x.date);
+    chip = d === null ? plural(ex.n, 'вопрос', 'вопроса', 'вопросов') + ' по теме' : d < 0 ? 'дата прошла' : d === 0 ? 'сегодня' : d === 1 ? 'завтра' : 'через ' + plural(d, 'день', 'дня', 'дней');
+  }
+  return h('div', { class: 'tglass' },
+    ex ? h('a', { class: 'tg-ex', href: '#topic-' + ex.x.id }, h('span', null, h('small', null, exWord(ex.x)), h('b', null, ex.x.title)), h('span', { class: 'tg-chip' }, chip))
+      : h('div', { class: 'tg-ex' }, h('span', null, h('small', null, SEC[t.section].name), h('b', null, t.about || 'Экзамена по этой теме пока нет'))),
+    ex && t.about ? h('p', { class: 'tg-about' }, t.about) : null,
+    h('div', { class: 'tg-pips', 'aria-hidden': 'true' }, steps.map((x) => h('i', { class: x.done ? 'done' : '' }))),
+    h('div', { class: 'tg-facts' },
+      h('span', null, 'Пройдено ', h('b', null, done + ' из ' + steps.length)),
+      total ? h('span', null, 'Выучено ', h('b', null, known + ' из ' + total)) : null),
+    h('div', { class: 'tg-acts' },
+      h('button', { class: 'btn line', onclick: () => { S.ui.routeMode = 'z'; render(); scrollToId('sec-check'); } }, 'Проверить тему'),
+      now >= 0
+        ? h('button', { class: 'btn', onclick: () => { if (S.ui.routeMode !== 't') { S.ui.routeMode = 't'; render(); } scrollToId('st-' + STEPS[now].key); } }, 'Дальше: ' + steps[now].title.toLowerCase())
+        : h('button', { class: 'btn', onclick: () => { S.ui.routeMode = 'z'; render(); } }, 'Тема пройдена')));
 }
 
 function themeSteps(t) {
@@ -2777,13 +3285,13 @@ function examQsFor(tid) {
   examList().forEach((x) => examQs(x).forEach((q) => { if (Array.isArray(q.topics) && q.topics.indexOf(tid) >= 0) out.push({ x: x, q: q }); }));
   return out;
 }
-function defAnswer(d) {
+function defAnswer(d, sec) {
   const w = str(d.text).trim(), s = str(d.sym).trim();
-  return w && s ? w + '\n\nСимволами:\n' + s : w || s;
+  return w && s ? w + '\n\n' + (sec === 'phys' ? 'Формулой:' : 'Символами:') + '\n' + s : w || s;
 }
 function topicPool(t) {
   const pool = [];
-  itemsOf(t.id, 'def').filter((d) => str(d.text).trim() || str(d.sym).trim()).forEach((d) => pool.push({ tid: t.id, id: d.id, label: '! Определение дословно' + (d.red ? ' · выделено красным' : ''), prompt: str(d.term) || 'Определение', answer: defAnswer(d), hint: str(d.sym).trim() ? 'Можно ответить словами или символами.' : '', learned: d.learned === true }));
+  itemsOf(t.id, 'def').filter((d) => str(d.text).trim() || str(d.sym).trim()).forEach((d) => pool.push({ tid: t.id, id: d.id, label: (byTeacher(t) ? 'Определение дословно' : 'Определение') + (d.red ? ' · выделено красным' : ''), prompt: str(d.term) || 'Определение', answer: defAnswer(d, t.section), hint: str(d.sym).trim() && byTeacher(t) ? 'Можно ответить словами или символами.' : '', learned: d.learned === true }));
   examQsFor(t.id).forEach((e) => pool.push({ tid: e.x.id, id: e.q.id, label: 'Вопрос: ' + exWord(e.x).toLowerCase() + (e.q.n ? ' №' + e.q.n : '') + (e.q.lvl === '45' ? ' · на 4–5' : ''), prompt: str(e.q.text), answer: str(e.q.answer), art: e.q.art, hint: str(e.q.answer) ? '' : 'Ответ ищи в «Главном» и в конспекте этой темы.', learned: e.q.learned === true }));
   itemsOf(t.id, 'question').forEach((q) => pool.push({ tid: t.id, id: q.id, label: 'Вопрос по теме', prompt: str(q.text), answer: str(q.answer), learned: q.learned === true }));
   return pool;
@@ -2829,76 +3337,63 @@ function quizBox(key, pool, empty) {
 }
 function topicSummary(t) {
   const main = mainNote(t.id);
-  return h('div', { class: 'col', style: 'gap:18px' },
+  return h('section', { class: 'tsum', id: 'sec-route' },
+    h('h2', { class: 'th2' }, 'Итоги темы'),
     h('div', { class: 'sumcard' },
-      h('h3', null, 'Итоги темы'),
       main ? h('div', { class: 'nbody' }, noteBody(main))
         : h('p', { class: 'sub' }, (t.about ? t.about + ' ' : '') + 'Добавь в конспект запись с названием «Главное», и она появится здесь как итог темы.')),
-    h('div', null, h('h3', { class: 'qh' }, 'Проверка знаний'),
-      topicCheck(t)));
+    h('div', { class: 'col', id: 'sec-check' }, h('h2', { class: 'th2' }, 'Проверка знаний'), topicCheck(t)));
 }
-function routeDrawing(shown, now, from) {
-  const n = shown.length, height = (n - 1) * 90 + 92;
-  const px = (i) => ((i + from) % 2 ? 96 : 38), py = (i) => 45 + i * 90;
-  const line = (a, b) => 'M' + px(a) + ' ' + py(a) + ' L' + px(b) + ' ' + py(b);
-  let base = 'M' + px(0) + ' ' + py(0);
-  for (let i = 1; i < n; i++) base += ' L' + px(i) + ' ' + py(i);
-  let lit = '';
-  for (let i = 0; i < n - 1; i++) {
-    if (!shown[i].done) continue;
-    const d = line(i, i + 1);
-    lit += '<path d="' + d + '" stroke="#FF8A0A" stroke-width="18" opacity="0.35"/><path d="' + d + '" stroke="#FFC21A" stroke-width="8"/><path d="' + d + '" stroke="#FFF6C8" stroke-width="3"/><path class="spark" d="' + d + '" stroke="#FFFFFF" stroke-width="5"/>';
-  }
-  const area = h('div', { class: 'route-area', style: 'height:' + height + 'px' },
-    art('<svg aria-hidden="true" width="140" height="' + height + '" viewBox="0 0 140 ' + height + '"><g fill="none" stroke-linecap="round" stroke-linejoin="round">' + (n > 1 ? '<path d="' + base + '" stroke="#8A5A2B" stroke-width="3" stroke-dasharray="4 9"/>' : '') + lit + '</g></svg>'));
-  shown.forEach((st, i) => {
-    const num = i + from, state = st.done ? ' done' : num === now ? ' now' : '';
-    area.appendChild(h('button', { class: 'dotbtn' + state, style: 'left:' + (px(i) - 22) + 'px;top:' + (py(i) - 22) + 'px', 'aria-pressed': String(st.done), 'aria-label': st.title + ': отметить пройденным или снять отметку', onclick: st.toggle }, h('i', null, st.done ? '✓' : String(num + 1))));
-    area.appendChild(h('button', { class: 'stepbtn' + state, style: 'top:' + (8 + i * 90) + 'px', onclick: st.open },
-      h('b', null, h('span', null, st.title), st.tag ? h('span', { class: 'tag' }, '! дословно') : null),
-      h('small', null, st.sub)));
-  });
-  return area;
-}
+const STEP_HINT = { notes: 'Главное по теме и записи с пар', video: 'Ролики с YouTube по теме', breakdown: 'Разбор задачи из домашки или с пары', hw: 'Быстрая запись. Срок и условие можно добавить потом.', check: 'Определения, вопросы экзаменов и твои вопросы' };
 function topicRoute(t) {
-  const sum = S.ui.routeMode === 'z';
-  let box;
-  if (sum) box = topicSummary(t);
-  else {
-    const steps = themeSteps(t);
-    const done = steps.filter((x) => x.done).length;
-    const now = steps.findIndex((x) => !x.done);
-    box = h('div', { class: 'route' },
-      h('p', { class: 'progress', 'aria-live': 'polite' }, done === steps.length ? 'Тема пройдена' : 'Пройдено шагов: ' + done + ' из ' + steps.length),
-      routeDrawing(steps, now, 0),
-      now >= 0
-        ? h('button', { class: 'btn yellow', onclick: steps[now].toggle }, 'Готово: ' + steps[now].title)
-        : armed('Пройти тему заново', 'Снять все отметки?', 'btn yellow', () => updateTopic(t.id, { steps: { notes: false, video: false, breakdown: false, hw: false, check: false } })),
-      h('p', { class: 'hint' }, 'Кружок ставит или снимает отметку, карточка открывает материал.'));
-  }
-  return h('section', { class: 'block', id: 'sec-route' },
-    h('h2', { class: 'h2' }, sum ? 'ИТОГИ' : 'МАРШРУТ'),
-    segmented([['t', 'По теме'], ['z', 'Итоги и проверка']], S.ui.routeMode, (v) => { S.ui.routeMode = v; render(); }, 'Что показать'),
-    box);
+  const steps = themeSteps(t), now = steps.findIndex((x) => !x.done);
+  let last = -1;
+  steps.forEach((x, i) => { if (x.done) last = i; });
+  const body = {
+    notes: () => [topicNotes(t), topicDefs(t)],
+    video: () => mediaList(t, 'video'),
+    breakdown: () => mediaList(t, 'breakdown'),
+    hw: () => topicHomework(t),
+    check: () => h('div', { class: 'col', id: 'sec-check' }, topicCheck(t))
+  };
+  const lit = h('span', { class: 'rt-lit', 'aria-hidden': 'true' });
+  const box = h('section', { class: 'troute', id: 'sec-route', 'aria-label': 'Маршрут темы' }, lit,
+    steps.map((st, i) => {
+      const key = STEPS[i].key, empty = st.sub === 'пока пусто';
+      return h('section', { class: 'stop' + (st.done ? ' done' : i === now ? ' now' : '') + (empty && !st.done ? ' blank' : ''), id: 'st-' + key },
+        h('button', { class: 'mark', 'aria-pressed': String(st.done), 'aria-label': st.title + ': отметить пройденным или снять отметку', onclick: st.toggle }, h('i', null, st.done ? '✓' : String(i + 1))),
+        h('div', null, h('h2', { class: 'th2' }, st.title), h('p', { class: 'state' }, empty || key === 'check' ? STEP_HINT[key] : st.sub)),
+        body[key]());
+    }));
+  const fit = () => {
+    const stops = box.querySelectorAll(':scope > .stop');
+    if (!stops.length) return;
+    const tgt = stops[Math.min(last + 1, stops.length - 1)];
+    lit.style.height = last < 0 ? '0px' : Math.max(0, tgt.offsetTop - 12) + 'px';
+  };
+  requestAnimationFrame(fit);
+  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(box);
+  return box;
 }
 
+const byTeacher = (t) => t.section !== 'phys';
 function topicDefs(t) {
   const defs = itemsOf(t.id, 'def');
-  return h('section', { class: 'block' },
-    h('div', null, h('h2', { class: 'h2' }, 'МАТЕРИАЛЫ'), h('p', { class: 'sub' }, 'Всё по теме в одном месте')),
+  const teacher = byTeacher(t);
+  return h('div', { class: 'tdefs' },
     h('div', { class: 'defs', id: 'm-defs' },
-      h('span', { class: 'stamp' }, '! УЧИТЬ ДОСЛОВНО'),
-      h('h3', null, 'Определения преподавателя'),
-      h('p', { class: 'hand' }, 'только его словами, не из интернета'),
+      h('header', { class: 'defs-head' },
+        h('h3', null, teacher ? 'Определения преподавателя' : 'Определения'),
+        h('p', { class: 'sub' }, teacher ? (t.section === 'math' ? 'Учить дословно. Выделенное красным и символьные записи обязательно, символами можно отвечать.' : 'Учить дословно, его словами') : 'Записывай так, как тебе удобно запомнить')),
       defs.map((d) => {
         const hidden = !!S.ui.shown['h:' + d.id], words = str(d.text).trim(), sym = str(d.sym).trim(), text = words || sym, learned = d.learned === true;
         return h('div', { class: 'def' + (d.red ? ' red' : ''), 'data-k': 'd:' + d.id },
           h('b', null, str(d.term)),
           d.red ? h('span', { class: 'redtag' }, 'выделено красным в тетради') : null,
-          !text ? h('p', { class: 'def-text none' }, 'Ещё не записано. Нажми «Изменить» и впиши слова преподавателя.')
+          !text ? h('p', { class: 'def-text none' }, teacher ? 'Ещё не записано. Нажми «Изменить» и впиши слова преподавателя.' : 'Ещё не записано. Нажми «Изменить» и впиши определение.')
             : hidden ? h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i'))
             : [words ? h('p', { class: 'def-text pre' }, h('mark', null, inlineText(words))) : null,
-               sym ? h('div', { class: 'def-sym' }, h('span', null, 'Символами:'), h('p', { class: 'def-text pre' }, h('mark', null, inlineText(sym)))) : null],
+               sym ? h('div', { class: 'def-sym' }, h('span', null, teacher ? 'Символами:' : 'Формулой:'), h('p', { class: 'def-text pre' }, h('mark', null, inlineText(sym)))) : null],
           str(d.source) ? h('span', { class: 'meta' }, 'Откуда: ' + str(d.source)) : null,
           hidden ? null : thumbs(photoIds(d)),
           h('div', { class: 'row' },
@@ -2907,8 +3402,7 @@ function topicDefs(t) {
             h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'def', d.id) }, 'Изменить')),
           text ? repNote(d) : null);
       }),
-      h('button', { class: 'btn wide', onclick: () => openItemForm(t.id, 'def') }, '+ Определение'),
-      h('p', { class: 'meta' }, 'Сюда попадает только то, что нужно учить по твоим правилам: выделенное красным в тетради и символьные записи. Остальное добавляешь сам.')));
+      h('button', { class: 'btn line wide', onclick: () => openItemForm(t.id, 'def') }, '+ Определение')));
 }
 
 const FIG_RE = /\[\[(fig|art) ([A-Za-z0-9_-]{1,60})(?: *\| *(.*?))?\]\](?!\])/g;
@@ -3008,8 +3502,7 @@ function noteBody(n) {
 }
 function topicNotes(t) {
   const notes = itemsOf(t.id, 'note');
-  return h('section', { class: 'block', id: 'm-notes' },
-    h('h2', { class: 'h2' }, 'КОНСПЕКТ'),
+  return h('div', { class: 'col tnotes', id: 'm-notes' },
     notes.map((n) => {
       const text = str(n.text), open = !!S.ui.open[n.id];
       const long = text.length > 320 || text.split('\n').length > 6 || text.indexOf('[[') >= 0;
@@ -3025,33 +3518,24 @@ function topicNotes(t) {
           } }, open ? 'Свернуть' : 'Читать целиком') : null,
           h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'note', n.id) }, 'Изменить')));
     }),
-    h('button', { class: 'btn', onclick: () => openItemForm(t.id, 'note') }, '+ Конспект'));
+    h('button', { class: 'btn wide', onclick: () => openItemForm(t.id, 'note') }, '+ Конспект'));
 }
 
-function topicMedia(t) {
-  const cards = itemsOf(t.id).filter((x) => x.kind === 'breakdown' || x.kind === 'video');
-  const track = h('div', { class: 'track' }, cards.map((c) => {
-    const video = c.kind === 'video', url = safeUrl(c.url);
-    const inner = [
-      video ? h('span', { class: 'play', 'aria-hidden': 'true' }, art(ICON.play)) : h('span'),
-      h('span', null, h('b', null, str(c.title)), h('small', null, video ? (str(c.comment) || (url ? new URL(url).hostname : 'ссылка не добавлена')) : (str(c.task) || str(c.text))))
-    ];
-    const open = video && url
-      ? h('a', { class: 'open', href: url, target: '_blank', rel: 'noopener noreferrer' }, inner)
-      : h('button', { class: 'open', onclick: () => (video ? openItemForm(t.id, 'video', c.id) : openReader(t.id, c.id)) }, inner);
-    return h('div', { class: 'mcard' },
-      h('em', { class: video ? 'video' : '' }, video ? 'Видео' : 'Разбор'),
-      open,
-      h('button', { class: 'edit', onclick: () => openItemForm(t.id, c.kind, c.id) }, 'Изменить'));
-  }));
-  const slide = (dir) => track.scrollBy({ left: dir * 188, behavior: 'smooth' });
-  return h('section', { class: 'media', id: 'm-media' },
-    h('div', null, h('h2', { class: 'h2' }, 'РАЗБОРЫ', h('br'), 'И ВИДЕО'), h('p', { style: 'font-weight:500;font-size:14px;margin-top:6px' }, 'Примеры из домашки и ролики с YouTube')),
-    cards.length ? track : h('p', { style: 'font-weight:600' }, 'Пока пусто. Добавь разбор задания или ссылку на ролик.'),
-    cards.length > 1 ? h('div', { class: 'arrows' }, h('button', { 'aria-label': 'Назад по карточкам', onclick: () => slide(-1) }, '‹'), h('button', { 'aria-label': 'Вперёд по карточкам', onclick: () => slide(1) }, '›')) : null,
-    h('div', { class: 'row' },
-      h('button', { class: 'btn light grow', onclick: () => openItemForm(t.id, 'breakdown') }, '+ Разбор'),
-      h('button', { class: 'btn grow', onclick: () => openItemForm(t.id, 'video') }, '+ Видео')));
+function mediaList(t, kind) {
+  const video = kind === 'video', cards = itemsOf(t.id, kind);
+  return h('div', { class: 'col tmedia', id: video ? 'm-media' : 'm-break' },
+    cards.map((c) => {
+      const url = safeUrl(c.url);
+      const inner = [
+        h('span', { class: 'play', 'aria-hidden': 'true' }, video ? art(ICON.play) : '№'),
+        h('span', { class: 'grow' }, h('b', null, str(c.title)), h('small', null, video ? (str(c.comment) || (url ? new URL(url).hostname : 'ссылка не добавлена')) : (str(c.task) || str(c.text))))
+      ];
+      const open = video && url
+        ? h('a', { class: 'open', href: url, target: '_blank', rel: 'noopener noreferrer' }, inner)
+        : h('button', { class: 'open', onclick: () => (video ? openItemForm(t.id, 'video', c.id) : openReader(t.id, c.id)) }, inner);
+      return h('div', { class: 'mcard' }, open, h('button', { class: 'linkbtn edit', onclick: () => openItemForm(t.id, c.kind, c.id) }, 'Изменить'));
+    }),
+    h('div', null, h('button', { class: 'btn line small', onclick: () => openItemForm(t.id, kind) }, video ? '+ Видео' : '+ Разбор')));
 }
 
 function today() {
@@ -3083,15 +3567,14 @@ function topicHomework(t) {
     if (openAfter) openItemForm(t.id, 'hw', iid);
   };
   const list = itemsOf(t.id, 'hw').sort((a, b) => (a.done === true) - (b.done === true) || (str(a.due) || '9999').localeCompare(str(b.due) || '9999') || byAge(a, b));
-  return h('section', { class: 'block', id: 'm-hw' },
+  return h('div', { class: 'col thw', id: 'm-hw' },
     h('button', { class: 'hw-photo', disabled: !S.assets, onclick: () => file.click() },
-      art('<svg aria-hidden="true" width="200" height="166" viewBox="160 0 200 176"><g fill="#FF7A0A"><circle cx="270" cy="70" r="26"/><circle cx="304" cy="48" r="9"/><circle cx="236" cy="98" r="7"/><circle cx="312" cy="92" r="5"/><circle cx="244" cy="40" r="4"/><path d="M262 90 q-4 36 2 58 q6 8 9 -2 q-4 -26 1 -52 Z"/></g><path d="M178 56 C218 18 206 92 256 60 C288 44 284 84 320 64" fill="none" stroke="#FFD23B" stroke-width="4" stroke-linecap="round"/></svg>'),
-      h('span', null, !S.assets ? 'ФОТО ЗДЕСЬ СЕЙЧАС НЕДОСТУПНЫ' : draft.busy ? 'ЗАГРУЖАЮ ФОТО…' : ['СФОТКАЙ РЕШЕНИЕ', h('br'), 'И ПРИКРЕПИ СЮДА'])),
+      h('span', { class: 'play', 'aria-hidden': 'true' }, '+'),
+      h('span', null, !S.assets ? 'Фото здесь сейчас недоступны' : draft.busy ? 'Загружаю фото…' : 'Сфоткай решение и прикрепи сюда')),
     file,
     draft.photos.length ? h('div', { class: 'thumbs' }, draft.photos.map((pid) => h('div', { class: 'thumb' },
       h('button', { 'aria-label': 'Открыть фото', onclick: () => openPhoto(photoUrl(pid)) }, h('img', { src: photoUrl(pid), alt: 'Фото решения' })),
       h('button', { class: 'x', 'aria-label': 'Убрать фото', onclick: () => { draft.photos = draft.photos.filter((x) => x !== pid); dropPhotos([pid]); render(); } }, '×')))) : null,
-    h('div', null, h('h2', { class: 'h2' }, 'ДОМАШКА'), h('p', { class: 'sub' }, 'Быстрая запись. Срок и условие можно добавить потом.')),
     h('label', { class: 'line-field' }, 'Номер задания', h('input', { id: 'hw-title', type: 'text', maxlength: 200, value: draft.title, oninput: keep('title') })),
     h('label', { class: 'line-field' }, 'Что осталось непонятным', h('input', { id: 'hw-unclear', type: 'text', maxlength: 1000, value: draft.unclear, oninput: keep('unclear') })),
     h('div', { class: 'row', style: 'justify-content:flex-end' },
@@ -3112,8 +3595,8 @@ function topicHomework(t) {
 }
 
 function topicQuestions(t) {
-  return h('section', { class: 'block', id: 'm-q' },
-    h('div', null, h('h2', { class: 'h2' }, 'ВОПРОСЫ'), h('p', { class: 'sub' }, 'Свои вопросы по теме')),
+  return h('section', { class: 'tblock', id: 'm-q' },
+    h('div', null, h('h2', { class: 'th2' }, 'Вопросы'), h('p', { class: 'sub' }, 'Свои вопросы по теме. Они попадают в проверку.')),
     itemsOf(t.id, 'question').map((q) => { const row = questionRow(t.id, q); row.id = 'q-' + q.id; return row; }),
     h('div', { class: 'row' },
       h('button', { class: 'btn grow', onclick: () => openItemForm(t.id, 'question') }, '+ Вопрос'),
@@ -3121,15 +3604,15 @@ function topicQuestions(t) {
 }
 function topicLinks(t) {
   const links = linksOf(t.id);
-  return h('section', { class: 'block', id: 'm-links' },
-    h('h2', { class: 'h2 small' }, 'СВЯЗАННЫЕ ТЕМЫ'),
-    links.length ? null : h('p', { class: 'sub' }, 'Свяжи эту тему с другой, из любого раздела, и на карте между ними появится линия.'),
-    links.map((l) => {
+  return h('section', { class: 'tblock', id: 'm-links' },
+    h('h2', { class: 'th2' }, 'Связанные темы'),
+    links.length ? h('div', { class: 'tlinks' }, links.map((l) => {
       const o = S.topics.get(l.id);
       return h('div', { class: 'link-row' },
-        h('a', { href: '#topic-' + o.id, style: '--c:' + SEC[o.section].color }, h('b', null, o.title), h('small', null, SEC[o.section].name + (l.why ? ' · ' + l.why : ''))),
-        armed('×', 'Убрать?', 'btn line small', () => removeLink(t.id, o.id)));
-    }),
+        h('a', { href: '#topic-' + o.id, style: '--c:' + SEC[o.section].color },
+          h('span', { class: 'grow' }, h('b', null, o.title), (o.section !== t.section || l.why) ? h('small', null, (o.section !== t.section ? SEC[o.section].name + (l.why ? ' · ' : '') : '') + str(l.why)) : null)),
+        armed('×', 'Убрать?', 'lk-x', () => removeLink(t.id, o.id)));
+    })) : h('p', { class: 'sub' }, 'Свяжи эту тему с другой, из любого раздела, и на карте между ними появится линия.'),
     h('div', { class: 'row' },
       h('button', { class: 'btn grow', onclick: () => openLinkForm(t.id) }, '+ Связать с темой'),
       h('button', { class: 'btn line', onclick: () => { MapView.focusZone(t.section); go('map'); } }, 'На карте')));
@@ -3358,8 +3841,8 @@ function repCardOf(k) {
   if (!tp || !it) return null;
   if (it.kind === 'def') {
     return { it: it, label: SEC[tp.section].name + ' · ' + tp.title + (it.red ? ' · выделено красным' : ''), prompt: str(it.term) || 'Определение',
-      body: h('div', { class: 'col', style: 'gap:8px' }, h('p', { class: 'def-text pre' }, inlineText(defAnswer(it))), thumbs(photoIds(it))),
-      hint: str(it.sym).trim() ? 'Можно ответить словами или символами.' : 'Определение дословно: скажи слово в слово.' };
+      body: h('div', { class: 'col', style: 'gap:8px' }, h('p', { class: 'def-text pre' }, inlineText(defAnswer(it, tp.section))), thumbs(photoIds(it))),
+      hint: !byTeacher(tp) ? 'Скажи определение своими словами.' : str(it.sym).trim() ? 'Можно ответить словами или символами.' : 'Определение дословно: скажи слово в слово.' };
   }
   const ts = qTopics(it);
   return { it: it, label: exWord(tp) + ' · ' + SEC[tp.section].name + (it.n ? ' · вопрос №' + it.n : '') + (it.lvl === '45' ? ' · на 4–5' : ''), prompt: str(it.text),
@@ -3464,7 +3947,7 @@ function tkLine(k) {
   const it = itemOf(k.tid, k.id);
   if (!it) return null;
   return it.kind === 'def'
-    ? { text: str(it.term) || 'Определение', sub: 'определение дословно', it: it, answer: defAnswer(it) }
+    ? { text: str(it.term) || 'Определение', sub: S.topics.get(k.tid) && !byTeacher(S.topics.get(k.tid)) ? 'определение' : 'определение дословно', it: it, answer: defAnswer(it, S.topics.get(k.tid) && S.topics.get(k.tid).section) }
     : { text: str(it.text), sub: it.lvl === '45' ? 'вопрос на 4–5' : 'вопрос' + (it.n ? ' №' + it.n : ''), it: it, answer: str(it.answer), art: it.art, hard: it.lvl === '45' };
 }
 function tkGrade(lines, marks) {
@@ -3591,7 +4074,7 @@ function topicCheck(t) {
   const modes = qModesFor(t);
   const key = S.ui.qmode[t.id] && modes.some((m) => m[0] === S.ui.qmode[t.id]) ? S.ui.qmode[t.id] : 'cards';
   const box = key === 'pairs' ? pairsBox(t) : key === 'cloze' ? clozeBox(t) : key === 'sym' ? symBox(t)
-    : quizBox('t:' + t.id, topicPool(t), emptyBox('Проверять пока нечего', 'Сюда попадут определения из блока «Учить дословно», вопросы к экзамену по этой теме и твои вопросы.'));
+    : quizBox('t:' + t.id, topicPool(t), emptyBox('Проверять пока нечего', 'Сюда попадут определения, вопросы к экзамену по этой теме и твои вопросы.'));
   return [modes.length > 1 ? h('div', { class: 'qmodes' }, segmented(modes, key, (v) => { S.ui.qmode[t.id] = v; render(); }, 'Вид проверки', 'wrapseg')) : null, box];
 }
 function pairsBox(t) {

@@ -13,34 +13,97 @@ function viewTopic(id) {
         ready() ? h('div', { style: 'margin-top:24px' }, emptyBox('Такой темы больше нет', 'Возможно, она удалена.', h('button', { class: 'btn', onclick: () => go('map') }, 'Открыть карту'))) : null));
   }
   if (t.kind === 'exam') return viewExamPage(t);
-  const s = stats(id);
-  const steps = themeSteps(t), stepsDone = steps.filter((x) => x.done).length;
-  const quick = [
-    ['m-defs', String(s.def), '#FF6B7D', 'Определения', 'дословно'],
-    ['m-notes', String(s.note), 'var(--acc2)', 'Конспект', 'главное по теме'],
-    ['m-media', String(s.breakdown + s.video), 'var(--acc2)', 'Разборы', 'и видео'],
-    ['m-hw', String(s.hwOpen), 'var(--acc2)', 'Домашка', s.hwOpen ? 'не сделано' : s.hw ? 'всё сделано' : 'пока пусто']
-  ];
-  const ord = (el, n) => { if (el && el.style) el.style.order = n; return el; };
-  return h('div', { class: 'page' },
-    hero({
-      back: 'section-' + t.section, label: SEC[t.section].name + (t.example ? ' · пример' : ''), title: t.title, about: t.about,
-      progress: { done: stepsDone, total: steps.length, label: stepsDone === steps.length ? 'тема пройдена' : 'шагов пройдено: ' + stepsDone + ' из ' + steps.length },
-      right: h('button', { class: 'btn line small', onclick: () => { S.ui.routeMode = 'z'; render(); scrollToId('sec-route'); } }, 'Итоги и проверка'),
-      action: h('button', { class: 'btn', style: 'margin-top:10px;min-width:170px', onclick: () => scrollToId('sec-route') }, 'Продолжить')
-    }),
-    h('div', { class: 'wrap' },
-      h('nav', { class: 'strip', 'aria-label': 'Блоки темы' }, quick.map((q) => h('button', { onclick: () => scrollToId(q[0]) },
-        h('i', { 'aria-hidden': 'true', style: 'color:' + q[2] }, q[1]),
-        h('span', { class: 'grow' }, h('b', null, q[3]), h('small', null, q[4]))))),
-      h('div', { class: 'tgrid' },
-        h('div', { class: 'tcol tmain' }, ord(topicNotes(t), 3), ord(topicMedia(t), 4), ord(topicHomework(t), 5), ord(topicQuestions(t), 6)),
-        h('div', { class: 'tcol tside' }, ord(topicRoute(t), 1), ord(topicDefs(t), 2), ord(topicLinks(t), 7))),
-      h('div', { class: 'block row', style: 'flex-direction:row;justify-content:space-between' },
+  const sum = S.ui.routeMode === 'z';
+  return h('div', { class: 'page tpage' },
+    h('div', { class: 'wrap tcolumn' },
+      topicTop(t),
+      topicStage(t),
+      topicGlass(t),
+      statusBanner(),
+      sum ? topicSummary(t) : topicRoute(t),
+      sum ? null : topicQuestions(t),
+      sum ? null : topicLinks(t),
+      h('div', { class: 'tfoot' },
         h('button', { class: 'btn line', onclick: () => openTopicForm(t) }, 'Изменить тему'),
         armed('Удалить тему', 'Удалить вместе с записями?', 'btn danger', async () => {
           if (await deleteTopic(id)) go('section-' + t.section);
         }))));
+}
+/* верх: назад, «Тема / Итоги», карта */
+function topicTop(t) {
+  return h('div', { class: 'ttop' },
+    h('button', { class: 'round', 'aria-label': 'Назад к разделу «' + SEC[t.section].name + '»', onclick: () => go('section-' + t.section) }, art(ICON.back)),
+    segmented([['t', 'Тема'], ['z', 'Итоги']], S.ui.routeMode, (v) => { S.ui.routeMode = v; render(); }, 'Что показать'),
+    h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(t.section); go('map'); } }, 'На карте'));
+}
+/* витрина: огромное название и 3D-модель. Элемент один на весь сайт, чтобы модель не пересоздавалась на каждой перерисовке */
+function topicStage(t) {
+  let st = S.stage;
+  if (!st) {
+    const cv = h('canvas', { 'aria-hidden': 'true' }), kick = h('p'), title = h('h1', { class: 'hero-title' });
+    st = S.stage = { el: h('section', { class: 'tstage' }, cv, h('div', { class: 'ttl' }, kick, title)), cv: cv, kick: kick, title: title };
+  }
+  const kind = stageKind(t);
+  st.el.dataset.title = t.title;
+  st.el.dataset.back = t.kind === 'exam' ? 'map' : 'section-' + t.section;
+  st.el.setAttribute('aria-label', 'Обложка: ' + t.title);
+  st.kick.textContent = (t.kind === 'exam' ? exWord(t) + ', ' + SEC[t.section].name.toLowerCase() : SEC[t.section].name) + ', ' + (t.sem || 1) + ' семестр';
+  if (st.title.textContent !== t.title) { st.title.textContent = t.title; st.title.style.fontSize = ''; }
+  requestAnimationFrame(() => { if (st.el.isConnected) { fitStageTitle(st); Stage3D.show(st.cv, kind, SEC[t.section].color, t.id + ':' + kind); } });
+  if (document.fonts && !st.fontWait) { st.fontWait = true; document.fonts.ready.then(() => { if (st.el.isConnected) fitStageTitle(st); }); document.fonts.addEventListener('loadingdone', () => { if (st.el.isConnected) fitStageTitle(st); }); }
+  return st.el;
+}
+/* название во всю ширину: самое длинное слово должно влезть */
+let fitCtx = null;
+function fitStageTitle(st) {
+  const box = st.title.parentElement.clientWidth;
+  if (!box) return;
+  const fam = getComputedStyle(st.title).fontFamily, words = st.title.textContent.toUpperCase().split(/\s+/);
+  fitCtx = fitCtx || document.createElement('canvas').getContext('2d');
+  const lines = Math.max(1, words.length);
+  let size = Math.min(lines > 3 ? 84 : 120, box * 0.36);
+  for (; size > 34; size -= 2) {
+    fitCtx.font = '800 ' + size + 'px ' + fam;
+    if (Math.max.apply(null, words.map((w) => fitCtx.measureText(w).width)) <= box) break;
+  }
+  st.title.style.fontSize = size + 'px';
+  /* длинное название не должно закрывать модель: не выше 45% витрины */
+  const maxH = st.el.clientHeight * 0.45;
+  while (maxH && st.title.offsetHeight > maxH && size > 30) { size -= 2; st.title.style.fontSize = size + 'px'; }
+}
+window.addEventListener('resize', () => { if (S.stage && S.stage.el.isConnected) fitStageTitle(S.stage); });
+
+/* стеклянная карточка: ближайший экзамен по теме, шаги, сколько выучено */
+function topicGlass(t) {
+  const steps = themeSteps(t), done = steps.filter((x) => x.done).length, now = steps.findIndex((x) => !x.done);
+  const eq = examQsFor(t.id), defs = itemsOf(t.id, 'def');
+  const byEx = new Map();
+  eq.forEach((e) => { if (!byEx.has(e.x.id)) byEx.set(e.x.id, { x: e.x, n: 0 }); byEx.get(e.x.id).n++; });
+  const exs = Array.from(byEx.values()).sort((a, b) => {
+    const da = daysTo(a.x.date), db = daysTo(b.x.date);
+    const ka = da === null || da < 0 ? 1e6 : da, kb = db === null || db < 0 ? 1e6 : db;
+    return ka - kb;
+  });
+  const ex = exs[0];
+  const total = defs.length + eq.length, known = defs.filter((d) => d.learned === true).length + eq.filter((e) => e.q.learned === true).length;
+  let chip = null;
+  if (ex) {
+    const d = daysTo(ex.x.date);
+    chip = d === null ? plural(ex.n, 'вопрос', 'вопроса', 'вопросов') + ' по теме' : d < 0 ? 'дата прошла' : d === 0 ? 'сегодня' : d === 1 ? 'завтра' : 'через ' + plural(d, 'день', 'дня', 'дней');
+  }
+  return h('div', { class: 'tglass' },
+    ex ? h('a', { class: 'tg-ex', href: '#topic-' + ex.x.id }, h('span', null, h('small', null, exWord(ex.x)), h('b', null, ex.x.title)), h('span', { class: 'tg-chip' }, chip))
+      : h('div', { class: 'tg-ex' }, h('span', null, h('small', null, SEC[t.section].name), h('b', null, t.about || 'Экзамена по этой теме пока нет'))),
+    ex && t.about ? h('p', { class: 'tg-about' }, t.about) : null,
+    h('div', { class: 'tg-pips', 'aria-hidden': 'true' }, steps.map((x) => h('i', { class: x.done ? 'done' : '' }))),
+    h('div', { class: 'tg-facts' },
+      h('span', null, 'Пройдено ', h('b', null, done + ' из ' + steps.length)),
+      total ? h('span', null, 'Выучено ', h('b', null, known + ' из ' + total)) : null),
+    h('div', { class: 'tg-acts' },
+      h('button', { class: 'btn line', onclick: () => { S.ui.routeMode = 'z'; render(); scrollToId('sec-check'); } }, 'Проверить тему'),
+      now >= 0
+        ? h('button', { class: 'btn', onclick: () => { if (S.ui.routeMode !== 't') { S.ui.routeMode = 't'; render(); } scrollToId('st-' + STEPS[now].key); } }, 'Дальше: ' + steps[now].title.toLowerCase())
+        : h('button', { class: 'btn', onclick: () => { S.ui.routeMode = 'z'; render(); } }, 'Тема пройдена')));
 }
 
 /* ---------- маршрут: светящаяся линия ---------- */
@@ -74,13 +137,13 @@ function examQsFor(tid) {
   examList().forEach((x) => examQs(x).forEach((q) => { if (Array.isArray(q.topics) && q.topics.indexOf(tid) >= 0) out.push({ x: x, q: q }); }));
   return out;
 }
-function defAnswer(d) {
+function defAnswer(d, sec) {
   const w = str(d.text).trim(), s = str(d.sym).trim();
-  return w && s ? w + '\n\nСимволами:\n' + s : w || s;
+  return w && s ? w + '\n\n' + (sec === 'phys' ? 'Формулой:' : 'Символами:') + '\n' + s : w || s;
 }
 function topicPool(t) {
   const pool = [];
-  itemsOf(t.id, 'def').filter((d) => str(d.text).trim() || str(d.sym).trim()).forEach((d) => pool.push({ tid: t.id, id: d.id, label: '! Определение дословно' + (d.red ? ' · выделено красным' : ''), prompt: str(d.term) || 'Определение', answer: defAnswer(d), hint: str(d.sym).trim() ? 'Можно ответить словами или символами.' : '', learned: d.learned === true }));
+  itemsOf(t.id, 'def').filter((d) => str(d.text).trim() || str(d.sym).trim()).forEach((d) => pool.push({ tid: t.id, id: d.id, label: (byTeacher(t) ? 'Определение дословно' : 'Определение') + (d.red ? ' · выделено красным' : ''), prompt: str(d.term) || 'Определение', answer: defAnswer(d, t.section), hint: str(d.sym).trim() && byTeacher(t) ? 'Можно ответить словами или символами.' : '', learned: d.learned === true }));
   examQsFor(t.id).forEach((e) => pool.push({ tid: e.x.id, id: e.q.id, label: 'Вопрос: ' + exWord(e.x).toLowerCase() + (e.q.n ? ' №' + e.q.n : '') + (e.q.lvl === '45' ? ' · на 4–5' : ''), prompt: str(e.q.text), answer: str(e.q.answer), art: e.q.art, hint: str(e.q.answer) ? '' : 'Ответ ищи в «Главном» и в конспекте этой темы.', learned: e.q.learned === true }));
   itemsOf(t.id, 'question').forEach((q) => pool.push({ tid: t.id, id: q.id, label: 'Вопрос по теме', prompt: str(q.text), answer: str(q.answer), learned: q.learned === true }));
   return pool;
@@ -127,77 +190,66 @@ function quizBox(key, pool, empty) {
 }
 function topicSummary(t) {
   const main = mainNote(t.id);
-  return h('div', { class: 'col', style: 'gap:18px' },
+  return h('section', { class: 'tsum', id: 'sec-route' },
+    h('h2', { class: 'th2' }, 'Итоги темы'),
     h('div', { class: 'sumcard' },
-      h('h3', null, 'Итоги темы'),
       main ? h('div', { class: 'nbody' }, noteBody(main))
         : h('p', { class: 'sub' }, (t.about ? t.about + ' ' : '') + 'Добавь в конспект запись с названием «Главное», и она появится здесь как итог темы.')),
-    h('div', null, h('h3', { class: 'qh' }, 'Проверка знаний'),
-      topicCheck(t)));
+    h('div', { class: 'col', id: 'sec-check' }, h('h2', { class: 'th2' }, 'Проверка знаний'), topicCheck(t)));
 }
-function routeDrawing(shown, now, from) {
-  const n = shown.length, height = (n - 1) * 90 + 92;
-  const px = (i) => ((i + from) % 2 ? 96 : 38), py = (i) => 45 + i * 90;
-  const line = (a, b) => 'M' + px(a) + ' ' + py(a) + ' L' + px(b) + ' ' + py(b);
-  let base = 'M' + px(0) + ' ' + py(0);
-  for (let i = 1; i < n; i++) base += ' L' + px(i) + ' ' + py(i);
-  let lit = '';
-  for (let i = 0; i < n - 1; i++) {
-    if (!shown[i].done) continue;
-    const d = line(i, i + 1);
-    lit += '<path d="' + d + '" stroke="#FF8A0A" stroke-width="18" opacity="0.35"/><path d="' + d + '" stroke="#FFC21A" stroke-width="8"/><path d="' + d + '" stroke="#FFF6C8" stroke-width="3"/><path class="spark" d="' + d + '" stroke="#FFFFFF" stroke-width="5"/>';
-  }
-  const area = h('div', { class: 'route-area', style: 'height:' + height + 'px' },
-    art('<svg aria-hidden="true" width="140" height="' + height + '" viewBox="0 0 140 ' + height + '"><g fill="none" stroke-linecap="round" stroke-linejoin="round">' + (n > 1 ? '<path d="' + base + '" stroke="#8A5A2B" stroke-width="3" stroke-dasharray="4 9"/>' : '') + lit + '</g></svg>'));
-  shown.forEach((st, i) => {
-    const num = i + from, state = st.done ? ' done' : num === now ? ' now' : '';
-    area.appendChild(h('button', { class: 'dotbtn' + state, style: 'left:' + (px(i) - 22) + 'px;top:' + (py(i) - 22) + 'px', 'aria-pressed': String(st.done), 'aria-label': st.title + ': отметить пройденным или снять отметку', onclick: st.toggle }, h('i', null, st.done ? '✓' : String(num + 1))));
-    area.appendChild(h('button', { class: 'stepbtn' + state, style: 'top:' + (8 + i * 90) + 'px', onclick: st.open },
-      h('b', null, h('span', null, st.title), st.tag ? h('span', { class: 'tag' }, '! дословно') : null),
-      h('small', null, st.sub)));
-  });
-  return area;
-}
+/* маршрут темы: одна линия, на ней пять шагов, у каждого свой материал */
+const STEP_HINT = { notes: 'Главное по теме и записи с пар', video: 'Ролики с YouTube по теме', breakdown: 'Разбор задачи из домашки или с пары', hw: 'Быстрая запись. Срок и условие можно добавить потом.', check: 'Определения, вопросы экзаменов и твои вопросы' };
 function topicRoute(t) {
-  const sum = S.ui.routeMode === 'z';
-  let box;
-  if (sum) box = topicSummary(t);
-  else {
-    const steps = themeSteps(t);
-    const done = steps.filter((x) => x.done).length;
-    const now = steps.findIndex((x) => !x.done);
-    box = h('div', { class: 'route' },
-      h('p', { class: 'progress', 'aria-live': 'polite' }, done === steps.length ? 'Тема пройдена' : 'Пройдено шагов: ' + done + ' из ' + steps.length),
-      routeDrawing(steps, now, 0),
-      now >= 0
-        ? h('button', { class: 'btn yellow', onclick: steps[now].toggle }, 'Готово: ' + steps[now].title)
-        : armed('Пройти тему заново', 'Снять все отметки?', 'btn yellow', () => updateTopic(t.id, { steps: { notes: false, video: false, breakdown: false, hw: false, check: false } })),
-      h('p', { class: 'hint' }, 'Кружок ставит или снимает отметку, карточка открывает материал.'));
-  }
-  return h('section', { class: 'block', id: 'sec-route' },
-    h('h2', { class: 'h2' }, sum ? 'ИТОГИ' : 'МАРШРУТ'),
-    segmented([['t', 'По теме'], ['z', 'Итоги и проверка']], S.ui.routeMode, (v) => { S.ui.routeMode = v; render(); }, 'Что показать'),
-    box);
+  const steps = themeSteps(t), now = steps.findIndex((x) => !x.done);
+  let last = -1;
+  steps.forEach((x, i) => { if (x.done) last = i; });
+  const body = {
+    notes: () => [topicNotes(t), topicDefs(t)],
+    video: () => mediaList(t, 'video'),
+    breakdown: () => mediaList(t, 'breakdown'),
+    hw: () => topicHomework(t),
+    check: () => h('div', { class: 'col', id: 'sec-check' }, topicCheck(t))
+  };
+  const lit = h('span', { class: 'rt-lit', 'aria-hidden': 'true' });
+  const box = h('section', { class: 'troute', id: 'sec-route', 'aria-label': 'Маршрут темы' }, lit,
+    steps.map((st, i) => {
+      const key = STEPS[i].key, empty = st.sub === 'пока пусто';
+      return h('section', { class: 'stop' + (st.done ? ' done' : i === now ? ' now' : '') + (empty && !st.done ? ' blank' : ''), id: 'st-' + key },
+        h('button', { class: 'mark', 'aria-pressed': String(st.done), 'aria-label': st.title + ': отметить пройденным или снять отметку', onclick: st.toggle }, h('i', null, st.done ? '✓' : String(i + 1))),
+        h('div', null, h('h2', { class: 'th2' }, st.title), h('p', { class: 'state' }, empty || key === 'check' ? STEP_HINT[key] : st.sub)),
+        body[key]());
+    }));
+  /* светящаяся часть линии доходит до первого непройденного шага */
+  const fit = () => {
+    const stops = box.querySelectorAll(':scope > .stop');
+    if (!stops.length) return;
+    const tgt = stops[Math.min(last + 1, stops.length - 1)];
+    lit.style.height = last < 0 ? '0px' : Math.max(0, tgt.offsetTop - 12) + 'px';
+  };
+  requestAnimationFrame(fit);
+  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(box);
+  return box;
 }
 
-/* ---------- определения преподавателя ---------- */
+/* ---------- определения: в химии и математике — слова преподавателя, в физике — свои ---------- */
+const byTeacher = (t) => t.section !== 'phys';
 function topicDefs(t) {
   const defs = itemsOf(t.id, 'def');
-  return h('section', { class: 'block' },
-    h('div', null, h('h2', { class: 'h2' }, 'МАТЕРИАЛЫ'), h('p', { class: 'sub' }, 'Всё по теме в одном месте')),
+  const teacher = byTeacher(t);
+  return h('div', { class: 'tdefs' },
     h('div', { class: 'defs', id: 'm-defs' },
-      h('span', { class: 'stamp' }, '! УЧИТЬ ДОСЛОВНО'),
-      h('h3', null, 'Определения преподавателя'),
-      h('p', { class: 'hand' }, 'только его словами, не из интернета'),
+      h('header', { class: 'defs-head' },
+        h('h3', null, teacher ? 'Определения преподавателя' : 'Определения'),
+        h('p', { class: 'sub' }, teacher ? (t.section === 'math' ? 'Учить дословно. Выделенное красным и символьные записи обязательно, символами можно отвечать.' : 'Учить дословно, его словами') : 'Записывай так, как тебе удобно запомнить')),
       defs.map((d) => {
         const hidden = !!S.ui.shown['h:' + d.id], words = str(d.text).trim(), sym = str(d.sym).trim(), text = words || sym, learned = d.learned === true;
         return h('div', { class: 'def' + (d.red ? ' red' : ''), 'data-k': 'd:' + d.id },
           h('b', null, str(d.term)),
           d.red ? h('span', { class: 'redtag' }, 'выделено красным в тетради') : null,
-          !text ? h('p', { class: 'def-text none' }, 'Ещё не записано. Нажми «Изменить» и впиши слова преподавателя.')
+          !text ? h('p', { class: 'def-text none' }, teacher ? 'Ещё не записано. Нажми «Изменить» и впиши слова преподавателя.' : 'Ещё не записано. Нажми «Изменить» и впиши определение.')
             : hidden ? h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i'))
             : [words ? h('p', { class: 'def-text pre' }, h('mark', null, inlineText(words))) : null,
-               sym ? h('div', { class: 'def-sym' }, h('span', null, 'Символами:'), h('p', { class: 'def-text pre' }, h('mark', null, inlineText(sym)))) : null],
+               sym ? h('div', { class: 'def-sym' }, h('span', null, teacher ? 'Символами:' : 'Формулой:'), h('p', { class: 'def-text pre' }, h('mark', null, inlineText(sym)))) : null],
           str(d.source) ? h('span', { class: 'meta' }, 'Откуда: ' + str(d.source)) : null,
           hidden ? null : thumbs(photoIds(d)),
           h('div', { class: 'row' },
@@ -206,8 +258,7 @@ function topicDefs(t) {
             h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'def', d.id) }, 'Изменить')),
           text ? repNote(d) : null);
       }),
-      h('button', { class: 'btn wide', onclick: () => openItemForm(t.id, 'def') }, '+ Определение'),
-      h('p', { class: 'meta' }, 'Сюда попадает только то, что нужно учить по твоим правилам: выделенное красным в тетради и символьные записи. Остальное добавляешь сам.')));
+      h('button', { class: 'btn line wide', onclick: () => openItemForm(t.id, 'def') }, '+ Определение')));
 }
 
 /* ---------- конспект ---------- */
@@ -314,8 +365,7 @@ function noteBody(n) {
 }
 function topicNotes(t) {
   const notes = itemsOf(t.id, 'note');
-  return h('section', { class: 'block', id: 'm-notes' },
-    h('h2', { class: 'h2' }, 'КОНСПЕКТ'),
+  return h('div', { class: 'col tnotes', id: 'm-notes' },
     notes.map((n) => {
       const text = str(n.text), open = !!S.ui.open[n.id];
       const long = text.length > 320 || text.split('\n').length > 6 || text.indexOf('[[') >= 0;
@@ -331,34 +381,25 @@ function topicNotes(t) {
           } }, open ? 'Свернуть' : 'Читать целиком') : null,
           h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'note', n.id) }, 'Изменить')));
     }),
-    h('button', { class: 'btn', onclick: () => openItemForm(t.id, 'note') }, '+ Конспект'));
+    h('button', { class: 'btn wide', onclick: () => openItemForm(t.id, 'note') }, '+ Конспект'));
 }
 
-/* ---------- разборы и видео ---------- */
-function topicMedia(t) {
-  const cards = itemsOf(t.id).filter((x) => x.kind === 'breakdown' || x.kind === 'video');
-  const track = h('div', { class: 'track' }, cards.map((c) => {
-    const video = c.kind === 'video', url = safeUrl(c.url);
-    const inner = [
-      video ? h('span', { class: 'play', 'aria-hidden': 'true' }, art(ICON.play)) : h('span'),
-      h('span', null, h('b', null, str(c.title)), h('small', null, video ? (str(c.comment) || (url ? new URL(url).hostname : 'ссылка не добавлена')) : (str(c.task) || str(c.text))))
-    ];
-    const open = video && url
-      ? h('a', { class: 'open', href: url, target: '_blank', rel: 'noopener noreferrer' }, inner)
-      : h('button', { class: 'open', onclick: () => (video ? openItemForm(t.id, 'video', c.id) : openReader(t.id, c.id)) }, inner);
-    return h('div', { class: 'mcard' },
-      h('em', { class: video ? 'video' : '' }, video ? 'Видео' : 'Разбор'),
-      open,
-      h('button', { class: 'edit', onclick: () => openItemForm(t.id, c.kind, c.id) }, 'Изменить'));
-  }));
-  const slide = (dir) => track.scrollBy({ left: dir * 188, behavior: 'smooth' });
-  return h('section', { class: 'media', id: 'm-media' },
-    h('div', null, h('h2', { class: 'h2' }, 'РАЗБОРЫ', h('br'), 'И ВИДЕО'), h('p', { style: 'font-weight:500;font-size:14px;margin-top:6px' }, 'Примеры из домашки и ролики с YouTube')),
-    cards.length ? track : h('p', { style: 'font-weight:600' }, 'Пока пусто. Добавь разбор задания или ссылку на ролик.'),
-    cards.length > 1 ? h('div', { class: 'arrows' }, h('button', { 'aria-label': 'Назад по карточкам', onclick: () => slide(-1) }, '‹'), h('button', { 'aria-label': 'Вперёд по карточкам', onclick: () => slide(1) }, '›')) : null,
-    h('div', { class: 'row' },
-      h('button', { class: 'btn light grow', onclick: () => openItemForm(t.id, 'breakdown') }, '+ Разбор'),
-      h('button', { class: 'btn grow', onclick: () => openItemForm(t.id, 'video') }, '+ Видео')));
+/* ---------- разборы и видео: два отдельных шага маршрута ---------- */
+function mediaList(t, kind) {
+  const video = kind === 'video', cards = itemsOf(t.id, kind);
+  return h('div', { class: 'col tmedia', id: video ? 'm-media' : 'm-break' },
+    cards.map((c) => {
+      const url = safeUrl(c.url);
+      const inner = [
+        h('span', { class: 'play', 'aria-hidden': 'true' }, video ? art(ICON.play) : '№'),
+        h('span', { class: 'grow' }, h('b', null, str(c.title)), h('small', null, video ? (str(c.comment) || (url ? new URL(url).hostname : 'ссылка не добавлена')) : (str(c.task) || str(c.text))))
+      ];
+      const open = video && url
+        ? h('a', { class: 'open', href: url, target: '_blank', rel: 'noopener noreferrer' }, inner)
+        : h('button', { class: 'open', onclick: () => (video ? openItemForm(t.id, 'video', c.id) : openReader(t.id, c.id)) }, inner);
+      return h('div', { class: 'mcard' }, open, h('button', { class: 'linkbtn edit', onclick: () => openItemForm(t.id, c.kind, c.id) }, 'Изменить'));
+    }),
+    h('div', null, h('button', { class: 'btn line small', onclick: () => openItemForm(t.id, kind) }, video ? '+ Видео' : '+ Разбор')));
 }
 
 /* ---------- домашка ---------- */
@@ -391,15 +432,14 @@ function topicHomework(t) {
     if (openAfter) openItemForm(t.id, 'hw', iid);
   };
   const list = itemsOf(t.id, 'hw').sort((a, b) => (a.done === true) - (b.done === true) || (str(a.due) || '9999').localeCompare(str(b.due) || '9999') || byAge(a, b));
-  return h('section', { class: 'block', id: 'm-hw' },
+  return h('div', { class: 'col thw', id: 'm-hw' },
     h('button', { class: 'hw-photo', disabled: !S.assets, onclick: () => file.click() },
-      art('<svg aria-hidden="true" width="200" height="166" viewBox="160 0 200 176"><g fill="#FF7A0A"><circle cx="270" cy="70" r="26"/><circle cx="304" cy="48" r="9"/><circle cx="236" cy="98" r="7"/><circle cx="312" cy="92" r="5"/><circle cx="244" cy="40" r="4"/><path d="M262 90 q-4 36 2 58 q6 8 9 -2 q-4 -26 1 -52 Z"/></g><path d="M178 56 C218 18 206 92 256 60 C288 44 284 84 320 64" fill="none" stroke="#FFD23B" stroke-width="4" stroke-linecap="round"/></svg>'),
-      h('span', null, !S.assets ? 'ФОТО ЗДЕСЬ СЕЙЧАС НЕДОСТУПНЫ' : draft.busy ? 'ЗАГРУЖАЮ ФОТО…' : ['СФОТКАЙ РЕШЕНИЕ', h('br'), 'И ПРИКРЕПИ СЮДА'])),
+      h('span', { class: 'play', 'aria-hidden': 'true' }, '+'),
+      h('span', null, !S.assets ? 'Фото здесь сейчас недоступны' : draft.busy ? 'Загружаю фото…' : 'Сфоткай решение и прикрепи сюда')),
     file,
     draft.photos.length ? h('div', { class: 'thumbs' }, draft.photos.map((pid) => h('div', { class: 'thumb' },
       h('button', { 'aria-label': 'Открыть фото', onclick: () => openPhoto(photoUrl(pid)) }, h('img', { src: photoUrl(pid), alt: 'Фото решения' })),
       h('button', { class: 'x', 'aria-label': 'Убрать фото', onclick: () => { draft.photos = draft.photos.filter((x) => x !== pid); dropPhotos([pid]); render(); } }, '×')))) : null,
-    h('div', null, h('h2', { class: 'h2' }, 'ДОМАШКА'), h('p', { class: 'sub' }, 'Быстрая запись. Срок и условие можно добавить потом.')),
     h('label', { class: 'line-field' }, 'Номер задания', h('input', { id: 'hw-title', type: 'text', maxlength: 200, value: draft.title, oninput: keep('title') })),
     h('label', { class: 'line-field' }, 'Что осталось непонятным', h('input', { id: 'hw-unclear', type: 'text', maxlength: 1000, value: draft.unclear, oninput: keep('unclear') })),
     h('div', { class: 'row', style: 'justify-content:flex-end' },
@@ -421,8 +461,8 @@ function topicHomework(t) {
 
 /* ---------- вопросы и связи ---------- */
 function topicQuestions(t) {
-  return h('section', { class: 'block', id: 'm-q' },
-    h('div', null, h('h2', { class: 'h2' }, 'ВОПРОСЫ'), h('p', { class: 'sub' }, 'Свои вопросы по теме')),
+  return h('section', { class: 'tblock', id: 'm-q' },
+    h('div', null, h('h2', { class: 'th2' }, 'Вопросы'), h('p', { class: 'sub' }, 'Свои вопросы по теме. Они попадают в проверку.')),
     itemsOf(t.id, 'question').map((q) => { const row = questionRow(t.id, q); row.id = 'q-' + q.id; return row; }),
     h('div', { class: 'row' },
       h('button', { class: 'btn grow', onclick: () => openItemForm(t.id, 'question') }, '+ Вопрос'),
@@ -430,15 +470,15 @@ function topicQuestions(t) {
 }
 function topicLinks(t) {
   const links = linksOf(t.id);
-  return h('section', { class: 'block', id: 'm-links' },
-    h('h2', { class: 'h2 small' }, 'СВЯЗАННЫЕ ТЕМЫ'),
-    links.length ? null : h('p', { class: 'sub' }, 'Свяжи эту тему с другой, из любого раздела, и на карте между ними появится линия.'),
-    links.map((l) => {
+  return h('section', { class: 'tblock', id: 'm-links' },
+    h('h2', { class: 'th2' }, 'Связанные темы'),
+    links.length ? h('div', { class: 'tlinks' }, links.map((l) => {
       const o = S.topics.get(l.id);
       return h('div', { class: 'link-row' },
-        h('a', { href: '#topic-' + o.id, style: '--c:' + SEC[o.section].color }, h('b', null, o.title), h('small', null, SEC[o.section].name + (l.why ? ' · ' + l.why : ''))),
-        armed('×', 'Убрать?', 'btn line small', () => removeLink(t.id, o.id)));
-    }),
+        h('a', { href: '#topic-' + o.id, style: '--c:' + SEC[o.section].color },
+          h('span', { class: 'grow' }, h('b', null, o.title), (o.section !== t.section || l.why) ? h('small', null, (o.section !== t.section ? SEC[o.section].name + (l.why ? ' · ' : '') : '') + str(l.why)) : null)),
+        armed('×', 'Убрать?', 'lk-x', () => removeLink(t.id, o.id)));
+    })) : h('p', { class: 'sub' }, 'Свяжи эту тему с другой, из любого раздела, и на карте между ними появится линия.'),
     h('div', { class: 'row' },
       h('button', { class: 'btn grow', onclick: () => openLinkForm(t.id) }, '+ Связать с темой'),
       h('button', { class: 'btn line', onclick: () => { MapView.focusZone(t.section); go('map'); } }, 'На карте')));

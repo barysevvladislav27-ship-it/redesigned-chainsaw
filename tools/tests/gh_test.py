@@ -99,7 +99,7 @@ with sync_playwright() as p:
     st = pg.evaluate('Object.fromEntries(window.__store)')
     check('new topic is written to the table', st['topics/' + tid]['title'] == 'Тест' and st['content/' + tid] == {'items': {}})
     pg.evaluate("window.__db.doc('topics/%s').update({ title: 'С телефона' })" % tid); pg.wait_for_timeout(600)
-    check('change from another device shows up', pg.locator('.hero-title').inner_text() == 'С телефона')
+    check('change from another device shows up', pg.locator('.hero-title').text_content() == 'С телефона')
     pg.evaluate("window.__db.doc('topics/zzz9').set({ section: 'math', title: 'Новая с ПК', about: '', slot: 0, links: {}, steps: {}, example: false, created: 5, updated: 5 }); window.__db.doc('content/zzz9').set({ items: {} })")
     pg.wait_for_timeout(5000); pg.evaluate("window.dispatchEvent(new Event('focus'))"); pg.wait_for_timeout(600)
     pg.evaluate("location.hash = 'section-math'"); pg.wait_for_timeout(400)

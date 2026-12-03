@@ -124,7 +124,7 @@ try:
 
         # виды проверки на странице темы
         pg.evaluate("location.hash = 'topic-t1'"); wait(1200)
-        pg.locator('.seg button', has_text='Итоги и проверка').first.click(); wait()
+        pg.locator('.ttop .seg button', has_text='Итоги').click(); wait()
         modes = pg.locator('.qmodes .seg button').all_inner_texts()
         check('topic check: modes for chemistry (no symbols)', modes == ['Карточки', 'Пары', 'Пропуск'], modes)
         pg.locator('.qmodes .seg button', has_text='Пары').click(); wait()
@@ -152,12 +152,13 @@ try:
             pg.locator('.opts button').nth(i).click(); wait(500)
             if pg.locator('.cloze .gap.ok').count(): ok = True; break
         check('cloze: right word fills the gap', ok and 'Верно' in text())
+        pg.locator('.ttop .seg button', has_text='Тема').click(); wait()
         known = pg.locator('.def', has=pg.get_by_role('button', name='Помню ✓'))
         check('topic: next review date under remembered definitions', known.count() > 0 and all(('Повтор ' in t or 'Пора повторить' in t) for t in known.all_inner_texts()), known.all_inner_texts())
         check('topic: no sideways scroll', noscroll())
 
         pg.evaluate("location.hash = 'topic-m1'"); wait(1200)
-        pg.locator('.seg button', has_text='Итоги и проверка').first.click(); wait()
+        pg.locator('.ttop .seg button', has_text='Итоги').click(); wait()
         pg.locator('.qmodes .seg button', has_text='Символы').click(); wait()
         check('symbols: formula and three names', pg.locator('.symq').count() == 1 and pg.locator('.opts button').count() == 3)
         sym = pg.locator('.symq').inner_text()

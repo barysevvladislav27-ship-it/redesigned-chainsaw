@@ -119,7 +119,7 @@ with sync_playwright() as p:
     qs = sorted([v for v in items.values() if v and v['kind'] == 'question'], key=lambda v: v['created'])
     check('bulk questions cleaned and ordered', [q['text'] for q in qs] == ['Что такое степень окисления?', 'Метод полуреакций', '1.5 моль: пример', 'Четвёртый'], qs)
 
-    pg.locator('.seg button', has_text='Итоги и проверка').click(); wait()
+    pg.locator('.ttop .seg button', has_text='Итоги').click(); wait()
     check('summary: topic results block and knowledge check', 'Итоги темы' in text() and 'Знаю: 0 из 5' in text() and pg.locator('.qcard .bars').count() == 1)
     check('summary: definition comes first, answer hidden', 'Определение дословно' in pg.locator('.qcard').inner_text() and 'Первая строка' not in pg.locator('.qcard').inner_text())
     btn('Показать ответ').click(); wait()
@@ -129,9 +129,9 @@ with sync_playwright() as p:
     btn('Показать ответ').click(); wait(); pg.locator('.rbtn.r2').click(); wait(500)
     check('summary: known answer counted and saved with next review date', 'Знаю: 1 из 5' in text() and any(v and v.get('text') == 'Что такое степень окисления?' and v.get('learned') is True and (v.get('rep') or {}).get('due') for v in store()['content/' + a]['items'].values()))
     check('summary: no sideways scroll', noscroll())
-    pg.locator('.seg button', has_text='По теме').click(); wait()
-    btn('Готово: Конспект').click(); wait(400)
-    check('topic route advances', 'Пройдено шагов: 1 из 5' in text() and store()['topics/' + a]['steps']['notes'] is True)
+    pg.locator('.ttop .seg button', has_text='Тема').click(); wait()
+    btn('Конспект: отметить пройденным или снять отметку').click(); wait(400)
+    check('topic route advances', 'Пройдено 1 из 5' in text() and store()['topics/' + a]['steps']['notes'] is True)
 
     btn('+ Конспект').click(); wait()
     pg.fill('#f-title', 'Пара 1'); pg.fill('#f-text', 'строка\n' * 12)

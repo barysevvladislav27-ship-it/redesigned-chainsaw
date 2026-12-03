@@ -162,8 +162,8 @@ function repCardOf(k) {
   if (!tp || !it) return null;
   if (it.kind === 'def') {
     return { it: it, label: SEC[tp.section].name + ' · ' + tp.title + (it.red ? ' · выделено красным' : ''), prompt: str(it.term) || 'Определение',
-      body: h('div', { class: 'col', style: 'gap:8px' }, h('p', { class: 'def-text pre' }, inlineText(defAnswer(it))), thumbs(photoIds(it))),
-      hint: str(it.sym).trim() ? 'Можно ответить словами или символами.' : 'Определение дословно: скажи слово в слово.' };
+      body: h('div', { class: 'col', style: 'gap:8px' }, h('p', { class: 'def-text pre' }, inlineText(defAnswer(it, tp.section))), thumbs(photoIds(it))),
+      hint: !byTeacher(tp) ? 'Скажи определение своими словами.' : str(it.sym).trim() ? 'Можно ответить словами или символами.' : 'Определение дословно: скажи слово в слово.' };
   }
   const ts = qTopics(it);
   return { it: it, label: exWord(tp) + ' · ' + SEC[tp.section].name + (it.n ? ' · вопрос №' + it.n : '') + (it.lvl === '45' ? ' · на 4–5' : ''), prompt: str(it.text),
@@ -270,7 +270,7 @@ function tkLine(k) {
   const it = itemOf(k.tid, k.id);
   if (!it) return null;
   return it.kind === 'def'
-    ? { text: str(it.term) || 'Определение', sub: 'определение дословно', it: it, answer: defAnswer(it) }
+    ? { text: str(it.term) || 'Определение', sub: S.topics.get(k.tid) && !byTeacher(S.topics.get(k.tid)) ? 'определение' : 'определение дословно', it: it, answer: defAnswer(it, S.topics.get(k.tid) && S.topics.get(k.tid).section) }
     : { text: str(it.text), sub: it.lvl === '45' ? 'вопрос на 4–5' : 'вопрос' + (it.n ? ' №' + it.n : ''), it: it, answer: str(it.answer), art: it.art, hard: it.lvl === '45' };
 }
 function tkGrade(lines, marks) {
@@ -403,7 +403,7 @@ function topicCheck(t) {
   const modes = qModesFor(t);
   const key = S.ui.qmode[t.id] && modes.some((m) => m[0] === S.ui.qmode[t.id]) ? S.ui.qmode[t.id] : 'cards';
   const box = key === 'pairs' ? pairsBox(t) : key === 'cloze' ? clozeBox(t) : key === 'sym' ? symBox(t)
-    : quizBox('t:' + t.id, topicPool(t), emptyBox('Проверять пока нечего', 'Сюда попадут определения из блока «Учить дословно», вопросы к экзамену по этой теме и твои вопросы.'));
+    : quizBox('t:' + t.id, topicPool(t), emptyBox('Проверять пока нечего', 'Сюда попадут определения, вопросы к экзамену по этой теме и твои вопросы.'));
   return [modes.length > 1 ? h('div', { class: 'qmodes' }, segmented(modes, key, (v) => { S.ui.qmode[t.id] = v; render(); }, 'Вид проверки', 'wrapseg')) : null, box];
 }
 function pairsBox(t) {

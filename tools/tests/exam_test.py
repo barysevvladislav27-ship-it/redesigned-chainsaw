@@ -53,7 +53,7 @@ with sync_playwright() as p:
             check('tick marks exam question learned', st['content/c1examchem']['items']['q01']['learned'] is True)
             pg.locator('.exq a.chip').first.click(); pg.wait_for_timeout(1500)
             check('topic chip opens topic', pg.evaluate('location.hash') == '#topic-c1atom')
-            pg.locator('.seg button', has_text='Итоги и проверка').click(); pg.wait_for_timeout(500)
+            pg.locator('.ttop .seg button', has_text='Итоги').click(); pg.wait_for_timeout(500)
             t = pg.inner_text('#sec-route')
             check('topic summary shows Главное and exam questions in check', 'Итоги темы' in t and 'Знаю: 1 из 4' in t, t[:300])
             pg.locator('#sec-route').screenshot(path=str(root / 'check/exam-summary.png'))

@@ -511,9 +511,10 @@ function render() {
     if (r.view === v) $('nav-' + v).setAttribute('aria-current', 'page');
     else $('nav-' + v).removeAttribute('aria-current');
   });
-  if (r.view === 'map') { S.renderedKey = 'map:'; MapView.update(); return; }
+  if (r.view === 'map') { Stage3D.leave(); S.renderedKey = 'map:'; MapView.update(); return; }
   MapView.leave();
   if (isTyping()) { S.pendingRender = true; return; }
+  Stage3D.leave();
   const key = r.view + ':' + r.arg, y = window.scrollY, app = $('app');
   /* при перерисовке того же экрана держимся за запись, которая была наверху экрана:
      блоки вне экрана браузер не рисует и угадывает их высоту, поэтому одна только прокрутка уводит не туда */

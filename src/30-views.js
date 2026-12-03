@@ -59,7 +59,7 @@ function hero(o) {
 let stickObs = null;
 function stickBar(node) {
   if (stickObs) { stickObs.disconnect(); stickObs = null; }
-  const hb = node.querySelector('.hero');
+  const hb = node.querySelector('.hero, .tstage');
   if (!hb || !('IntersectionObserver' in window)) return;
   const pct = hb.dataset.pct;
   const bar = h('div', { class: 'stick', 'aria-hidden': 'true' },
