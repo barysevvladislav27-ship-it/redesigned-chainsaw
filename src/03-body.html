@@ -9,7 +9,7 @@ body.panning .wl,body.panning .wl > *{animation-play-state:paused}
 .world svg{position:absolute;left:0;top:0;overflow:visible}
 .node{position:absolute;width:var(--hit);height:var(--hit);margin:calc(var(--hit) / -2) 0 0 calc(var(--hit) / -2);padding:0;border:0;background:transparent;overflow:visible;color:var(--cream)}
 .node i{position:absolute;left:50%;top:50%;width:var(--dot);height:var(--dot);transform:translate(-50%,-50%);border-radius:50%;background:var(--c);box-shadow:0 0 0 4px #140802}
-.node span{position:absolute;left:50%;top:calc(50% + var(--dot) / 2 + var(--gap));transform:translateX(-50%);visibility:hidden;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 .35em;border-radius:.3em;background:#140802;font-size:var(--lab);font-weight:600;line-height:1.35}
+.node span{position:absolute;left:50%;top:calc(50% + var(--dot) / 2 + var(--gap));transform:translateX(-50%);visibility:hidden;width:max-content;max-width:12em;white-space:normal;overflow-wrap:break-word;text-align:center;padding:0 .35em;border-radius:.3em;background:#140802;font-size:var(--lab);font-weight:600;line-height:1.35}
 .world.labels .node span{visibility:visible}
 .node.sel{z-index:2}
 .node.sel i{box-shadow:0 0 0 var(--r1) #140802,0 0 0 var(--r2) #FFF8C4}
@@ -136,6 +136,17 @@ body.panning .portal{animation-play-state:paused}
 .ccard p{font-size:13px;color:#BFA48E}
 .ccard .btn{align-self:stretch}
 @media (prefers-reduced-motion:reduce){.portal{animation:none}}
+/* 3D: башня семестров рисуется на своём холсте поверх плоской карты */
+.map3d{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+.map3d:active{cursor:grabbing}
+#map.in3d .stage,#map.in3d .skycv{visibility:hidden}
+#map.in3d #beam{display:none}
+.zoom .z3d{font:700 15px/1 var(--body);color:var(--yellow)}
+.zoom .z3d:disabled{opacity:.5}
+.tip3d{position:absolute;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:6;max-width:460px;margin:0 auto;padding:12px 50px 14px 16px;border-radius:10px 26px 12px 28px;background:var(--ink);border:2px solid rgba(255,226,150,.75);display:flex;flex-direction:column;gap:4px;color:var(--cream)}
+.tip3d b{font-size:14px}
+.tip3d span{font-size:13px;color:var(--soft)}
+.tip3d .close{position:absolute;right:4px;top:4px;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--cream);font-size:24px}
 /* яркость = выученность; путь к экзамену; пояснения на линиях */
 .node i{opacity:calc(.78 + .22 * var(--g,0))}
 .node.sel i,.node.lifted i{opacity:1}
@@ -210,6 +221,7 @@ body.panning .portal{animation-play-state:paused}
     <button type="button" class="round" id="zin" aria-label="Приблизить">+</button>
     <button type="button" class="round" id="zout" aria-label="Отдалить">−</button>
     <button type="button" class="round" id="zfit" aria-label="Показать всю карту"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" class="round z3d" id="z3d" aria-label="Объёмная карта">3D</button>
   </div>
   <button type="button" class="btn" id="movebtn" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Двигать темы</button>
   <button type="button" class="btn yellow" id="mapadd">+ Тема</button>

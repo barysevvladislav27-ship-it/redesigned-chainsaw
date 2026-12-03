@@ -16,6 +16,7 @@ const MapView = (function () {
   let tipFor = null;       /* открыто пояснение на линии: ключ связи */
   let pointers = new Map(), start = null, dragged = false;
   let back = null; /* куда вернуться после подсказки, открытой на общем плане */
+  let is3d = lsGet('map3d') === '1'; /* карта в 3D: башня семестров (см. 42-map3d.js) */
   /* передвижение тем */
   let moving = false;      /* включён режим «Двигать темы» */
   let press = null;        /* палец лежит на теме, но она ещё не взята */
@@ -168,14 +169,7 @@ const MapView = (function () {
       nodes.appendChild(title);
       if (!semTopics(sec).length && !semExams(sec).length) nodes.appendChild(h('span', { class: 'zempty', style: 'left:' + homeOf(sec).x + 'px;top:' + homeOf(sec).y + 'px' }, ready() ? 'пока пусто' : 'загружаю…'));
     });
-    const exQ = new Map(); /* вопросы экзаменов по каждой теме: сколько всего, сколько выучено и скольким пора на повтор */
-    const near = nearExams();
-    examList().forEach((x) => examQs(x).forEach((q) => (Array.isArray(q.topics) ? q.topics : []).forEach((id) => {
-      const c = exQ.get(id) || { n: 0, got: 0, due: 0 };
-      c.n++; if (q.learned === true) c.got++;
-      if (repState(q, near.get(x.id)) === 'due') c.due++;
-      exQ.set(id, c);
-    })));
+    const gc = glowCtx(), exQ = gc.exQ, near = gc.near;
     topicList().filter(inSem(sem())).forEach((t) => {
       const p = pos.get(t.id);
       const g = glowOf(t, exQ, near);
@@ -208,6 +202,7 @@ const MapView = (function () {
     drawWhy();
     drawPortals();
     if (focusX && !pos.has(focusX)) focusX = null;
+    if (is3d) Map3D.setData(scene3d());
     hot = focusX ? hotOf(focusX) : null;
     semUi();
   }
@@ -226,6 +221,48 @@ const MapView = (function () {
     const all = st.def + st.question + e.n, got = st.defLearned + st.qLearned + e.got - 0.3 * (dueDefs(t, near) + e.due);
     if (all) return Math.round(Math.max(0, got) / all * 100) / 100;
     return Math.round(STEPS.filter((x) => t.steps[x.key] === true).length / STEPS.length * 50) / 100;
+  }
+  /* вопросы экзаменов по каждой теме: сколько всего, сколько выучено и скольким пора на повтор */
+  function glowCtx() {
+    const exQ = new Map(), near = nearExams();
+    examList().forEach((x) => examQs(x).forEach((q) => (Array.isArray(q.topics) ? q.topics : []).forEach((id) => {
+      const c = exQ.get(id) || { n: 0, got: 0, due: 0 };
+      c.n++; if (q.learned === true) c.got++;
+      if (repState(q, near.get(x.id)) === 'due') c.due++;
+      exQ.set(id, c);
+    })));
+    return { exQ: exQ, near: near };
+  }
+  /* всё, что нужно башне в 3D: темы, экзамены, связи и главы каждого семестра (места те же, что на плоской карте) */
+  function scene3d() {
+    const gc = glowCtx(), layers = [];
+    for (let n = 1; n <= SEMS; n++) {
+      const p = placeTopics(n), xs = examList().filter(inSem(n));
+      xs.forEach((x) => p.set(x.id, savedPos(x) ? clampPos(x.section, savedPos(x)) : examPos(x)));
+      const ts = topicList().filter(inSem(n)).filter((t) => p.has(t.id));
+      const ls = allLinks().filter((l) => S.topics.get(l.a).kind !== 'exam' && S.topics.get(l.b).kind !== 'exam' && p.has(l.a) && p.has(l.b))
+        .map((l) => ({ a: l.a, b: l.b, why: l.why || '' }));
+      const has = new Set(ls.map((l) => l.a + '|' + l.b).concat(ls.map((l) => l.b + '|' + l.a)));
+      const chapters = [];
+      Object.keys(STYLE).filter((sec) => STYLE[sec] === 'arms').forEach((sec) => chaptersOf(sec, n).forEach((c) => {
+        const ids = c.topics.map((t) => t.id).filter((id) => p.has(id));
+        for (let i = 1; i < ids.length; i++) if (!has.has(ids[i - 1] + '|' + ids[i])) ls.push({ a: ids[i - 1], b: ids[i], why: '', trail: true });
+        if (!c.ch || !ids.length) return;
+        const ps = ids.map((id) => p.get(id)), m = /^(Глава\s+[IVXL]+)\.?\s*(.*)$/i.exec(c.ch);
+        chapters.push({ x: Math.round(ps.reduce((a, q) => a + q.x, 0) / ps.length), y: Math.round(ps.reduce((a, q) => a + q.y, 0) / ps.length), name: m ? m[1] : c.ch, sub: m && m[2] ? m[2] : '', color: SEC[sec].color });
+      }));
+      layers.push({
+        n: n,
+        topics: ts.map((t) => { const q = p.get(t.id); return { id: t.id, x: q.x, y: q.y, sec: t.section, title: t.title, g: glowOf(t, gc.exQ, gc.near), due: dueIn(t, gc.exQ, gc.near) }; }),
+        exams: xs.map((x) => {
+          const q = p.get(x.id), c = examStats(x), hotIds = [];
+          examQs(x).forEach((qq) => (Array.isArray(qq.topics) ? qq.topics : []).forEach((id) => { if (p.has(id) && hotIds.indexOf(id) < 0 && S.topics.get(id).kind !== 'exam') hotIds.push(id); }));
+          return { id: x.id, x: q.x, y: q.y, sec: x.section, title: x.title, word: exWord(x, true), small: c.q ? 'в конспектах ' + c.full + ' из ' + c.q : '', hot: hotIds };
+        }),
+        links: ls, chapters: chapters
+      });
+    }
+    return { sem: sem(), layers: layers };
   }
   function hotOf(xid) {
     const x = S.topics.get(xid), set = new Set();
@@ -304,6 +341,15 @@ const MapView = (function () {
       if (target && pos.has(target)) pick(target);
     };
     if (n === sem()) { swap(); return; }
+    /* в 3D вместо прыжка камера плавно едет на другой этаж башни */
+    if (is3d) {
+      S.ui.mapSem = n; lsSet('mapSem', String(n));
+      sel = null; look = null; back = null; touched = false; fitted = false; focusX = null; hot = null; tipFor = null;
+      draw(); semUi(); drawInfo(); Map3D.toSem(n);
+      const v = fitView(); setView(v.x, v.y, v.s, false);
+      if (target && pos.has(target)) { api3d.pick(target); Map3D.focusOn(target); }
+      return;
+    }
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { swap(); return; }
     jumping = true;
     $('warpname').textContent = semName(n);
@@ -362,7 +408,12 @@ const MapView = (function () {
   }
   $('semprev').addEventListener('click', () => jumpSem(sem() - 1));
   $('semnext').addEventListener('click', () => jumpSem(sem() + 1));
-  semLabel.addEventListener('click', openCourses);
+  /* в 3D «Все курсы» — башня сбоку, в 2D — экран с путём через галактику */
+  semLabel.addEventListener('click', () => {
+    if (!is3d) { openCourses(); return; }
+    const all = Map3D.toggleAll();
+    semLabel.querySelector('small').textContent = all ? 'мой этаж' : 'все курсы';
+  });
   $('cback').addEventListener('click', () => { $('courses').hidden = true; });
 
   /* ---------- положение и масштаб ---------- */
@@ -607,6 +658,7 @@ const MapView = (function () {
       : moving ? 'Режим передвижения'
       : S.topics.size ? 'Вся карта · приблизь, чтобы видеть названия' : 'Вся карта';
     if ($('place').textContent !== say) $('place').textContent = say;
+    if (is3d) return;
     const p = id ? pos.get(id) : focusX ? pos.get(focusX) : null;
     drawEye(p ? { x: view.x + p.x * view.s, y: view.y + p.y * view.s } : null);
   }
@@ -628,7 +680,9 @@ const MapView = (function () {
     iris.style.transform = 'translate(' + n(60 + ox) + 'px,' + n(60 + oy) + 'px) rotate(' + n(a) + 'deg) scale(' + n(f) + ',1) rotate(' + n(-a) + 'deg)';
     const idle = aim ? '' : 'idle';
     if ($('idle').getAttribute('class') !== idle) $('idle').setAttribute('class', idle);
-    if (!target) { beam.classList.remove('on'); return; }
+    if (!target) { beam.classList.remove('on'); return null; }
+    /* в 3D луч рисует сама сцена: отдаём ей, откуда он выходит */
+    if (is3d) { beam.classList.remove('on'); return { x: E.x + ox * 1.15, y: E.y + oy * 1.15 + 4 }; }
     if (!beamParts) beamParts = buildBeam();
     beam.classList.add('on');
     beam.classList.toggle('fast', live);
@@ -896,6 +950,59 @@ const MapView = (function () {
     paint();
   }
 
+  /* ---------- 3D: башня семестров ---------- */
+  const api3d = {
+    state: () => ({ sel: sel, focusX: focusX, hot: hot, sem: sem() }),
+    pick: (id) => { sel = id; look = null; touched = true; quick = false; tipFor = null; styled.nodeSel = undefined; drawInfo(); status(); },
+    exam: (id) => {
+      if (focusX === id) { go('topic-' + id); return; }
+      focusX = id; hot = hotOf(id); sel = null; tipFor = null; styled.sel = undefined; styled.nodeSel = undefined;
+      drawInfo(); status();
+    },
+    clear: () => { sel = null; if (focusX) unfocus(); styled.nodeSel = undefined; drawInfo(); status(); },
+    jumpSem: (n) => jumpSem(n),
+    /* долетел до другого этажа клавишами */
+    setSem: (n) => {
+      S.ui.mapSem = n; lsSet('mapSem', String(n));
+      sel = null; focusX = null; hot = null; tipFor = null; back = null; fitted = false;
+      draw(); semUi(); drawInfo(); status();
+    },
+    eye: (pt) => drawEye(pt)
+  };
+  const btn3d = $('z3d');
+  function mark3d(on) {
+    $('map').classList.toggle('in3d', on);
+    btn3d.textContent = on ? '2D' : '3D';
+    btn3d.setAttribute('aria-label', on ? 'Плоская карта' : 'Объёмная карта');
+    semLabel.querySelector('small').textContent = 'все курсы';
+  }
+  function start3d() {
+    if (Map3D.isOn()) { Map3D.resume(); return; }
+    if (Map3D.loading()) return;
+    mark3d(true);
+    btn3d.disabled = true;
+    Map3D.show(api3d, scene3d()).then((ok) => {
+      btn3d.disabled = false;
+      if (ok || !is3d) return;
+      is3d = false; lsSet('map3d', '0'); mark3d(false); paint();
+      toast('Не получилось включить 3D. Показываю обычную карту.');
+    });
+  }
+  function set3d(on, instant) {
+    if (on === is3d) return;
+    is3d = on; lsSet('map3d', on ? '1' : '0');
+    if (on) {
+      if (moving) setMoving(false);
+      look = null; if (tipFor) { tipFor = null; drawWhy(); }
+      start3d(); status();
+      return;
+    }
+    btn3d.textContent = '3D'; btn3d.setAttribute('aria-label', 'Объёмная карта');
+    semLabel.querySelector('small').textContent = 'все курсы';
+    Map3D.hide(() => { mark3d(false); paint(); }, instant);
+  }
+  btn3d.addEventListener('click', () => set3d(!is3d));
+
   /* ---------- пальцы и мышь ---------- */
   const point = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   stage.addEventListener('pointerdown', (e) => {
@@ -989,11 +1096,16 @@ const MapView = (function () {
     if (carry) release(false); else if (moving) setMoving(false);
   });
 
-  $('zin').addEventListener('click', () => { const z = size(); zoomAt(1.4, z.w / 2, z.h * 0.55, true); });
-  $('zout').addEventListener('click', () => { const z = size(); zoomAt(1 / 1.4, z.w / 2, z.h * 0.55, true); });
-  $('zfit').addEventListener('click', () => { sel = null; look = null; back = null; touched = false; const v = fitView(); setView(v.x, v.y, v.s, true); drawInfo(); });
+  $('zin').addEventListener('click', () => { if (is3d) { Map3D.zoomBy(1 / 1.4); return; } const z = size(); zoomAt(1.4, z.w / 2, z.h * 0.55, true); });
+  $('zout').addEventListener('click', () => { if (is3d) { Map3D.zoomBy(1.4); return; } const z = size(); zoomAt(1 / 1.4, z.w / 2, z.h * 0.55, true); });
+  $('zfit').addEventListener('click', () => {
+    sel = null; look = null; back = null; touched = false;
+    if (is3d) { if (focusX) unfocus(); Map3D.reset(); semLabel.querySelector('small').textContent = 'все курсы'; }
+    const v = fitView(); setView(v.x, v.y, v.s, true); drawInfo();
+  });
   moveBtn.addEventListener('click', () => {
     if (!ready()) { toast('Записи ещё не загрузились.'); return; }
+    if (is3d) set3d(false, true); /* двигать темы — только на плоской карте */
     setMoving(true);
   });
   $('movedone').addEventListener('click', () => setMoving(false));
@@ -1018,7 +1130,13 @@ const MapView = (function () {
       draw();
       if (sel && !S.topics.has(sel)) sel = null;
       drawInfo();
-      if (wanted && ready()) { const k = wanted; wanted = null; fitted = true; if (typeof k === 'object') toTopic(k.id); else toZone(k, false); return; }
+      if (is3d) start3d();
+      if (wanted && ready()) {
+        const k = wanted; wanted = null; fitted = true;
+        if (typeof k === 'object') toTopic(k.id); else toZone(k, false);
+        if (is3d) Map3D.focusOn(typeof k === 'object' ? k.id : null);
+        return;
+      }
       if (!fitted || !touched) { const v = fitView(); fitted = ready(); setView(v.x, v.y, v.s, false); } else paint();
     },
     focusZone: function (sec) { wanted = sec; sel = null; back = null; },

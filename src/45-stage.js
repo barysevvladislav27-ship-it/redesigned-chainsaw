@@ -25,29 +25,13 @@ function stageKind(t) {
 }
 
 const Stage3D = (() => {
-  const URLS = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'https://unpkg.com/three@0.160.0/build/three.min.js'];
-  let loading = null, renderer = null, scene = null, camera = null, root = null, tick = null, want = null, shown = '', canvas = null;
+  let renderer = null, scene = null, camera = null, root = null, tick = null, want = null, shown = '', canvas = null;
   let beadsNow = null, shares = [];
   let visible = true, active = false, t = 0, clock = null, obs = null, lights = {}, PEB = null;
   const drag = { on: false, x: 0, y: 0, vy: 0, ry: 0, rx: 0 };
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function load() {
-    if (window.THREE) return Promise.resolve(true);
-    if (loading) return loading;
-    loading = new Promise((res) => {
-      const next = (i) => {
-        if (i >= URLS.length) { res(false); return; }
-        const s = document.createElement('script');
-        s.src = URLS[i]; s.async = true;
-        s.onload = () => res(!!window.THREE);
-        s.onerror = () => { s.remove(); next(i + 1); };
-        document.head.appendChild(s);
-      };
-      next(0);
-    });
-    return loading;
-  }
+  const load = () => loadThree(); /* общий загрузчик three.js — в 42-map3d.js */
   function pebble() {
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256);
