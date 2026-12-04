@@ -3,7 +3,9 @@
    край подсвечен цветом предмета. Библиотека three.js грузится только при первом открытии темы.
    Холст один на весь сайт: при переходе между темами меняется только сцена. */
 const STAGE_KINDS = {
-  chem: [[/атом|электрон|орбитал|квантов|изотоп|периодическ|ядр/, 'atom'], [/кристалл|решётк|решетк|металл|тв[её]рд/, 'lattice'],
+  chem: [[/гальванич|электродн|нернст|ряд напряжен/, 'galvanic'], [/электролиз|рафинирован/, 'electrolysis'],
+    [/источник\S* тока|аккумулятор|батаре|топливн\S* элемент/, 'battery'],
+    [/атом|электрон|орбитал|квантов|изотоп|периодическ|ядр/, 'atom'], [/кристалл|решётк|решетк|металл|тв[её]рд/, 'lattice'],
     [/связ|молекул|гибридиз|полярн|изомер|органич/, 'molecule'],
     [/раствор|концентрац|кислот|основани|сол[иья]|электролит|гидролиз|равновеси|реакци|скорост|окисл|восстанов|овр|термохим|энтальпи|энерги/, 'flask']],
   math: [[/интеграл|первообразн|площад/, 'integral'], [/(^|[^а-яё])предел|последовательн|бесконечно мал|непрерывн|асимптот|(^|[^а-яё])ряд/, 'limit'],
@@ -89,6 +91,7 @@ const Stage3D = (() => {
   const bone = (o) => new THREE.MeshPhysicalMaterial(Object.assign({ color: BONE(), roughness: 0.6, sheen: 1, sheenRoughness: 0.45, sheenColor: COL.clone(), clearcoat: 0.15, clearcoatRoughness: 0.6 }, o || {}));
   const tinted = (o) => new THREE.MeshPhysicalMaterial(Object.assign({ color: COL.clone().lerp(BONE(), 0.35), roughness: 0.5, sheen: 1, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.5 }, o || {}));
   const glow = (k) => new THREE.MeshStandardMaterial({ color: COL.clone(), emissive: COL.clone(), emissiveIntensity: k, roughness: 0.3 });
+  const glassMat = () => new THREE.MeshPhysicalMaterial({ color: 0xF4EEE6, roughness: 0.15, transparent: true, opacity: 0.28, side: THREE.DoubleSide, sheen: 1, sheenColor: COL.clone(), depthWrite: false });
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const tube = (pts, r, m, seg) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), seg || 160, r, 12), m);
   function arrow(from, to, r, m) {
@@ -166,6 +169,88 @@ const Stage3D = (() => {
         bub.forEach((b) => { const u = b.userData, k = (u.o + tt * u.s) % 1, y = 0.1 + k * 2.3, w = y < 0.8 ? 0.9 - y * 0.4 : 0.22;
           b.position.set(Math.cos(u.a + tt * 0.5) * u.r * w, y, Math.sin(u.a + tt * 0.5) * u.r * w); b.scale.setScalar(y > 2.25 ? 0.01 : 0.6 + k * 0.6); });
       }, [0.3, -1.95], 1.05, [0.25, 0, 0]];
+    },
+    /* гальванический элемент: два стакана с пластинами, солевой мостик, провод с вольтметром; электроны бегут от цинка к меди */
+    galvanic() {
+      const g = new THREE.Group(), glass = glassMat(), X = 1.25, R = 0.62, H = 1.35;
+      const base = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.1, 1.7), bone({ bumpMap: PEB, bumpScale: 0.8, sheen: 0.4 })); base.position.y = -0.05; g.add(base);
+      const liq = (k) => new THREE.MeshStandardMaterial({ color: COL.clone().lerp(BONE(), k), emissive: COL.clone(), emissiveIntensity: 0.45 - k * 0.3, transparent: true, opacity: 0.75, roughness: 0.2 });
+      [[-X, 0.55], [X, 0.1]].forEach(([x, k]) => {
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 0.94, H, 48, 1, true), glass); cup.position.set(x, H / 2, 0); g.add(cup);
+        const bot = new THREE.Mesh(new THREE.CircleGeometry(R * 0.94, 48), glass); bot.rotation.x = -Math.PI / 2; bot.position.set(x, 0.01, 0); g.add(bot);
+        const l = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.93, R * 0.9, 0.95, 48), liq(k)); l.position.set(x, 0.5, 0); g.add(l);
+      });
+      const pg = new THREE.BoxGeometry(0.42, 1.5, 0.07);
+      const zn = new THREE.Mesh(pg, bone({ bumpMap: PEB, bumpScale: 1 })); zn.position.set(-X - 0.12, 0.95, 0); g.add(zn);
+      const cu = new THREE.Mesh(pg, tinted({ bumpMap: PEB, bumpScale: 1 })); cu.position.set(X + 0.12, 0.95, 0); g.add(cu);
+      const bridge = [V(-X + 0.28, 0.45, 0), V(-X + 0.28, 1.35, 0), V(-X + 0.6, 1.7, 0), V(0, 1.78, 0), V(X - 0.6, 1.7, 0), V(X - 0.28, 1.35, 0), V(X - 0.28, 0.45, 0)];
+      const bc = new THREE.CatmullRomCurve3(bridge);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(bc, 120, 0.11, 16), new THREE.MeshPhysicalMaterial({ color: 0xF4EEE6, roughness: 0.25, transparent: true, opacity: 0.5, sheen: 1, sheenColor: COL.clone(), depthWrite: false })));
+      const wire = new THREE.CatmullRomCurve3([V(-X - 0.12, 1.7, 0), V(-X - 0.12, 2.1, 0), V(-0.35, 2.16, 0), V(0.35, 2.16, 0), V(X + 0.12, 2.1, 0), V(X + 0.12, 1.7, 0)]);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(wire, 120, 0.028, 8), bone({ roughness: 0.35 })));
+      const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.12, 40), bone({ bumpMap: PEB, bumpScale: 0.6 })); dial.rotation.x = Math.PI / 2; dial.position.set(0, 2.18, 0.02); g.add(dial);
+      const needle = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.26, 0.02), glow(1.6)); needle.geometry.translate(0, 0.12, 0); needle.position.set(0, 2.1, 0.1); g.add(needle);
+      const els = [], ions = [], eg = new THREE.SphereGeometry(0.055, 12, 8), ig = new THREE.SphereGeometry(0.06, 12, 8), im = tinted();
+      for (let i = 0; i < 9; i++) { const e = new THREE.Mesh(eg, glow(2)); g.add(e); els.push([e, i / 9]); }
+      for (let i = 0; i < 5; i++) { const e = new THREE.Mesh(ig, im); g.add(e); ions.push([e, i / 5]); }
+      return [g, (tt) => {
+        els.forEach(([e, o]) => e.position.copy(wire.getPointAt((o + tt * 0.09) % 1)));
+        ions.forEach(([e, o]) => e.position.copy(bc.getPointAt(1 - (o + tt * 0.05) % 1)));
+        needle.rotation.z = -0.55 + Math.sin(tt * 1.3) * 0.05;
+      }, [0.15, -2.1], 0.86, [0.22, -0.4, 0]];
+    },
+    /* электролиз: ванна с перегородкой, ионы идут к электродам, у анода пузырьки газа */
+    electrolysis() {
+      const g = new THREE.Group(), glass = glassMat(), W = 3.0, D = 1.35, H = 1.5, X = 1.0;
+      const tank = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), glass); tank.position.y = H / 2; g.add(tank);
+      const liq = new THREE.Mesh(new THREE.BoxGeometry(W - 0.06, 1.1, D - 0.06), new THREE.MeshStandardMaterial({ color: COL.clone().lerp(BONE(), 0.35), emissive: COL.clone(), emissiveIntensity: 0.3, transparent: true, opacity: 0.6, roughness: 0.2, depthWrite: false }));
+      liq.position.y = 0.58; g.add(liq);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(W + 0.5, 0.1, D + 0.4), bone({ bumpMap: PEB, bumpScale: 0.8, sheen: 0.4 })); base.position.y = -0.05; g.add(base);
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.1, D - 0.08), new THREE.MeshStandardMaterial({ color: BONE(), transparent: true, opacity: 0.35, depthWrite: false })); wall.position.y = 0.58; g.add(wall);
+      const pg = new THREE.BoxGeometry(0.1, 1.9, 0.75);
+      const cat = new THREE.Mesh(pg, bone({ bumpMap: PEB, bumpScale: 1 })); cat.position.set(-X, 1.05, 0); g.add(cat);
+      const an = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ color: 0x2A1A10, roughness: 0.7, bumpMap: PEB, bumpScale: 0.6 })); an.position.set(X, 1.05, 0); g.add(an);
+      const wire = (x) => tube([V(x, 2.0, 0), V(x, 2.55, 0), V(Math.sign(x) * 0.22, 2.55, 0)], 0.028, bone({ roughness: 0.35 }), 20);
+      g.add(wire(-X), wire(X));
+      const long = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.55, 0.3), glow(1)); long.position.set(-0.2, 2.55, 0); g.add(long);
+      const short = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.3), bone({ roughness: 0.4 })); short.position.set(0.2, 2.55, 0); g.add(short);
+      const cats = [], ans = [], bub = [], sg = new THREE.SphereGeometry(0.075, 14, 10), cm = tinted({ bumpMap: PEB, bumpScale: 0.6 }), am = bone({ bumpMap: PEB, bumpScale: 0.6 }), bm = glow(1.2);
+      const rnd = () => Math.random();
+      for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(sg, cm); m.userData = { y: 0.2 + rnd() * 0.75, z: (rnd() - 0.5) * 0.9, o: rnd(), s: 0.18 + rnd() * 0.1 }; g.add(m); cats.push(m); }
+      for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(sg, am); m.userData = { y: 0.2 + rnd() * 0.75, z: (rnd() - 0.5) * 0.9, o: rnd(), s: 0.18 + rnd() * 0.1 }; g.add(m); ans.push(m); }
+      for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.035 + rnd() * 0.03, 10, 8), bm); m.userData = { z: (rnd() - 0.5) * 0.6, o: rnd(), s: 0.4 + rnd() * 0.3 }; g.add(m); bub.push(m); }
+      return [g, (tt) => {
+        cats.forEach((m) => { const u = m.userData, k = (u.o + tt * u.s) % 1; m.position.set(-0.08 - k * (X - 0.2), u.y, u.z); m.scale.setScalar(k > 0.92 ? (1 - k) * 12 : 1); });
+        ans.forEach((m) => { const u = m.userData, k = (u.o + tt * u.s) % 1; m.position.set(0.08 + k * (X - 0.2), u.y, u.z); m.scale.setScalar(k > 0.92 ? (1 - k) * 12 : 1); });
+        bub.forEach((m) => { const u = m.userData, k = (u.o + tt * u.s) % 1; m.position.set(X - 0.1 - Math.sin(k * 9 + u.o * 6) * 0.04, 0.15 + k * 1.0, u.z); m.scale.setScalar(k > 0.95 ? 0.01 : 0.7 + k * 0.6); });
+      }, [0.15, -1.75], 0.95, [0.28, -0.45, 0]];
+    },
+    /* аккумулятор: заряд то набирается, то уходит, по проводу к лампочке бегут электроны */
+    battery() {
+      const g = new THREE.Group(), R = 0.7, H = 2.3;
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 56), bone({ bumpMap: PEB, bumpScale: 1 })); body.position.y = H / 2; g.add(body);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.01, R + 0.01, 0.42, 56), tinted({ bumpMap: PEB, bumpScale: 0.8 })); band.position.y = H - 0.21; g.add(band);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.2, 32), tinted({ roughness: 0.35 })); cap.position.y = H + 0.1; g.add(cap);
+      const pm = glow(1.2), plus = new THREE.Group();
+      plus.add(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.05, 0.07), pm), new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, 0.26), pm)); plus.position.y = H + 0.22; g.add(plus);
+      const segs = [], sgeo = new THREE.CylinderGeometry(R + 0.03, R + 0.03, 0.26, 56, 1, true, -0.9, 1.8);
+      for (let i = 0; i < 5; i++) {
+        const m = new THREE.Mesh(sgeo, new THREE.MeshStandardMaterial({ color: COL.clone(), emissive: COL.clone(), emissiveIntensity: 0, roughness: 0.3, side: THREE.DoubleSide }));
+        m.position.y = 0.25 + i * 0.33; g.add(m); segs.push(m);
+      }
+      const wire = new THREE.CatmullRomCurve3([V(0, H + 0.2, 0), V(0, H + 0.6, 0), V(0.9, H + 0.75, 0), V(1.75, H + 0.2, 0), V(1.95, 1.45, 0), V(1.85, 0.4, 0), V(1.2, 0.05, 0), V(R, 0.05, 0)]);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(wire, 160, 0.03, 8), bone({ roughness: 0.35 })));
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 32, 22), new THREE.MeshStandardMaterial({ color: BONE(), emissive: COL.clone(), emissiveIntensity: 1, roughness: 0.2, transparent: true, opacity: 0.9 }));
+      bulb.position.copy(wire.getPointAt(0.55)); g.add(bulb);
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.3, 0.08, 56), bone({ bumpMap: PEB, bumpScale: 0.8, sheen: 0.4 })); foot.position.set(0.5, -0.04, 0); g.add(foot);
+      const els = [], eg = new THREE.SphereGeometry(0.055, 12, 8);
+      for (let i = 0; i < 10; i++) { const e = new THREE.Mesh(eg, glow(2)); g.add(e); els.push([e, i / 10]); }
+      return [g, (tt) => {
+        const lvl = (Math.sin(tt * 0.6) * 0.5 + 0.5) * 5;
+        segs.forEach((m, i) => { m.material.emissiveIntensity = Math.max(0, Math.min(1, lvl - i)) * 1.3; });
+        els.forEach(([e, o]) => e.position.copy(wire.getPointAt(1 - (o + tt * 0.08) % 1)));
+        bulb.material.emissiveIntensity = 0.6 + lvl * 0.25;
+      }, [-0.3, -2.0], 0.78, [0.2, -0.35, 0]];
     },
     derivative() {
       const g = new THREE.Group(), f = (x) => 0.16 * x * x * x - 0.62 * x, df = (x) => 0.48 * x * x - 0.62;
