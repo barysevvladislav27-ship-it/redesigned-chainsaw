@@ -67,43 +67,73 @@ const Map3D = (function () {
     if (line) lines.push(line);
     return lines;
   }
-  /* подпись картинкой: строки разными шрифтами, при желании на тёмной плашке */
+  /* подпись картинкой: строки разными шрифтами, при желании на тёмной плашке.
+     Сначала только меряем (размер нужен для раскладки и нажатий), рисуем — когда подпись впервые видна.
+     Так на телефоне в памяти лежат картинки лишь тех подписей, что на экране: иначе Safari перезагружает страницу. */
+  const LK = 1.6; /* чёткость подписей: холст в 1,6 раза крупнее (экран рисуется не больше чем в 1,75) */
+  let MG = null;
   function textTex(rows, o) {
-    const c = document.createElement('canvas'), g = c.getContext('2d'), K = 2, lines = [];
+    if (!MG) MG = document.createElement('canvas').getContext('2d');
+    const lines = [];
     rows.forEach((r) => {
-      g.font = r.font.replace('PX', r.px + 'px');
-      (r.wrap ? wrapText(g, r.text, r.wrap) : [r.text]).forEach((t) => lines.push({ t: t, r: r, w: g.measureText(t).width, lh: r.px * (r.lh || 1.3) }));
+      MG.font = r.font.replace('PX', r.px + 'px');
+      (r.wrap ? wrapText(MG, r.text, r.wrap) : [r.text]).forEach((t) => lines.push({ t: t, r: r, w: MG.measureText(t).width, lh: r.px * (r.lh || 1.3) }));
     });
     const pad = o.pad || 0, glow = o.glow || 0, py = o.padY || 0.5;
     const W = Math.ceil(Math.max.apply(null, lines.map((l) => l.w)) + pad * 2 + glow * 2), H = Math.ceil(lines.reduce((a, l) => a + l.lh, 0) + pad * 2 * py + glow * 2);
-    c.width = W * K; c.height = H * K; g.scale(K, K);
-    if (o.bg) {
-      g.fillStyle = o.bg; g.beginPath();
-      if (g.roundRect) g.roundRect(glow, glow, W - glow * 2, H - glow * 2, o.radius || 8); else g.rect(glow, glow, W - glow * 2, H - glow * 2);
-      g.fill();
-    }
-    let y = glow + pad * py;
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    lines.forEach((l) => {
-      g.font = l.r.font.replace('PX', l.r.px + 'px'); g.fillStyle = l.r.color;
-      if (l.r.glow) { g.shadowColor = l.r.glow; g.shadowBlur = l.r.px * 0.45; g.fillText(l.t, W / 2, y + l.lh / 2); }
-      g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = l.r.glow ? 2 : 0; g.shadowOffsetY = l.r.glow ? 1.5 : 0;
-      g.fillText(l.t, W / 2, y + l.lh / 2); g.shadowBlur = 0; g.shadowOffsetY = 0;
-      y += l.lh;
-    });
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
-    return { tex: t, w: W, h: H };
+    const paint = () => {
+      const c = document.createElement('canvas'), g = c.getContext('2d');
+      c.width = Math.ceil(W * LK); c.height = Math.ceil(H * LK); g.scale(LK, LK);
+      if (o.bg) {
+        g.fillStyle = o.bg; g.beginPath();
+        if (g.roundRect) g.roundRect(glow, glow, W - glow * 2, H - glow * 2, o.radius || 8); else g.rect(glow, glow, W - glow * 2, H - glow * 2);
+        g.fill();
+      }
+      let y = glow + pad * py;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      lines.forEach((l) => {
+        g.font = l.r.font.replace('PX', l.r.px + 'px'); g.fillStyle = l.r.color;
+        if (l.r.glow) { g.shadowColor = l.r.glow; g.shadowBlur = l.r.px * 0.45; g.fillText(l.t, W / 2, y + l.lh / 2); }
+        g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = l.r.glow ? 2 : 0; g.shadowOffsetY = l.r.glow ? 1.5 : 0;
+        g.fillText(l.t, W / 2, y + l.lh / 2); g.shadowBlur = 0; g.shadowOffsetY = 0;
+        y += l.lh;
+      });
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
+      t.generateMipmaps = false; t.minFilter = T.LinearFilter;
+      /* картинка ушла в видеокарту — холст больше не нужен */
+      t.onUpdate = () => { c.width = c.height = 1; };
+      return t;
+    };
+    return { tex: null, w: W, h: H, paint: paint };
   }
+  const texOf = (r) => r.tex || (r.tex = r.paint());
+  const freeTex = (r) => { if (r && r.tex) { r.tex.dispose(); r.tex = null; } };
   function makeLabel(it, build, unit, center, list) {
     const m = new T.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false, opacity: 0 });
     const s = new T.Sprite(m); s.renderOrder = 8; s.center.set(center[0], center[1]); s.visible = false; scene.add(s);
-    const L = { it: it, s: s, build: build, unit: unit, a: 0 };
-    L.main = build(false); L.alt = build.length ? build(true) : null; L.curR = L.main; m.map = L.main.tex;
+    const L = { it: it, s: s, build: build, unit: unit, a: 0, hasAlt: build.length > 0, alt: null, hid: 0 };
+    L.main = build(false); L.curR = L.main;
     labels.push(L); if (list) list.push(L); it.lab = L;
     return L;
   }
-  function dropLabel(L) { L.main.tex.dispose(); if (L.alt) L.alt.tex.dispose(); L.s.material.dispose(); scene.remove(L.s); }
-  function useAlt(L, yes) { const want = yes && L.alt ? L.alt : L.main; L.curR = want; if (L.s.material.map !== want.tex) { L.s.material.map = want.tex; L.s.material.needsUpdate = true; } }
+  function dropLabel(L) { freeTex(L.main); freeTex(L.alt); L.s.material.dispose(); scene.remove(L.s); }
+  /* вторая картинка (выбранная тема, свой этаж) строится, только когда нужна; у тем — одна на всю карту */
+  function useAlt(L, yes) {
+    if (yes && L.hasAlt && !L.alt) L.alt = L.build(true);
+    if (!yes && L.alt && L.it.kind === 'topic') { if (L.s.material.map === L.alt.tex) { L.s.material.map = null; L.s.material.needsUpdate = true; } freeTex(L.alt); L.alt = null; }
+    L.curR = yes && L.alt ? L.alt : L.main;
+  }
+  /* показать картинку подписи на спрайте; давно спрятанные подписи отдают память */
+  function showTex(L, now) {
+    if (L.s.visible) {
+      L.hid = 0;
+      const t = texOf(L.curR);
+      if (L.s.material.map !== t) { L.s.material.map = t; L.s.material.needsUpdate = true; }
+    } else if (L.main.tex || L.alt && L.alt.tex) {
+      if (!L.hid) L.hid = now;
+      else if (now - L.hid > 6000) { L.s.material.map = null; L.s.material.needsUpdate = true; freeTex(L.main); freeTex(L.alt); L.hid = 0; }
+    }
+  }
   /* вблизи подпись растёт медленнее, издали не тает в точку */
   function sizeLabel(L, d) {
     const topic = L.it.kind === 'topic';
@@ -415,7 +445,12 @@ const Map3D = (function () {
   let lastT = 0, time = 0, still = 0, cullDirty = true, shown = new Set();
   const lastCam = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0 };
   function loop(now) {
-    if (!on || $('map').hidden) { loopOn = false; return; }
+    if (!on || $('map').hidden) {
+      loopOn = false;
+      /* ушли с карты (например, на страницу темы со своей 3D-моделью) — подписи освобождают память, вернёмся — нарисуются снова */
+      labels.forEach((L) => { L.s.visible = false; L.a = 0; if (L.s.material.map) { L.s.material.map = null; L.s.material.needsUpdate = true; } freeTex(L.main); freeTex(L.alt); });
+      return;
+    }
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, ((now || 0) - lastT) / 1000 || 0.016); lastT = now || 0; time += reduce() ? 0 : dt;
     fly(dt);
@@ -511,11 +546,13 @@ const Map3D = (function () {
     const placed = cand.filter((L) => shown.has(L)).map((L) => L.rect)
       .concat(labels.filter((L) => (L.it.kind === 'exam' || L.it.kind === 'title') && L.want > 0.3 && L.rect).map((L) => L.rect));
     cand.forEach((L) => { if (!shown.has(L) && (L.it === selT || !placed.some((r) => ov(r, L.rect)))) { shown.add(L); placed.push(L.rect); } });
+    const nowT = performance.now();
     labels.forEach((L) => {
       const goalA = L.cull && !shown.has(L) ? 0 : L.want;
       L.a += (goalA - L.a) * Math.min(1, dt * 9);
       L.s.material.opacity = L.a; L.s.visible = L.a > 0.01;
       L.s.renderOrder = L.it === selT ? 9 : 8;
+      showTex(L, nowT);
     });
     shown.forEach((L) => { if (!(L.want > 0.05)) shown.delete(L); });
     renderer.render(scene, camera);

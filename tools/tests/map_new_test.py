@@ -5,7 +5,7 @@ key = [l.split()[1] for l in (root / 'lec3/build.log').read_text().splitlines() 
 seed = {}
 for i, (id_, sec, title) in enumerate([('mx28kgauzo7xot', 'chem', 'ОВР'), ('c1thdyn', 'chem', 'Химическая термодинамика'), ('c1atom', 'chem', 'Строение атома'), ('c1polar', 'chem', 'Полярность молекул'), ('m1limit', 'math', 'Предел функции в точке')]):
     seed['topics/' + id_] = {'section': sec, 'sem': 1, 'title': title, 'about': '', 'slot': i + 1, 'links': {}, 'steps': {}, 'created': 1795980750726 + i}
-    seed['content/' + id_] = {'items': {'d1': {'kind': 'def', 'term': 'Термин', 'text': 'текст', 'learned': i % 2 == 0, 'created': 1}}}
+    seed['content/' + id_] = {'items': {'d1': {'kind': 'def', 'term': 'Термин', 'text': 'текст', 'learned': i % 2 == 0, 'created': 1, **({'rep': {'step': 2, 'last': '2026-12-02', 'due': '2099-01-01'}} if i % 2 == 0 else {})}}}
 port = 8770
 proc = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=root / 'check/srv3', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(0.8); res = []
