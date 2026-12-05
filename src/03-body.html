@@ -151,6 +151,7 @@ body.panning .portal{animation-play-state:paused}
 .node i{opacity:calc(.78 + .22 * var(--g,0))}
 .node.sel i,.node.lifted i{opacity:1}
 .node.due i{animation:twinkle 2.6s ease-in-out infinite}
+.world.far .node.due i,.world.far .exnode,.world.far .exnode::before,.world.far .portal,.world.far .wl,.world.far .wl > *{animation:none}
 @keyframes twinkle{0%,100%{opacity:calc(.78 + .22 * var(--g,0))}50%{opacity:calc(.58 + .2 * var(--g,0))}}
 @media (prefers-reduced-motion:reduce){.node.due i{animation:none}}
 .node.lit i::before{content:'';position:absolute;left:50%;top:50%;width:calc(var(--dot) * 2.3);height:calc(var(--dot) * 2.3);transform:translate(-50%,-50%);clip-path:polygon(50% 0,53% 47%,100% 50%,53% 53%,50% 100%,47% 53%,0 50%,47% 47%);background:radial-gradient(circle,#FFFFFF 0,rgba(255,250,235,.9) 18%,rgba(255,240,210,0) 60%);pointer-events:none}

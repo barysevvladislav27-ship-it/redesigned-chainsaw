@@ -989,6 +989,7 @@ body.panning .portal{animation-play-state:paused}
 .node i{opacity:calc(.78 + .22 * var(--g,0))}
 .node.sel i,.node.lifted i{opacity:1}
 .node.due i{animation:twinkle 2.6s ease-in-out infinite}
+.world.far .node.due i,.world.far .exnode,.world.far .exnode::before,.world.far .portal,.world.far .wl,.world.far .wl > *{animation:none}
 @keyframes twinkle{0%,100%{opacity:calc(.78 + .22 * var(--g,0))}50%{opacity:calc(.58 + .2 * var(--g,0))}}
 @media (prefers-reduced-motion:reduce){.node.due i{animation:none}}
 .node.lit i::before{content:'';position:absolute;left:50%;top:50%;width:calc(var(--dot) * 2.3);height:calc(var(--dot) * 2.3);transform:translate(-50%,-50%);clip-path:polygon(50% 0,53% 47%,100% 50%,53% 53%,50% 100%,47% 53%,0 50%,47% 47%);background:radial-gradient(circle,#FFFFFF 0,rgba(255,250,235,.9) 18%,rgba(255,240,210,0) 60%);pointer-events:none}
@@ -2658,13 +2659,13 @@ const MapView = (function () {
     const sz = size();
     const px = view.x + p.x * view.s, py = view.y + p.y * view.s;
     drawInfo();
+    const low = sz.h - 86 - info.offsetHeight - 40;
     if (view.s < NEAR && !focusX) {
       if (!back) back = view;
-      const v = fitView(info.offsetHeight + 98);
-      setView(v.x, v.y, v.s, true);
+      const s2 = 0.5, ty = Math.max(244, Math.min(low, (226 + low) / 2));
+      setView(sz.w / 2 - p.x * s2, ty - p.y * s2, s2, true);
       return;
     }
-    const low = sz.h - 86 - info.offsetHeight - 40;
     if (py > low || py < 226 || px < 48 || px > sz.w - 48) {
       const nx = Math.min(sz.w - 70, Math.max(70, px)), ny = Math.max(244, Math.min(low, (226 + low) / 2));
       setView(view.x + nx - px, view.y + ny - py, view.s, true);
@@ -2741,6 +2742,7 @@ const MapView = (function () {
     const near = s >= NEAR;
     world.classList.toggle('labels', near || (moving && s >= 0.28));
     world.classList.toggle('moving', moving);
+    world.classList.toggle('far', s < NEAR);
     if (drift(styled.vars)) {
       styled.vars = s;
       const set = (k, v) => world.style.setProperty(k, v + 'px');

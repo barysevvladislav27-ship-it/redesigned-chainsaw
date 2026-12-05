@@ -517,14 +517,14 @@ const MapView = (function () {
     const sz = size();
     const px = view.x + p.x * view.s, py = view.y + p.y * view.s;
     drawInfo();
-    /* на общем плане уменьшаем карту так, чтобы темы помещались над подсказкой */
+    const low = sz.h - 86 - info.offsetHeight - 40;
+    /* на общем плане плавно приближаемся к теме, она встаёт над карточкой (крестик вернёт общий план) */
     if (view.s < NEAR && !focusX) {
       if (!back) back = view;
-      const v = fitView(info.offsetHeight + 98);
-      setView(v.x, v.y, v.s, true);
+      const s2 = 0.5, ty = Math.max(244, Math.min(low, (226 + low) / 2));
+      setView(sz.w / 2 - p.x * s2, ty - p.y * s2, s2, true);
       return;
     }
-    const low = sz.h - 86 - info.offsetHeight - 40;
     if (py > low || py < 226 || px < 48 || px > sz.w - 48) {
       const nx = Math.min(sz.w - 70, Math.max(70, px)), ny = Math.max(244, Math.min(low, (226 + low) / 2));
       setView(view.x + nx - px, view.y + ny - py, view.s, true);
@@ -603,6 +603,8 @@ const MapView = (function () {
     const near = s >= NEAR;
     world.classList.toggle('labels', near || (moving && s >= 0.28));
     world.classList.toggle('moving', moving);
+    /* издали мерцание и пульсация не видны, а на телефоне каждая такая звезда держит в памяти огромную картинку */
+    world.classList.toggle('far', s < NEAR);
     /* размеры тем и подписей зависят только от масштаба: при сдвиге не трогаем,
        а пока меняют масштаб двумя пальцами, подправляем их реже (см. drift) */
     if (drift(styled.vars)) {
