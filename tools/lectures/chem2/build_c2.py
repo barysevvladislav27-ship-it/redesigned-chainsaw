@@ -39,8 +39,10 @@ for k, T in enumerate(TOPICS):
     items = {
         'main': {'kind': 'note', 'title': 'Главное', 'text': '\n'.join('- ' + m for m in T['main']), 'created': c + 1},
         'lec1': {'kind': 'note', 'title': T['lec'][0], 'text': fix(T['lec'][1]), 'figkey': figkey, 'created': c + 2},
-        'check': {'kind': 'note', 'title': 'Сверить с тетрадью', 'text': '\n'.join('- ' + m for m in T['check']), 'created': c + 3},
+        'fixed': {'kind': 'note', 'title': 'Исправлено по учебнику', 'text': '\n'.join('- ' + m for m in T['fixed']), 'created': c + 3},
     }
+    if T['check']:
+        items['check'] = {'kind': 'note', 'title': 'Сверить с тетрадью', 'text': '\n'.join('- ' + m for m in T['check']), 'created': c + 3}
     for j, (term, text, src) in enumerate(T['defs']):
         items['d%02d' % j] = {'kind': 'def', 'term': term, 'text': text, 'source': src, 'learned': False, 'created': c + 10 + j}
     docs['topics/' + T['id']] = {'section': 'chem', 'title': T['title'], 'about': T['about'], 'slot': 18 + k,
