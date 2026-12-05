@@ -437,15 +437,35 @@ const MapView = (function () {
     return { s: s, x: sz.w / 2 - (c.l + c.r) / 2 * s, y: top + availH / 2 - (c.t + c.b) / 2 * s };
   }
   const clamp = (s) => Math.min(1.6, Math.max(Math.min(0.14, fitView().s * 0.8), s));
+  /* плавный переход двигает карту по кадрам, как палец, а не CSS-анимацией:
+     анимация всей карты заставляла Safari на телефоне собирать её в одну огромную картинку, и страница перезагружалась */
+  let glideRaf = 0;
   function setView(x, y, s, smooth, later) {
     if (!isFinite(x) || !isFinite(y) || !isFinite(s) || s <= 0) return;
-    view = { x: x, y: y, s: s };
+    if (glideRaf) { cancelAnimationFrame(glideRaf); glideRaf = 0; endLive(0); }
     clearTimeout(smoothTimer);
-    world.classList.toggle('smooth', !!smooth);
+    world.classList.remove('smooth');
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (smooth && !reduce && (Math.abs(x - view.x) + Math.abs(y - view.y) > 2 || Math.abs(s / view.s - 1) > 0.01)) { glide({ x: x, y: y, s: s }); return; }
+    view = { x: x, y: y, s: s };
     /* движения пальца собираются в один кадр экрана */
     if (later) { if (!frame) frame = requestAnimationFrame(() => { frame = 0; paint(); }); }
     else paint();
-    if (smooth) smoothTimer = setTimeout(() => world.classList.remove('smooth'), 550);
+  }
+  function glide(to) {
+    const sz = size(), cx = sz.w / 2, cy = sz.h / 2, from = view, t0 = performance.now(), D = 480;
+    const a = { x: (cx - from.x) / from.s, y: (cy - from.y) / from.s }, b = { x: (cx - to.x) / to.s, y: (cy - to.y) / to.s };
+    startLive();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / D), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const sc = from.s * Math.pow(to.s / from.s, e), px = a.x + (b.x - a.x) * e, py = a.y + (b.y - a.y) * e;
+      view = k < 1 ? { x: cx - px * sc, y: cy - py * sc, s: sc } : { x: to.x, y: to.y, s: to.s };
+      if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      paint();
+      if (k < 1) glideRaf = requestAnimationFrame(step);
+      else { glideRaf = 0; endLive(0); }
+    };
+    glideRaf = requestAnimationFrame(step);
   }
   function startLive() {
     clearTimeout(settleTimer);
