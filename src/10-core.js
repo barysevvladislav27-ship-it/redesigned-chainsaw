@@ -95,7 +95,7 @@ function art(markup) {
 /* ---------- сессия: зимняя или летняя ----------
    С сентября по январь — зимняя (сюда же коллоквиумы осеннего семестра), с февраля по август — летняя.
    Если даты нет — по сегодняшнему дню. Цвет предмета остаётся, сезон добавляет снежинку или звезду в листьях */
-const SEASON = { winter: { name: 'зимняя сессия', c: '#BFE6FF' }, summer: { name: 'летняя сессия', c: '#FFD27A' } };
+const SEASON = { winter: { name: 'зимний', c: '#BFE6FF' }, summer: { name: 'летний', c: '#FFD27A' } };
 function seasonOf(x) {
   const m = x && /^\d{4}-(\d{2})-\d{2}$/.exec(str(x.date)), mon = m ? Number(m[1]) : new Date().getMonth() + 1;
   return mon >= 9 || mon <= 1 ? 'winter' : 'summer';
@@ -134,10 +134,10 @@ const SEASON_ICON = {
   winter: '<svg aria-hidden="true" width="13" height="13" viewBox="-10 -10 20 20"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5"/></g></svg>',
   summer: '<svg aria-hidden="true" width="13" height="13" viewBox="-10 -10 20 20"><path d="M0 9C-7 4.5-7-4.5 0-9 7-4.5 7 4.5 0 9Z" fill="currentColor"/></svg>'
 };
-/* табличка «зимняя сессия» / «летняя сессия» */
+/* табличка «зимний экзамен» / «летний зачёт» / «зимний коллоквиум» */
 function seasonChip(x) {
   const s = seasonOf(x);
-  return h('span', { class: 'tg-chip ssn ssn-' + s }, art(SEASON_ICON[s]), SEASON[s].name);
+  return h('span', { class: 'tg-chip ssn ssn-' + s }, art(SEASON_ICON[s]), SEASON[s].name + ' ' + exWord(x).toLowerCase());
 }
 const ICON = {
   back: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',

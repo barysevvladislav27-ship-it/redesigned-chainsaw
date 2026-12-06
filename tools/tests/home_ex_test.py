@@ -24,6 +24,10 @@ try:
             check('%d: 3 cards' % vw, cards.count() == 3, cards.count())
             names = [cards.nth(i).locator('.exbadge').inner_text() for i in range(cards.count())]
             check('%d: nearest first, then later, then undated' % vw, names == ['Коллоквиум', 'Экзамен', 'Зачёт'], names)
+            chips = [cards.nth(i).locator('.ssn').inner_text() for i in range(cards.count())]
+            check('%d: season chips name the kind' % vw, chips[:2] == ['зимний коллоквиум', 'зимний экзамен'] and chips[2] in ('зимний зачёт', 'летний зачёт'), chips)
+            bad = pg.evaluate("[...document.styleSheets].flatMap(s => [...s.cssRules]).map(r => r.cssText).filter(t => /data:image\\/svg\\+xml,[^\"]*#/.test(t)).length")
+            check('%d: no raw # inside svg pictures in css (Safari cuts them)' % vw, bad == 0, bad)
             check('%d: no page horizontal scroll' % vw, pg.evaluate('document.documentElement.scrollWidth <= innerWidth'))
             pg.screenshot(path=str(root / ('check/hx-%d-a.png' % vw)))
             pg.locator('.hxdot').nth(2).click(); pg.wait_for_timeout(900)
