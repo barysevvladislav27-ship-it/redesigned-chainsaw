@@ -185,8 +185,14 @@ function chaptersOf(sec, sem) {
 function chapterAnchor(sec, k, n) {
   const home = homeOf(sec);
   if (n < 2) return home;
-  const d = Math.min(1.25, 2.5 / (n - 1)), a = 3.89 + (k - (n - 1) / 2) * d * 2;
-  return { x: home.x + Math.cos(a) * 860, y: home.y + Math.sin(a) * 700 };
+  /* до трёх глав — как раньше; больше — подковой слева от середины (справа граница с физикой),
+     круг растёт с числом глав, чтобы соседние завитки не налезали; название раздела и экзамен остаются внутри */
+  if (n <= 3) {
+    const d = Math.min(1.25, 2.5 / (n - 1)), a = 3.89 + (k - (n - 1) / 2) * d * 2;
+    return { x: home.x + Math.cos(a) * 860, y: home.y + Math.sin(a) * 700 };
+  }
+  const step = 3.6 / (n - 1), r = Math.max(860, 900 / step), a = Math.PI + (k - (n - 1) / 2) * step;
+  return { x: home.x + Math.cos(a) * r, y: home.y + 600 + Math.sin(a) * r * 0.85 };
 }
 /* каждая глава — свой завиток: темы идут по спирали от центра наружу в порядке лекций */
 function layArms(sec, sem) {
