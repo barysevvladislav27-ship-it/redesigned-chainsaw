@@ -34,7 +34,7 @@ const Map3D = (function () {
   let floors = [], pillars = null, ring = null, beam = null, beamCore = null, beamMat = null, linkLines = null, pathLines = null, examLines = null;
   let TX = null, tipEl = null;
   const st = { theta: 0.55, phi: 1.12, r: 100, tx: 0, ty: 0, tz: 0.5 };
-  let fitRadius = 100, anim = null, after = null;
+  let fitRadius = 100, fitBase = 100, floorK = 1, anim = null, after = null;
   let tipFor = null, pend = null;
 
   /* ---------- холсты для картинок ---------- */
@@ -210,7 +210,17 @@ const Map3D = (function () {
     camera.setViewOffset(w, hh, 0, -Math.round((UI_TOP - UI_BOTTOM) / 2), w, hh);
     camera.updateProjectionMatrix();
     const tn = Math.tan(21 * Math.PI / 180), upp = Math.max(56 / w, 52 / Math.max(180, hh - UI_TOP - UI_BOTTOM));
-    fitRadius = Math.max(45, Math.min(190, upp * hh / (2 * tn)));
+    fitBase = Math.max(45, Math.min(190, upp * hh / (2 * tn)));
+    fitRadius = fitBase * floorK;
+  }
+  /* круг этажа растёт, если темы разошлись дальше (кольца матана), и камера отходит так же */
+  function sizeFloors(layers) {
+    let far = 0;
+    layers.forEach((L) => L.topics.concat(L.exams).concat(L.chapters).forEach((q) => { far = Math.max(far, Math.hypot(q.x, q.y) * S + 4.5); }));
+    floorK = Math.max(1, far / 31);
+    floors.forEach((m) => m.scale.setScalar(floorK));
+    if (pillars) pillars.scale.set(floorK, 1, floorK);
+    fitRadius = fitBase * floorK;
   }
 
   /* ---------- записи: темы, экзамены, связи всех семестров ---------- */
@@ -236,6 +246,7 @@ const Map3D = (function () {
     if (key === dataKey) return;
     dataKey = key;
     clearDyn();
+    sizeFloors(d.layers);
     const V = () => new T.Vector3();
     d.layers.forEach((L) => {
       const y0 = (L.n - 1) * LAYER;
@@ -324,7 +335,7 @@ const Map3D = (function () {
     if (!it) { anim = goal(cur); return; }
     anim = { tx: it.p.x, tz: it.p.z + 1.5, ty: (it.sem - 1) * LAYER, r: Math.min(fitRadius, it.kind === 'exam' ? 48 : 30), phi: 0.95 };
   }
-  function zoomBy(f) { anim = null; st.r = Math.max(6, Math.min(260, st.r * f)); }
+  function zoomBy(f) { anim = null; st.r = Math.max(6, Math.min(260 * floorK, st.r * f)); }
 
   /* ---------- нажатия, пальцы, мышь, клавиши ---------- */
   const tmp = { v: null };
@@ -375,7 +386,7 @@ const Map3D = (function () {
   let ray = null, plane = null, hit = null;
   function zoomAt(f, x, y) {
     anim = null;
-    const nr = Math.max(6, Math.min(260, st.r * f)), ff = nr / st.r;
+    const nr = Math.max(6, Math.min(260 * floorK, st.r * f)), ff = nr / st.r;
     ray.setFromCamera({ x: x / cv.clientWidth * 2 - 1, y: -(y / cv.clientHeight) * 2 + 1 }, camera);
     plane.constant = -(cur - 1) * LAYER;
     if (ray.ray.intersectPlane(plane, hit) && Math.hypot(hit.x, hit.z) < 34) {
