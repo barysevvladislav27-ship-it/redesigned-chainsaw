@@ -41,17 +41,23 @@ const Map3D = (function () {
   function tex(size, draw) { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
   function radial(g, s, stops) { const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); stops.forEach((q) => gr.addColorStop(q[0], q[1])); g.fillStyle = gr; g.fillRect(0, 0, s, s); }
   function starShape(g, s, Rr, r) { g.save(); g.translate(s / 2, s / 2); g.beginPath(); g.moveTo(0, -Rr); g.lineTo(r, -r); g.lineTo(Rr, 0); g.lineTo(r, r); g.lineTo(0, Rr); g.lineTo(-r, r); g.lineTo(-Rr, 0); g.lineTo(-r, -r); g.closePath(); g.restore(); }
+  function starTex(glow, body) {
+    return tex(256, (g, s) => {
+      radial(g, s, [[0, glow[0]], [0.21, glow[1]], [0.35, glow[2]], [1, glow[2]]]);
+      starShape(g, s, s * 0.22, s * 0.044);
+      const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s * 0.22);
+      body.forEach((c, i) => gr.addColorStop([0, 0.22, 0.5, 1][i], c));
+      g.fillStyle = gr; g.fill();
+    });
+  }
   function textures() {
     return {
       glow: tex(128, (g, s) => radial(g, s, [[0, 'rgba(255,255,255,1)'], [0.16, 'rgba(255,255,255,.7)'], [0.42, 'rgba(255,255,255,.2)'], [1, 'rgba(255,255,255,0)']])),
       core: tex(64, (g, s) => radial(g, s, [[0, 'rgba(255,255,255,1)'], [0.35, 'rgba(255,243,224,.95)'], [0.6, 'rgba(255,240,210,.25)'], [1, 'rgba(255,240,210,0)']])),
-      star: tex(256, (g, s) => {
-        radial(g, s, [[0, 'rgba(255,226,130,.7)'], [0.21, 'rgba(255,170,40,.22)'], [0.35, 'rgba(255,150,30,0)'], [1, 'rgba(255,150,30,0)']]);
-        starShape(g, s, s * 0.22, s * 0.044);
-        const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s * 0.22);
-        gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(0.22, '#FFF6C8'); gr.addColorStop(0.5, '#FFD23B'); gr.addColorStop(1, '#FF9A1F');
-        g.fillStyle = gr; g.fill();
-      }),
+      star: starTex(['rgba(255,226,130,.7)', 'rgba(255,170,40,.22)', 'rgba(255,150,30,0)'], ['#FFFFFF', '#FFF6C8', '#FFD23B', '#FF9A1F']),
+      /* летняя — чисто жёлтая, зимняя — синяя */
+      starSummer: starTex(['rgba(255,236,120,.75)', 'rgba(255,205,40,.24)', 'rgba(255,200,30,0)'], ['#FFFFFF', '#FFF8C4', '#FFE03A', '#FFC21A']),
+      starWinter: starTex(['rgba(140,200,255,.75)', 'rgba(60,130,255,.26)', 'rgba(60,130,255,0)'], ['#FFFFFF', '#DDF1FF', '#5DB4FF', '#2A6CFF']),
       spark: tex(128, (g, s) => { starShape(g, s, s * 0.5, s * 0.03); const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); gr.addColorStop(0, '#fff'); gr.addColorStop(0.18, 'rgba(255,250,235,.9)'); gr.addColorStop(0.6, 'rgba(255,240,210,0)'); g.fillStyle = gr; g.fill(); }),
       ring: tex(128, (g, s) => { g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.arc(s / 2, s / 2, s * 0.4, 0, 7); g.stroke(); }),
       neb: tex(128, (g, s) => radial(g, s, [[0, 'rgba(255,255,255,1)'], [0.45, 'rgba(255,255,255,.45)'], [1, 'rgba(255,255,255,0)']]))
@@ -263,8 +269,8 @@ const Map3D = (function () {
       L.exams.forEach((x0) => {
         const x = Object.assign({ kind: 'exam', sem: L.n }, x0);
         x.p = new T.Vector3(x.x * S, y0 + 2.6, x.y * S);
-        /* зимой звезда ледяная, летом тёплая */
-        x.star = sprite(TX.star, x.season === 'winter' ? '#D4EEFF' : x.season === 'summer' ? '#FFE7A0' : '#FFFFFF', 5, dyn); x.star.position.copy(x.p);
+        /* зимой звезда синяя, летом жёлтая */
+        x.star = sprite(x.season === 'winter' ? TX.starWinter : x.season === 'summer' ? TX.starSummer : TX.star, '#FFFFFF', 5, dyn); x.star.position.copy(x.p);
         exams.push(x); byId.set(x.id, x);
         const wint = x.season === 'winter';
         makeLabel(x, () => textTex([{ text: x.word, px: 30, font: 'PX ' + FONT_MAP, color: wint ? '#E2F5FF' : '#FFE7A0', glow: wint ? 'rgba(150,210,255,.95)' : 'rgba(255,190,60,.95)', lh: 1.25 }]
