@@ -41,13 +41,33 @@ const Map3D = (function () {
   function tex(size, draw) { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; }
   function radial(g, s, stops) { const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); stops.forEach((q) => gr.addColorStop(q[0], q[1])); g.fillStyle = gr; g.fillRect(0, 0, s, s); }
   function starShape(g, s, Rr, r) { g.save(); g.translate(s / 2, s / 2); g.beginPath(); g.moveTo(0, -Rr); g.lineTo(r, -r); g.lineTo(Rr, 0); g.lineTo(r, r); g.lineTo(0, Rr); g.lineTo(-r, r); g.lineTo(-Rr, 0); g.lineTo(-r, -r); g.closePath(); g.restore(); }
-  function starTex(glow, body) {
+  /* снежинка: 6 лучей с веточками */
+  function flake(g, x, y, r, w, a) {
+    g.save(); g.translate(x, y); g.strokeStyle = 'rgba(240,250,255,' + a + ')'; g.lineWidth = w; g.lineCap = 'round';
+    for (let k = 0; k < 6; k++) {
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -r); g.moveTo(0, -r * 0.6); g.lineTo(-r * 0.26, -r * 0.82); g.moveTo(0, -r * 0.6); g.lineTo(r * 0.26, -r * 0.82); g.stroke();
+      g.rotate(Math.PI / 3);
+    }
+    g.restore();
+  }
+  function starTex(glow, body, frost) {
     return tex(256, (g, s) => {
       radial(g, s, [[0, glow[0]], [0.21, glow[1]], [0.35, glow[2]], [1, glow[2]]]);
-      starShape(g, s, s * 0.22, s * 0.044);
-      const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s * 0.22);
-      body.forEach((c, i) => gr.addColorStop([0, 0.22, 0.5, 1][i], c));
+      const R = s * 0.22, r = s * 0.044, c = s / 2;
+      starShape(g, s, R, r);
+      const gr = g.createRadialGradient(c, c, 0, c, c, R);
+      body.forEach((q, i) => gr.addColorStop([0, 0.22, 0.5, 1][i], q));
       g.fillStyle = gr; g.fill();
+      if (!frost) return;
+      /* зимняя: светлые грани как у льдинки, инеевая кромка, снежинка в центре и снег вокруг */
+      g.save(); g.translate(c, c); g.fillStyle = 'rgba(255,255,255,.36)';
+      for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -R); g.lineTo(r, -r); g.closePath(); g.fill(); g.rotate(Math.PI / 2); }
+      g.restore();
+      starShape(g, s, R, r); g.strokeStyle = 'rgba(242,251,255,.9)'; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; flake(g, c + Math.sin(a) * R * 0.68, c - Math.cos(a) * R * 0.68, 4.5, 1.3, 0.95); }
+      flake(g, c, c, 9, 2, 1);
+      [[0.18, 0.3, 6], [0.8, 0.22, 5], [0.12, 0.7, 5], [0.86, 0.66, 6], [0.33, 0.12, 4], [0.66, 0.88, 4.5], [0.27, 0.86, 3.5], [0.72, 0.1, 3.5]]
+        .forEach((q, i) => flake(g, q[0] * s, q[1] * s, q[2], 1.2, 0.45 + 0.1 * (i % 4)));
     });
   }
   function textures() {
@@ -57,7 +77,7 @@ const Map3D = (function () {
       star: starTex(['rgba(255,226,130,.7)', 'rgba(255,170,40,.22)', 'rgba(255,150,30,0)'], ['#FFFFFF', '#FFF6C8', '#FFD23B', '#FF9A1F']),
       /* летняя — чисто жёлтая, зимняя — синяя */
       starSummer: starTex(['rgba(255,236,120,.75)', 'rgba(255,205,40,.24)', 'rgba(255,200,30,0)'], ['#FFFFFF', '#FFF8C4', '#FFE03A', '#FFC21A']),
-      starWinter: starTex(['rgba(140,200,255,.75)', 'rgba(60,130,255,.26)', 'rgba(60,130,255,0)'], ['#FFFFFF', '#DDF1FF', '#5DB4FF', '#2A6CFF']),
+      starWinter: starTex(['rgba(140,200,255,.75)', 'rgba(60,130,255,.26)', 'rgba(60,130,255,0)'], ['#FFFFFF', '#E4F5FF', '#6CBEFF', '#2A6CFF'], true),
       spark: tex(128, (g, s) => { starShape(g, s, s * 0.5, s * 0.03); const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); gr.addColorStop(0, '#fff'); gr.addColorStop(0.18, 'rgba(255,250,235,.9)'); gr.addColorStop(0.6, 'rgba(255,240,210,0)'); g.fillStyle = gr; g.fill(); }),
       ring: tex(128, (g, s) => { g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.arc(s / 2, s / 2, s * 0.4, 0, 7); g.stroke(); }),
       neb: tex(128, (g, s) => radial(g, s, [[0, 'rgba(255,255,255,1)'], [0.45, 'rgba(255,255,255,.45)'], [1, 'rgba(255,255,255,0)']]))
