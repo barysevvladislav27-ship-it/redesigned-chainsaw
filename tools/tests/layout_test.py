@@ -1,4 +1,4 @@
-# Живые созвездия: матан — рукав на каждую главу, химия — «паутина» по связям, физика не двигается; «Разложить заново» и отмена.
+# Живые созвездия «острова»: у матана кольцо на каждую главу, у химии — кольца по смыслу; физика не двигается; «Разложить заново» и отмена.
 import base64, json, math, pathlib, subprocess, sys, time
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from playwright.sync_api import sync_playwright
@@ -35,8 +35,9 @@ try:
         pg.goto('http://127.0.0.1:%d/#map' % port); pg.wait_for_timeout(3000)
         P = lambda: pg.evaluate("Object.fromEntries([...document.querySelectorAll('.node')].map(n => [n.dataset.id, [parseFloat(n.style.left), parseFloat(n.style.top)]]))")
         before = P()
-        check('new chapter VI topics already stand along an arm (not on the grid)', all(k in before for k in ('m2deriv', 'm2asym')) and spread(v for k, v in before.items() if k.startswith('m2')) > 180, spread(v for k, v in before.items() if k.startswith('m2')))
-        check('chapter labels on the map', pg.locator('.chlabel').count() == 2, pg.locator('.chlabel').all_inner_texts())
+        check('new chapter VI topics already stand on their ring (not on the grid)', all(k in before for k in ('m2deriv', 'm2asym')) and spread(v for k, v in before.items() if k.startswith('m2')) > 180, spread(v for k, v in before.items() if k.startswith('m2')))
+        labs = [x.split('\n')[0].upper() for x in pg.locator('.chlabel').all_inner_texts()]
+        check('chapter labels on the map: two math chapters and chem groups', sum(1 for x in labs if x.startswith('ГЛАВА')) == 2 and any('СТРОЕНИЕ' in x for x in labs) and any('РАСТВОР' in x for x in labs), labs)
         pg.screenshot(path=str(root / 'check/lay-before.png'))
         pg.locator('#movebtn').click(); pg.wait_for_timeout(300)
         check('relayout button in move mode, bar stays compact', pg.locator('#moverelay').is_visible() and pg.locator('#movebar').bounding_box()['height'] < 130, pg.locator('#movebar').bounding_box())
@@ -55,6 +56,15 @@ try:
         check('positions saved', all(st['topics/' + k].get('pos') for k in math_ids + chem_ids))
         xs = sorted(round(after[k][0] / 60) for k in chem_ids)
         check('chem no longer on a grid (many different columns)', len(set(xs)) > len(chem_ids) * 0.6, xs)
+        # кольца: темы одной главы стоят на окружности вокруг своей середины
+        def ring_ok(ids):
+            ps = [after[k] for k in ids]; cx = sum(p[0] for p in ps) / len(ps); cy = sum(p[1] for p in ps) / len(ps)
+            ds = [math.hypot((p[0] - cx) / 1.15, (p[1] - cy) / 0.88) for p in ps]
+            return max(ds) - min(ds) < 30
+        ch5 = [k for k in math_ids if k.startswith('m1')]; ch6 = [k for k in math_ids if k.startswith('m2')]
+        check('each math chapter is a ring', ring_ok(ch5) and ring_ok(ch6))
+        ex = st['topics/c1examchem'].get('pos') if 'topics/c1examchem' in st else None
+        check('chem exam stands in the middle of its rings', ex is None or (min(after[k][0] for k in chem_ids) < ex['x'] < max(after[k][0] for k in chem_ids)), ex)
         pg.locator('#moveundo').click(); pg.wait_for_timeout(2000)
         back = P()
         check('undo returns everything', all(abs(back[k][0] - before[k][0]) < 2 and abs(back[k][1] - before[k][1]) < 2 for k in GRID), [(k, back[k], before[k]) for k in GRID][:2])

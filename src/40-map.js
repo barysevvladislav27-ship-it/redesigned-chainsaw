@@ -103,11 +103,14 @@ const MapView = (function () {
       p.dataset.a = l.a; p.dataset.b = l.b;
       svg.appendChild(p);
     };
-    inner.forEach((l) => put(l, { stroke: SEC[S.topics.get(l.a).section].color, 'stroke-opacity': 0.5, 'data-w': 1.6 }));
+    /* в кольцах: связь внутри главы (группы) яркая, между разными — бледная, чтобы кольца читались */
+    const grp = new Map();
+    Object.keys(STYLE).filter((sec) => STYLE[sec] === 'islands').forEach((sec) => chaptersOf(sec, sem()).forEach((c, k) => c.topics.forEach((t) => grp.set(t.id, sec + k))));
+    inner.forEach((l) => put(l, { stroke: SEC[S.topics.get(l.a).section].color, 'stroke-opacity': grp.has(l.a) && grp.get(l.a) !== grp.get(l.b) ? 0.2 : 0.5, 'data-w': 1.6 }));
     cross.forEach((l) => put(l, { stroke: '#FFE7A0', 'stroke-opacity': 0.42, 'data-w': 1.4, 'data-dash': '5 7' }));
     /* дорожка лекций: внутри главы темы соединены тонким пунктиром по порядку (где нет обычной связи) */
     const has = new Set(links.map((l) => l.a + '|' + l.b).concat(links.map((l) => l.b + '|' + l.a)));
-    Object.keys(STYLE).filter((sec) => STYLE[sec] === 'arms').forEach((sec) => chaptersOf(sec, sem()).forEach((c) => {
+    Object.keys(STYLE).filter((sec) => STYLE[sec] === 'islands').forEach((sec) => chaptersOf(sec, sem()).forEach((c) => {
       const ids = c.topics.map((t) => t.id).filter((id) => pos.has(id));
       for (let i = 1; i < ids.length; i++) {
         if (has.has(ids[i - 1] + '|' + ids[i])) continue;
@@ -177,15 +180,15 @@ const MapView = (function () {
       b.dataset.id = t.id;
       nodes.appendChild(b);
     });
-    /* подписи глав в серединах завитков математики: «Глава V», полное название — когда карта приближена */
-    Object.keys(STYLE).filter((sec) => STYLE[sec] === 'arms').forEach((sec) => {
+    /* подписи в серединах колец: «Глава V» (полное название — когда карта приближена), у химии — название группы */
+    Object.keys(STYLE).filter((sec) => STYLE[sec] === 'islands').forEach((sec) => {
       const chs = chaptersOf(sec, sem());
       chs.forEach((c, k) => {
         if (!c.ch) return;
         const ps = c.topics.map((t) => pos.get(t.id)).filter(Boolean);
         if (!ps.length) return;
-        /* середина завитка: среднее мест его тем (если темы двигали руками, подпись идёт за ними) */
-        const p = { x: ps.reduce((a, q) => a + q.x, 0) / ps.length, y: ps.reduce((a, q) => a + q.y, 0) / ps.length };
+        /* середина кольца: среднее мест его тем (если темы двигали руками, подпись идёт за ними); над одной-двумя темами — чуть выше */
+        const p = { x: ps.reduce((a, q) => a + q.x, 0) / ps.length, y: ps.reduce((a, q) => a + q.y, 0) / ps.length - (ps.length < 3 ? 90 : 0) };
         const m = /^(Глава\s+[IVXL]+)\.?\s*(.*)$/i.exec(c.ch);
         nodes.appendChild(h('span', { class: 'chlabel', 'aria-hidden': 'true', style: 'left:' + Math.round(p.x) + 'px;top:' + Math.round(p.y) + 'px;--c:' + SEC[sec].color },
           m ? m[1] : c.ch, m && m[2] ? h('small', null, m[2]) : null));
@@ -244,12 +247,12 @@ const MapView = (function () {
         .map((l) => ({ a: l.a, b: l.b, why: l.why || '' }));
       const has = new Set(ls.map((l) => l.a + '|' + l.b).concat(ls.map((l) => l.b + '|' + l.a)));
       const chapters = [];
-      Object.keys(STYLE).filter((sec) => STYLE[sec] === 'arms').forEach((sec) => chaptersOf(sec, n).forEach((c) => {
+      Object.keys(STYLE).filter((sec) => STYLE[sec] === 'islands').forEach((sec) => chaptersOf(sec, n).forEach((c) => {
         const ids = c.topics.map((t) => t.id).filter((id) => p.has(id));
         for (let i = 1; i < ids.length; i++) if (!has.has(ids[i - 1] + '|' + ids[i])) ls.push({ a: ids[i - 1], b: ids[i], why: '', trail: true });
         if (!c.ch || !ids.length) return;
         const ps = ids.map((id) => p.get(id)), m = /^(Глава\s+[IVXL]+)\.?\s*(.*)$/i.exec(c.ch);
-        chapters.push({ x: Math.round(ps.reduce((a, q) => a + q.x, 0) / ps.length), y: Math.round(ps.reduce((a, q) => a + q.y, 0) / ps.length), name: m ? m[1] : c.ch, sub: m && m[2] ? m[2] : '', color: SEC[sec].color });
+        chapters.push({ x: Math.round(ps.reduce((a, q) => a + q.x, 0) / ps.length), y: Math.round(ps.reduce((a, q) => a + q.y, 0) / ps.length - (ps.length < 3 ? 90 : 0)), name: m ? m[1] : c.ch, sub: m && m[2] ? m[2] : '', color: SEC[sec].color });
       }));
       layers.push({
         n: n,

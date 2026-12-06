@@ -163,10 +163,11 @@ function findSpot(sec, center, taken, from, jitter) {
 /* места, которые уже перетащили, но хранилище ещё не подтвердило */
 const pendingPos = new Map();
 const savedPos = (t) => pendingPos.get(t.id) || t.pos;
-/* ---------- живые созвездия ----------
-   математика: каждая глава — свой рукав галактики, темы идут по нему в порядке лекций;
-   химия: «паутина» — связанные темы притягиваются, остальные расходятся; физика остаётся как есть */
-const STYLE = { math: 'arms', chem: 'web' };
+/* ---------- живые созвездия: «острова» ----------
+   математика: каждая глава (поле chapter) — своё кольцо; химия: кольца по смыслу (строение вещества, энергетика,
+   растворы, электрохимия). Кольца стоят вокруг звезды экзамена по порядку, темы по кольцу — в порядке лекций.
+   Физика остаётся как есть. */
+const STYLE = { math: 'islands', chem: 'islands' };
 const ROMAN = { I: 1, V: 5, X: 10, L: 50 };
 function chapterNo(ch) {
   const m = /([IVXL]+)\b/.exec(str(ch));
@@ -175,87 +176,90 @@ function chapterNo(ch) {
   for (let i = 0; i < m[1].length; i++) { const a = ROMAN[m[1][i]], b = ROMAN[m[1][i + 1]] || 0; n += a < b ? -a : a; }
   return n;
 }
-/* главы раздела по порядку: [{ ch, topics }] */
+/* группы химии: порядок колец и слова в названии темы; что не подошло — в группу темы, с которой больше всего связей */
+const CHEM_GROUPS = [
+  ['Строение вещества', /атом|периодическ|связ|гибридиз|орбитал|полярн|межмолекул|комплексн|кристалл|изотоп|ядр/],
+  ['Энергетика и скорость', /термохим|термодинам|энтальп|энтроп|гиббс|кинетик|катализ|скорост|равновеси/],
+  ['Растворы', /раствор|диссоциац|электролит|(^|[^а-яё])ph|кислот|основани|гидролиз|буфер|ионн/],
+  ['Электрохимия', /(^|[^а-яё])овр|окисл|восстанов|гальванич|электрод|электролиз|источник\S* тока|коррози|аккумулятор/]
+];
+const CHEM_ORDER = ['Строение вещества', 'Энергетика и скорость', 'Растворы', 'Электрохимия'];
+function chemGroupOf(t, pool) {
+  if (t.chapter) return t.chapter;
+  const s = str(t.title).toLowerCase();
+  /* «Равновесия в растворах» — это растворы, поэтому электрохимия и растворы проверяются раньше энергетики */
+  for (const k of [3, 2, 1, 0]) if (CHEM_GROUPS[k][1].test(s)) return CHEM_GROUPS[k][0];
+  const votes = {};
+  pool.forEach((o) => {
+    if (o.id === t.id || (!t.links[o.id] && !o.links[t.id])) return;
+    const s2 = str(o.title).toLowerCase(), g = CHEM_GROUPS.find((x) => x[1].test(s2));
+    if (g) votes[g[0]] = (votes[g[0]] || 0) + 1;
+  });
+  const best = Object.keys(votes).sort((x, y) => votes[y] - votes[x])[0];
+  return best || 'Другое';
+}
+/* главы (у химии — группы) раздела по порядку: [{ ch, topics }] */
 function chaptersOf(sec, sem) {
-  const by = new Map();
-  topicList(sec).filter(inSem(sem)).forEach((t) => { const k = t.chapter || ''; if (!by.has(k)) by.set(k, []); by.get(k).push(t); });
-  return Array.from(by.entries()).map(([ch, ts]) => ({ ch: ch, topics: ts })).sort((a, b) => (a.ch ? chapterNo(a.ch) : 1e4) - (b.ch ? chapterNo(b.ch) : 1e4));
+  const by = new Map(), ts = topicList(sec).filter(inSem(sem));
+  ts.forEach((t) => { const k = sec === 'chem' ? chemGroupOf(t, ts) : (t.chapter || ''); if (!by.has(k)) by.set(k, []); by.get(k).push(t); });
+  const rank = (ch) => (sec === 'chem' ? (CHEM_ORDER.indexOf(ch) + 1 || 50) : ch ? chapterNo(ch) : 1e4);
+  return Array.from(by.entries()).map(([ch, list]) => ({ ch: ch, topics: list })).sort((a, b) => rank(a.ch) - rank(b.ch));
 }
-/* центр завитка главы: главы стоят рядом, вверху и слева от середины раздела (справа граница, снизу название) */
-function chapterAnchor(sec, k, n) {
-  const home = homeOf(sec);
-  if (n < 2) return home;
-  /* до трёх глав — как раньше; больше — подковой слева от середины (справа граница с физикой),
-     круг растёт с числом глав, чтобы соседние завитки не налезали; название раздела и экзамен остаются внутри */
-  if (n <= 3) {
-    const d = Math.min(1.25, 2.5 / (n - 1)), a = 3.89 + (k - (n - 1) / 2) * d * 2;
-    return { x: home.x + Math.cos(a) * 860, y: home.y + Math.sin(a) * 700 };
+/* радиус кольца: соседние звёзды на кольце стоят не ближе ширины подписи */
+const ringRadius = (n) => (n < 2 ? 0 : Math.max(250, 175 / Math.sin(Math.PI / n)));
+function layIslands(sec, sem) {
+  const out = new Map(), chs = chaptersOf(sec, sem).filter((c) => c.topics.length);
+  if (!chs.length) return out;
+  const home = homeOf(sec), title = TITLE_AT[sec];
+  const rr = chs.map((c) => ringRadius(c.topics.length)), sz = rr.map((r) => r + 210);
+  const total = sz.reduce((a, q) => a + 2 * q + 80, 0), R = Math.max(total / (2 * Math.PI), Math.max.apply(null, sz) + 330);
+  /* химия зажата между названием сверху и границей снизу, поэтому её эллипс плоский; у математики — почти круг */
+  const fx = sec === 'chem' ? 1.75 : 1.25, fy = sec === 'chem' ? 0.55 : 0.95;
+  /* 1) кольца по эллипсу вокруг экзамена (по часовой стрелке, начиная сверху) и раздвигаем, пока не перестанут налезать */
+  let acc = -Math.PI / 2;
+  const B = chs.map((c, k) => { const da = (2 * sz[k] + 80) / total * 2 * Math.PI, a = acc + da / 2; acc += da; return { x: Math.cos(a) * R * fx, y: Math.sin(a) * R * fy, s: sz[k] }; });
+  const C = { x: 0, y: 0 };
+  const apart = () => {
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+      const dx = B[j].x - B[i].x, dy = B[j].y - B[i].y, d = Math.hypot(dx, dy) || 1, need = B[i].s + B[j].s + 40;
+      if (d < need) { const k = (need - d) / 2 / d; B[i].x -= dx * k; B[i].y -= dy * k; B[j].x += dx * k; B[j].y += dy * k; }
+    }
+  };
+  const away = (o, rad) => B.forEach((b) => {
+    const dx = b.x - o.x, dy = b.y - o.y, d = Math.hypot(dx, dy) || 1, need = b.s + rad;
+    if (d < need) { b.x += dx / d * (need - d); b.y += dy / d * (need - d); }
+  });
+  for (let it = 0; it < 400; it++) {
+    apart(); away(C, 300);
+    if (it < 300) B.forEach((b) => { b.x -= b.x * 0.004; b.y -= b.y * 0.004; });
   }
-  const step = 3.6 / (n - 1), r = Math.max(860, 900 / step), a = Math.PI + (k - (n - 1) / 2) * step;
-  return { x: home.x + Math.cos(a) * r, y: home.y + 600 + Math.sin(a) * r * 0.85 };
-}
-/* каждая глава — свой завиток: темы идут по спирали от центра наружу в порядке лекций */
-function layArms(sec, sem) {
-  const out = new Map(), chs = chaptersOf(sec, sem), n = chs.length;
+  /* 2) весь рисунок вместе с экзаменом сдвигаем в свой раздел: середина — на место раздела, края — внутри границ */
+  const x0 = Math.min.apply(null, B.map((b) => b.x - b.s)), x1 = Math.max.apply(null, B.map((b) => b.x + b.s));
+  const y0 = Math.min.apply(null, B.map((b) => b.y - b.s)), y1 = Math.max.apply(null, B.map((b) => b.y + b.s));
+  let dx = home.x - (x0 + x1) / 2, dy = home.y - (y0 + y1) / 2;
+  if (sec === 'chem') dy = Math.min(dy, -EDGE_GAP_Y - 60 - y1);
+  if (sec === 'math') { dx = Math.min(dx, -EDGE_GAP_X - 60 - x1); dy = Math.max(dy, EDGE_GAP_Y + 60 - y0); }
+  B.forEach((b) => { b.x += dx; b.y += dy; });
+  C.x += dx; C.y += dy;
+  /* 3) добивка: не залезать на название раздела и за границы, не налезать друг на друга и на экзамен */
+  const keepIn = (b) => {
+    if (sec === 'chem') b.y = Math.min(b.y, -EDGE_GAP_Y - 60 - b.s * 0.8);
+    if (sec === 'math') { b.x = Math.min(b.x, -EDGE_GAP_X - 60 - b.s * 0.9); b.y = Math.max(b.y, EDGE_GAP_Y + 60 + b.s * 0.8); }
+  };
+  for (let it = 0; it < 300; it++) { away(title, 560); apart(); away(C, 300); B.forEach(keepIn); }
   chs.forEach((c, k) => {
-    const o = chapterAnchor(sec, k, n);
-    let ang = 0.6 + k * 2.1;
+    const n = c.topics.length, r = rr[k];
     c.topics.forEach((t, i) => {
-      const r = 150 + i * 50;
-      if (i) ang += 285 / r;
-      const j = jitterOf(t.id);
-      out.set(t.id, { x: Math.round(o.x + Math.cos(ang) * r * 1.1 + j.x), y: Math.round(o.y + Math.sin(ang) * r * 0.9 + j.y) });
+      const a = -Math.PI / 2 + i / n * Math.PI * 2;
+      out.set(t.id, { x: Math.round(B[k].x + Math.cos(a) * r * 1.15), y: Math.round(B[k].y + Math.sin(a) * r * 0.88) });
     });
   });
+  out.exam = { x: Math.round(C.x), y: Math.round(C.y) };
   return out;
 }
-function layWeb(sec, sem, fixed) {
-  const home = homeOf(sec), ts = topicList(sec).filter(inSem(sem));
-  const ga = Math.PI * (3 - Math.sqrt(5));
-  const P = ts.map((t, i) => {
-    const f = fixed && fixed.get(t.id);
-    if (f) return { id: t.id, x: f.x, y: f.y, pin: true };
-    const r = 260 * Math.sqrt(i + 0.7), a = i * ga + (idHash(t.id) % 100) / 100;
-    return { id: t.id, x: home.x + Math.cos(a) * r, y: home.y + Math.sin(a) * r * 0.8, pin: false };
-  });
-  const at = new Map(P.map((p, i) => [p.id, i]));
-  const ext = examList(sec).filter(inSem(sem)).map(examPos).concat([TITLE_AT[sec]]);
-  const E = [];
-  ts.forEach((t) => { for (const o in t.links) if (t.links[o] && at.has(o)) E.push([at.get(t.id), at.get(o)]); });
-  for (let it = 0; it < 420; it++) {
-    const F = P.map(() => [0, 0]);
-    for (let i = 0; i < P.length; i++) {
-      for (let j = i + 1; j < P.length; j++) {
-        const dx = P[i].x - P[j].x, dy = (P[i].y - P[j].y) * 1.3, d2 = dx * dx + dy * dy + 1, d = Math.sqrt(d2), k = 150000 / d2;
-        F[i][0] += dx / d * k; F[i][1] += dy / d * k; F[j][0] -= dx / d * k; F[j][1] -= dy / d * k;
-      }
-      ext.forEach((e) => { const dx = P[i].x - e.x, dy = P[i].y - e.y, d2 = dx * dx + dy * dy + 1, d = Math.sqrt(d2), k = 260000 / d2; F[i][0] += dx / d * k; F[i][1] += dy / d * k; });
-      F[i][0] -= (P[i].x - home.x) * 0.012; F[i][1] -= (P[i].y - home.y) * 0.016;
-    }
-    E.forEach(([i, j]) => { const dx = P[j].x - P[i].x, dy = P[j].y - P[i].y, d = Math.hypot(dx, dy) || 1, k = (d - 430) * 0.06;
-      F[i][0] += dx / d * k; F[i][1] += dy / d * k; F[j][0] -= dx / d * k; F[j][1] -= dy / d * k; });
-    const cap = it < 300 ? 40 : 12;
-    P.forEach((p, i) => { if (p.pin) return; p.x += Math.max(-cap, Math.min(cap, F[i][0])); p.y += Math.max(-cap, Math.min(cap, F[i][1])); const q = clampPos(sec, p); p.x = q.x; p.y = q.y; });
-  }
-  /* добивка: звёзды и подписи не должны налезать друг на друга */
-  for (let it = 0; it < 80; it++) {
-    let moved = false;
-    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
-      const dx = P[i].x - P[j].x, dy = P[i].y - P[j].y;
-      if (Math.abs(dx) >= 330 || Math.abs(dy) >= 200) continue;
-      const d = Math.hypot(dx, dy) || 1, push = 14, ux = dx / d || 1, uy = dy / d;
-      [[P[i], 1], [P[j], -1]].forEach(([q, sg]) => { if (q.pin) return; const c = clampPos(sec, { x: q.x + ux * push * sg, y: q.y + uy * push * sg }); q.x = c.x; q.y = c.y; });
-      moved = true;
-    }
-    if (!moved) break;
-  }
-  return new Map(P.map((p) => [p.id, { x: Math.round(p.x), y: Math.round(p.y) }]));
-}
-/* раскладка раздела по его правилу; fixed — уже стоящие темы (для «паутины»: их не двигаем) */
-function layoutSection(sec, sem, fixed) {
-  if (STYLE[sec] === 'arms') return layArms(sec, sem);
-  if (STYLE[sec] === 'web') return layWeb(sec, sem, fixed);
-  return null;
+/* раскладка раздела по его правилу */
+function layoutSection(sec, sem) {
+  return STYLE[sec] === 'islands' ? layIslands(sec, sem) : null;
 }
 /* места тем одного семестра; экзамены семестра тоже занимают место */
 function placeTopics(sem) {
@@ -270,7 +274,7 @@ function placeTopics(sem) {
   const lay = {};
   loose.forEach((t) => {
     const sec = t.section;
-    if (STYLE[sec] && !lay[sec]) lay[sec] = layoutSection(sec, sem, out);
+    if (STYLE[sec] && !lay[sec]) lay[sec] = layoutSection(sec, sem);
     const want = lay[sec] && lay[sec].get(t.id);
     if (want) {
       const q = clampPos(sec, want), title = TITLE_AT[sec];
@@ -292,9 +296,15 @@ async function relayout(sem) {
   await freezeLayout();
   const before = [], jobs = [];
   Object.keys(STYLE).forEach((sec) => {
-    const lay = layoutSection(sec, sem, null);
+    const lay = layoutSection(sec, sem);
     if (!lay) return;
-    const placed = placeTopics(sem), taken = examList(sec).filter(inSem(sem)).map(examPos);
+    const placed = placeTopics(sem), xs = examList(sec).filter(inSem(sem)), taken = xs.map(examPos);
+    /* экзамен раздела встаёт в середину колец */
+    if (lay.exam && xs.length) {
+      const x = xs[0], was = savedPos(x) ? clampPos(sec, savedPos(x)) : examPos(x), p = clampPos(sec, lay.exam);
+      taken[0] = p;
+      if (Math.hypot(was.x - p.x, was.y - p.y) >= 4) { before.push({ id: x.id, back: was }); jobs.push(moveTopic(x.id, p)); }
+    }
     topicList(sec).filter(inSem(sem)).forEach((t) => {
       let p = clampPos(sec, lay.get(t.id)), title = TITLE_AT[sec];
       if (Math.abs(p.x - title.x) < 520 && Math.abs(p.y - title.y) < 200) p = findSpot(sec, p, taken, 0, { x: 0, y: 0 });
