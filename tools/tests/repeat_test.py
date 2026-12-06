@@ -16,7 +16,7 @@ seed = {
     'd1': {'kind': 'def', 'term': 'Атомная орбиталь', 'text': 'Область пространства вокруг ядра, где вероятность обнаружения электрона составляет девяносто пять процентов.', 'created': 1},
     'd2': {'kind': 'def', 'term': 'Изотопы', 'text': 'Атомы одного химического элемента, имеющие разное количество нейтронов в ядре.', 'learned': True, 'rep': {'step': 1, 'last': D(-4), 'due': D(-1)}, 'created': 2},
     'd3': {'kind': 'def', 'term': 'Энергия ионизации', 'text': 'Минимальная энергия, необходимая для отрыва электрона от нейтрального атома.', 'learned': True, 'rep': {'step': 2, 'last': D(-1), 'due': D(6)}, 'created': 3},
-    'd4': {'kind': 'def', 'term': 'Электроотрицательность', 'text': 'Способность атома в молекуле притягивать к себе общие электронные пары.', 'learned': False, 'rep': {'step': 0, 'last': D(-1), 'due': D(-1)}, 'created': 4},
+    'd4': {'kind': 'def', 'term': 'Электроотрицательность', 'text': 'Электроотрицательность — способность атома в молекуле притягивать к себе общие электронные пары.', 'learned': False, 'rep': {'step': 0, 'last': D(-1), 'due': D(-1)}, 'created': 4},
     'd5': {'kind': 'def', 'term': 'Нуклид', 'text': 'Вид атомов с определённым числом протонов и нейтронов.', 'red': True, 'created': 5}}},
   'topics/x1': T('Экзамен по химии', 'chem', kind='exam', date=D(12)),
   'content/x1': {'items': {('q%d' % i): {'kind': 'question', 'n': i, 'text': 'Вопрос номер %d про атом' % i, 'answer': 'Ответ %d' % i, 'topics': ['t1'], 'created': 10 + i} for i in range(1, 7)}},
@@ -136,6 +136,8 @@ try:
         pg.locator('.qmodes .seg button', has_text='Пары').click(); wait()
         terms = pg.locator('.pairs .pr.term')
         check('pairs: four terms and four definitions', terms.count() == 4 and pg.locator('.pairs .pr.what').count() == 4)
+        leak = pg.evaluate("Array.from(document.querySelectorAll('.pairs .pr.term')).filter((t) => { const d = document.querySelector('.pairs .pr.what[data-id=\"' + t.dataset.id + '\"]'); return d && t.textContent.trim().length > 3 && d.textContent.toLowerCase().indexOf(t.textContent.trim().toLowerCase()) >= 0; }).map((t) => t.textContent)")
+        check('pairs: term is hidden inside its definition', not leak, leak)
         pg.evaluate("window.scrollBy(0, document.querySelector('.qmodes').getBoundingClientRect().top - 90)"); wait(200); pg.screenshot(path=str(root / 'check/q-pairs.png'))
         # одна ошибка, потом все верно
         t0 = terms.nth(0); wrong = pg.locator('.pairs .pr.what:not([data-id="%s"])' % t0.get_attribute('data-id')).first

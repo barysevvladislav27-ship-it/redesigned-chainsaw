@@ -451,6 +451,37 @@ function topicCheck(t) {
     : quizBox('t:' + t.id, topicPool(t), emptyBox('Проверять пока нечего', 'Сюда попадут определения, вопросы к экзамену по этой теме и твои вопросы.'));
   return [modes.length > 1 ? h('div', { class: 'qmodes' }, segmented(modes, key, (v) => { S.ui.qmode[t.id] = v; render(); }, 'Вид проверки', 'wrapseg')) : null, box];
 }
+/* «Пары»: в определении прячем сам термин (обычно он стоит в начале: «Электролиз — …»), иначе пару находят по первым словам */
+function maskTerm(text, term) {
+  const L = 'А-Яа-яЁёA-Za-z0-9', split = (v) => v.split(/[^А-Яа-яЁёA-Za-z0-9-]+/);
+  const stemOf = (w) => (w.length >= 7 ? w.slice(0, -2) : w.length >= 5 ? w.slice(0, -1) : w).toLowerCase();
+  const main = split(str(term).replace(/\([^)]*\)/g, ' ')).filter((w) => w.length >= 4 || /^[A-ZА-ЯЁ0-9]{2,}$/.test(w)).map(stemOf);
+  const alt = split((str(term).match(/\(([^)]*)\)/) || [])[1] || '').filter((w) => w.length >= 4).map(stemOf);
+  if (!main.length && !alt.length) return text;
+  const which = (w) => { const lw = w.toLowerCase(); return main.findIndex((s) => lw.indexOf(s) === 0); };
+  const isAlt = (w) => { const lw = w.toLowerCase(); return alt.some((s) => lw.indexOf(s) === 0); };
+  const toks = [], re = new RegExp('[' + L + ']+(?:-[' + L + ']+)*', 'g');
+  let m;
+  while ((m = re.exec(text))) toks.push({ w: m[0], a: m.index, b: m.index + m[0].length, k: which(m[0]), alt: isAlt(m[0]) });
+  /* термин целиком: подряд слова термина (между ними можно короткое «в», «и»), обязательно с главным первым словом */
+  const need = Math.min(2, main.length), cuts = [];
+  const gap = (x, y) => /^[\s,]*$/.test(text.slice(x.b, y.a));
+  for (let i = 0; i < toks.length;) {
+    if (toks[i].alt) { cuts.push([toks[i].a, toks[i].b]); i++; continue; }
+    if (toks[i].k < 0) { i++; continue; }
+    let j = i, n = 1, head = toks[i].k === 0;
+    for (let q = i + 1; q < toks.length && gap(toks[q - 1], toks[q]); q++) {
+      if (toks[q].k >= 0) { j = q; n++; if (toks[q].k === 0) head = true; }
+      else if (toks[q].w.length <= 2 && q + 1 < toks.length && toks[q + 1].k >= 0) continue;
+      else break;
+    }
+    if (n >= need && head) cuts.push([toks[i].a, toks[j].b]);
+    i = j + 1;
+  }
+  let out = text;
+  for (let k = cuts.length - 1; k >= 0; k--) out = out.slice(0, cuts[k][0]) + '…' + out.slice(cuts[k][1]);
+  return out.replace(/…\s*\(\s*…\s*\)/g, '…');
+}
 function pairsBox(t) {
   const st = S.ui.pairs[t.id];
   const defs = textDefs(t.id);
@@ -485,7 +516,7 @@ function pairsBox(t) {
   };
   const btn = (id, side) => {
     const d = byId(id);
-    const b = h('button', { class: 'pr ' + (side === 'l' ? 'term' : 'what') + (s.done.indexOf(id) >= 0 ? ' done' : ''), onclick: () => tap(b) }, side === 'l' ? str(d.term) : short(d.text));
+    const b = h('button', { class: 'pr ' + (side === 'l' ? 'term' : 'what') + (s.done.indexOf(id) >= 0 ? ' done' : ''), onclick: () => tap(b) }, side === 'l' ? str(d.term) : short(maskTerm(str(d.text), d.term)));
     b.dataset.id = id; b.dataset.side = side;
     return b;
   };
