@@ -18,7 +18,8 @@ function normTopic(id, raw) {
     kind: d.kind === 'exam' ? 'exam' : 'topic',
     date: /^\d{4}-\d{2}-\d{2}$/.test(str(d.date)) ? d.date : '',
     etype: d.etype === 'colloq' || d.etype === 'zachet' ? d.etype : '',
-    sem: Number.isInteger(d.sem) && d.sem >= 1 && d.sem <= SEMS ? d.sem : 1,
+    /* этаж карты — курс (1–4). Раньше хранили семестр (1–8): он переводится в свой курс, поле course важнее */
+    sem: Number.isInteger(d.course) && d.course >= 1 && d.course <= SEMS ? d.course : Number.isInteger(d.sem) && d.sem >= 1 && d.sem <= 8 ? Math.ceil(d.sem / 2) : 1,
     chapter: str(d.chapter).trim().slice(0, 90),
     created: num(d.created)
   };
@@ -41,9 +42,10 @@ function topicList(section) {
 function examList(section) {
   return Array.from(S.topics.values()).filter((t) => t.kind === 'exam' && (!section || t.section === section)).sort(byAge);
 }
-/* карта показывает один семестр; у каждого предмета одно скопление тем, экзамен в его середине (пока его не передвинули) */
-const SEMS = 8;
-const semName = (n) => Math.ceil(n / 2) + ' курс · ' + (n % 2 ? 1 : 2) + ' семестр';
+/* карта показывает один курс (этаж); у каждого предмета одно скопление тем, экзамен в его середине (пока его не передвинули).
+   В коде этаж по-прежнему называется sem, но это курс: 1–4 */
+const SEMS = 4;
+const semName = (n) => n + ' курс';
 const CLUSTER = { chem: { x: 0, y: -1300 }, math: { x: -1450, y: 1350 }, phys: { x: 1450, y: 1350 } };
 const homeOf = (sec) => CLUSTER[sec];
 const examPos = (x) => (x.pos ? clampPos(x.section, x.pos) : homeOf(x.section));
@@ -261,7 +263,7 @@ function layIslands(sec, sem) {
 function layoutSection(sec, sem) {
   return STYLE[sec] === 'islands' ? layIslands(sec, sem) : null;
 }
-/* места тем одного семестра; экзамены семестра тоже занимают место */
+/* места тем одного курса; экзамены курса тоже занимают место */
 function placeTopics(sem) {
   const out = new Map(), taken = { chem: [], math: [], phys: [] }, loose = [];
   const put = (t, p) => { out.set(t.id, p); taken[t.section].push(p); };
@@ -291,7 +293,7 @@ function freeSpot(section, id, near, sem) {
     .concat(examList(section).filter(inSem(s)).map(examPos));
   return findSpot(section, near ? clampPos(section, near) : homeOf(section), taken, 0, near ? { x: 0, y: 0 } : jitterOf(id));
 }
-/* «Разложить заново»: математика и химия текущего семестра встают по своему правилу; возвращает старые места для отмены */
+/* «Разложить заново»: математика и химия текущего курса встают по своему правилу; возвращает старые места для отмены */
 async function relayout(sem) {
   await freezeLayout();
   const before = [], jobs = [];
@@ -352,8 +354,8 @@ function ref(path) {
 }
 async function createTopic(data) {
   const id = newId(), now = Date.now();
-  const sem = data.sem === 2 ? 2 : 1;
-  const doc = { section: data.section, sem: sem, title: data.title, about: data.about || '', slot: nextSlot(data.section), links: {}, steps: {}, example: false, created: now, updated: now };
+  const sem = Number.isInteger(data.sem) && data.sem >= 1 && data.sem <= SEMS ? data.sem : 1;
+  const doc = { section: data.section, course: sem, title: data.title, about: data.about || '', slot: nextSlot(data.section), links: {}, steps: {}, example: false, created: now, updated: now };
   if (data.chapter) doc.chapter = data.chapter;
   /* в разделах с живым созвездием новая тема встаёт по правилу раздела (на время расчёта она «примеряется» к карте) */
   if (data.near || !STYLE[data.section]) doc.pos = freeSpot(data.section, id, data.near, sem);

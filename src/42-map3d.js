@@ -1,6 +1,6 @@
 
-/* ---------- карта в 3D: башня семестров ----------
-   Каждый семестр — прозрачный этаж с той же раскладкой, что на плоской карте. Подписи — картинки внутри сцены,
+/* ---------- карта в 3D: башня курсов ----------
+   Каждый курс — прозрачный этаж с той же раскладкой, что на плоской карте. Подписи — картинки внутри сцены,
    поэтому крутятся вместе с картой и не отстают. На компьютере можно летать: W A S D, пробел и Shift, стрелки.
    three.js грузится только при первом входе в 3D. Выбор темы, путь экзамена, глаз и карточка остаются у MapView. */
 const THREE_URLS = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'https://unpkg.com/three@0.160.0/build/three.min.js'];
@@ -263,9 +263,11 @@ const Map3D = (function () {
       L.exams.forEach((x0) => {
         const x = Object.assign({ kind: 'exam', sem: L.n }, x0);
         x.p = new T.Vector3(x.x * S, y0 + 2.6, x.y * S);
-        x.star = sprite(TX.star, '#FFFFFF', 5, dyn); x.star.position.copy(x.p);
+        /* зимой звезда ледяная, летом тёплая */
+        x.star = sprite(TX.star, x.season === 'winter' ? '#D4EEFF' : x.season === 'summer' ? '#FFE7A0' : '#FFFFFF', 5, dyn); x.star.position.copy(x.p);
         exams.push(x); byId.set(x.id, x);
-        makeLabel(x, () => textTex([{ text: x.word, px: 30, font: 'PX ' + FONT_MAP, color: '#FFE7A0', glow: 'rgba(255,190,60,.95)', lh: 1.25 }]
+        const wint = x.season === 'winter';
+        makeLabel(x, () => textTex([{ text: x.word, px: 30, font: 'PX ' + FONT_MAP, color: wint ? '#E2F5FF' : '#FFE7A0', glow: wint ? 'rgba(150,210,255,.95)' : 'rgba(255,190,60,.95)', lh: 1.25 }]
           .concat(x.small ? [{ text: x.small, px: 17, font: '600 PX ' + FONT_BODY, color: '#FFE2B0', lh: 1.4 }] : []), { glow: 14 }), 1.15, [0.5, 1]).gap = 1.4;
       });
       L.chapters.forEach((c) => {
@@ -448,7 +450,7 @@ const Map3D = (function () {
     if (Math.abs(vel.x) + Math.abs(vel.y) + Math.abs(vel.z) < 1e-3) return;
     st.tx = Math.max(-45, Math.min(45, st.tx + vel.x * dt)); st.tz = Math.max(-45, Math.min(45, st.tz + vel.z * dt));
     st.ty = Math.max(-6, Math.min((SEMS - 1) * LAYER + 8, st.ty + vel.y * dt));
-    /* долетел до другого этажа — переключатель семестров показывает его */
+    /* долетел до другого этажа — переключатель курсов показывает его */
     if (Math.abs(vel.y) > 0.3) { const n = Math.max(1, Math.min(SEMS, Math.round(st.ty / LAYER) + 1)); if (n !== cur) { cur = n; closeTip(); api.setSem(n); } }
   }
 

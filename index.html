@@ -841,6 +841,13 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
 }
 @media (min-width:1000px) and (max-height:819px){.tcol-a{position:static}}
 @media (prefers-reduced-motion:reduce){.tcard.due .dot{animation:none}}
+.hx-kick{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tg-chip.ssn,.hx .tg-chip.ssn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:4px 10px 4px 8px}
+.tg-chip.ssn-winter,.hx .tg-chip.ssn-winter{background:rgba(191,230,255,.14);color:#BFE6FF}
+.tg-chip.ssn-summer,.hx .tg-chip.ssn-summer{background:rgba(255,210,122,.14);color:#FFD27A}
+.tg-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.hx.ssn-winter{box-shadow:inset 0 0 0 1px rgba(191,230,255,.26),inset 0 0 36px rgba(191,230,255,.1)}
+.hx.ssn-summer{box-shadow:inset 0 0 0 1px rgba(255,210,122,.24),inset 0 0 36px rgba(255,210,122,.08)}
 </style>
 <style>
 #map{position:fixed;inset:0;z-index:2;overflow:hidden;color:var(--cream)}
@@ -990,6 +997,14 @@ body.panning .portal{animation-play-state:paused}
 .node i{opacity:calc(.78 + .22 * var(--g,0))}
 .node.sel i,.node.lifted i{opacity:1}
 .node.due i{animation:twinkle 2.6s ease-in-out infinite}
+.exnode.ssn-winter i{clip-path:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-24 -24 48 48%22%3E%3Cg stroke=%22#F2FBFF%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cg transform=%22rotate(0)%22%3E%3Cpath d=%22M0 0V-21M0 -13 -5 -18M0 -13 5 -18M0 -6 -4 -10M0 -6 4 -10%22/%3E%3C/g%3E%3Cg transform=%22rotate(60)%22%3E%3Cpath d=%22M0 0V-21M0 -13 -5 -18M0 -13 5 -18M0 -6 -4 -10M0 -6 4 -10%22/%3E%3C/g%3E%3Cg transform=%22rotate(120)%22%3E%3Cpath d=%22M0 0V-21M0 -13 -5 -18M0 -13 5 -18M0 -6 -4 -10M0 -6 4 -10%22/%3E%3C/g%3E%3Cg transform=%22rotate(180)%22%3E%3Cpath d=%22M0 0V-21M0 -13 -5 -18M0 -13 5 -18M0 -6 -4 -10M0 -6 4 -10%22/%3E%3C/g%3E%3Cg transform=%22rotate(240)%22%3E%3Cpath d=%22M0 0V-21M0 -13 -5 -18M0 -13 5 -18M0 -6 -4 -10M0 -6 4 -10%22/%3E%3C/g%3E%3Cg transform=%22rotate(300)%22%3E%3Cpath d=%22M0 0V-21M0 -13 -5 -18M0 -13 5 -18M0 -6 -4 -10M0 -6 4 -10%22/%3E%3C/g%3E%3C/g%3E%3Ccircle r=%223.4%22 fill=%22#FFFFFF%22/%3E%3C/svg%3E") center/contain no-repeat}
+.exnode.ssn-summer i{clip-path:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-24 -24 48 48%22%3E%3Cpath transform=%22translate(16.0 0.0) rotate(90) scale(.95)%22 d=%22M0 8C-6 4-6-4 0-8 6-4 6 4 0 8Z%22 fill=%22#6CC04A%22/%3E%3Cpath transform=%22translate(13.9 8.0) rotate(120) scale(.95)%22 d=%22M0 8C-6 4-6-4 0-8 6-4 6 4 0 8Z%22 fill=%22#9BE37A%22/%3E%3Cpath transform=%22translate(8.0 13.9) rotate(150) scale(.95)%22 d=%22M0 8C-6 4-6-4 0-8 6-4 6 4 0 8Z%22 fill=%22#6CC04A%22/%3E%3Cpath transform=%22translate(0.0 16.0) rotate(180) scale(.95)%22 d=%22M0 8C-6 4-6-4 0-8 6-4 6 4 0 8Z%22 fill=%22#9BE37A%22/%3E%3Cpath transform=%22translate(-8.0 13.9) rotate(210) scale(.95)%22 d=%22M0 8C-6 4-6-4 0-8 6-4 6 4 0 8Z%22 fill=%22#6CC04A%22/%3E%3Cpath transform=%22translate(-13.9 8.0) rotate(240) scale(.95)%22 d=%22M0 8C-6 4-6-4 0-8 6-4 6 4 0 8Z%22 fill=%22#9BE37A%22/%3E%3Cpath transform=%22translate(-16.0 0.0) rotate(270) scale(.95)%22 d=%22M0 8C-6 4-6-4 0-8 6-4 6 4 0 8Z%22 fill=%22#6CC04A%22/%3E%3Cpath transform=%22translate(-13.9 -8.0) rotate(300) scale(.95)%22 d=%22M0 8C-6 4-6-4 0-8 6-4 6 4 0 8Z%22 fill=%22#9BE37A%22/%3E%3Cpath transform=%22translate(-8.0 -13.9) rotate(330) scale(.95)%22 d=%22M0 8C-6 4-6-4 0-8 6-4 6 4 0 8Z%22 fill=%22#6CC04A%22/%3E%3Cpath transform=%22translate(-0.0 -16.0) rotate(360) scale(.95)%22 d=%22M0 8C-6 4-6-4 0-8 6-4 6 4 0 8Z%22 fill=%22#9BE37A%22/%3E%3Cpath transform=%22translate(8.0 -13.9) rotate(390) scale(.95)%22 d=%22M0 8C-6 4-6-4 0-8 6-4 6 4 0 8Z%22 fill=%22#6CC04A%22/%3E%3Cpath transform=%22translate(13.9 -8.0) rotate(420) scale(.95)%22 d=%22M0 8C-6 4-6-4 0-8 6-4 6 4 0 8Z%22 fill=%22#9BE37A%22/%3E%3Cpath d=%22M0 -14 L3.4 -3.4 L14 0 L3.4 3.4 L0 14 L-3.4 3.4 L-14 0 L-3.4 -3.4Z%22 fill=%22#FFD25A%22/%3E%3Cpath d=%22M0 -7 L1.7 -1.7 L7 0 L1.7 1.7 L0 7 L-1.7 1.7 L-7 0 L-1.7 -1.7Z%22 fill=%22#FFF6D6%22/%3E%3C/svg%3E") center/contain no-repeat}
+.exnode.ssn-winter::before{background:radial-gradient(circle,rgba(205,238,255,.62),rgba(160,215,255,.2) 42%,rgba(160,215,255,0) 70%)}
+.exnode.ssn-summer::before{background:radial-gradient(circle,rgba(255,226,130,.62),rgba(190,230,120,.2) 42%,rgba(190,230,120,0) 70%)}
+.exnode.ssn-winter b{color:#E2F5FF;text-shadow:0 0 .4em rgba(150,210,255,.9),0 .08em 0 #000}
+.exnode.ssn-winter small{color:#CFEAFF}
+.exnode.ssn-winter::after,.exnode.ssn-summer::after{content:'';position:absolute;left:50%;top:1.7em;width:9em;height:9em;transform:translate(-50%,-50%);pointer-events:none;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cg stroke=%22#EAF8FF%22 stroke-linecap=%22round%22 stroke-width=%22.9%22%3E%3Cpath stroke-opacity=%220.42%22 d=%22M25.7 11.8V15.2M24.3 12.7L27.2 14.3M24.3 14.3L27.2 12.7%22/%3E%3Cpath stroke-opacity=%220.71%22 d=%22M10.1 38.6V43.2M8.1 39.8L12.1 42.1M8.1 42.1L12.1 39.8%22/%3E%3Cpath stroke-opacity=%220.47%22 d=%22M74.4 22.6V26.3M72.8 23.5L76.0 25.3M72.8 25.3L76.0 23.5%22/%3E%3Cpath stroke-opacity=%220.77%22 d=%22M19.9 12.3V15.2M18.6 13.0L21.2 14.5M18.6 14.5L21.2 13.0%22/%3E%3Cpath stroke-opacity=%220.44%22 d=%22M80.3 76.1V80.4M78.4 77.1L82.1 79.3M78.4 79.3L82.1 77.1%22/%3E%3Cpath stroke-opacity=%220.62%22 d=%22M82.6 83.7V86.3M81.5 84.3L83.8 85.6M81.5 85.6L83.8 84.3%22/%3E%3Cpath stroke-opacity=%220.74%22 d=%22M47.6 9.9V14.5M45.6 11.1L49.6 13.4M45.6 13.4L49.6 11.1%22/%3E%3Cpath stroke-opacity=%220.58%22 d=%22M56.7 83.0V87.4M54.7 84.1L58.6 86.3M54.7 86.3L58.6 84.1%22/%3E%3Cpath stroke-opacity=%220.37%22 d=%22M18.8 29.9V34.2M16.9 31.0L20.7 33.2M16.9 33.2L20.7 31.0%22/%3E%3Cpath stroke-opacity=%220.59%22 d=%22M8.3 60.1V63.2M6.9 60.9L9.6 62.4M6.9 62.4L9.6 60.9%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.exnode.ssn-summer::after{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2295.7%22 cy=%2226.8%22 r=%223.4%22 fill=%22#FFD27A%22 fill-opacity=%22.18%22/%3E%3Ccircle cx=%2295.7%22 cy=%2226.8%22 r=%221.1%22 fill=%22#FFF4C2%22/%3E%3Ccircle cx=%2287.2%22 cy=%2218.7%22 r=%223.4%22 fill=%22#FFD27A%22 fill-opacity=%22.18%22/%3E%3Ccircle cx=%2287.2%22 cy=%2218.7%22 r=%221.1%22 fill=%22#FFF4C2%22/%3E%3Ccircle cx=%229.7%22 cy=%2229.7%22 r=%223.4%22 fill=%22#FFD27A%22 fill-opacity=%22.18%22/%3E%3Ccircle cx=%229.7%22 cy=%2229.7%22 r=%221.1%22 fill=%22#FFF4C2%22/%3E%3Ccircle cx=%2274.4%22 cy=%2262.9%22 r=%223.4%22 fill=%22#FFD27A%22 fill-opacity=%22.18%22/%3E%3Ccircle cx=%2274.4%22 cy=%2262.9%22 r=%221.1%22 fill=%22#FFF4C2%22/%3E%3Ccircle cx=%2225.8%22 cy=%2238.5%22 r=%223.4%22 fill=%22#FFD27A%22 fill-opacity=%22.18%22/%3E%3Ccircle cx=%2225.8%22 cy=%2238.5%22 r=%221.1%22 fill=%22#FFF4C2%22/%3E%3C/svg%3E")}
 .world.far .node.due i,.world.far .exnode,.world.far .exnode::before,.world.far .portal,.world.far .wl,.world.far .wl > *{animation:none}
 @keyframes twinkle{0%,100%{opacity:calc(.78 + .22 * var(--g,0))}50%{opacity:calc(.58 + .2 * var(--g,0))}}
 @media (prefers-reduced-motion:reduce){.node.due i{animation:none}}
@@ -1047,13 +1062,13 @@ body.panning .portal{animation-play-state:paused}
   </div>
   <div class="place" aria-live="polite"><span id="place">Вся карта</span></div>
   <div class="semnav">
-    <button type="button" class="round" id="semprev" aria-label="Прошлый семестр">‹</button>
-    <button type="button" id="semname" aria-label="Все курсы и семестры"><b>1 курс · 1 семестр</b><small>все курсы</small></button>
-    <button type="button" class="round" id="semnext" aria-label="Следующий семестр">›</button>
+    <button type="button" class="round" id="semprev" aria-label="Прошлый курс">‹</button>
+    <button type="button" id="semname" aria-label="Все курсы"><b>1 курс</b><small>все курсы</small></button>
+    <button type="button" class="round" id="semnext" aria-label="Следующий курс">›</button>
   </div>
   <div class="warp" id="warp" aria-hidden="true" hidden><div class="streaks" id="warpstreaks"></div><div class="warptext"><small>ПРЫЖОК</small><b id="warpname"></b></div></div>
   <div class="courses" id="courses" role="dialog" aria-label="Все курсы" hidden>
-    <div class="chead"><button type="button" class="round" id="cback" aria-label="Назад к карте">‹</button><div><b>Все курсы</b><small>путь через галактику: 4 курса, 8 семестров</small></div></div>
+    <div class="chead"><button type="button" class="round" id="cback" aria-label="Назад к карте">‹</button><div><b>Все курсы</b><small>путь через галактику: 4 курса</small></div></div>
     <div class="cbox" id="cbox"></div>
     <div class="ccard" id="ccard" aria-live="polite"></div>
   </div>
@@ -1107,7 +1122,7 @@ const S = {
   got: { topics: false, content: false },
   topics: new Map(), content: new Map(),
   route: { view: 'home', arg: '' },
-  ui: { mapSem: Math.min(8, Math.max(1, parseInt(lsGet('mapSem') || '1', 10) || 1)), routeMode: 't', examTab: 'q', routeAll: false, shown: {}, open: {}, hwDraft: {}, exam: { sec: 'all', mode: 'defs', type: 'all', skip: [], current: null, reveal: false }, quiz: {}, examFilter: 'all', filter: '', rep: { sec: 'all', on: false, queue: [], i: 0, reveal: false, done: 0, all: false }, ticket: null, qmode: {}, pairs: {}, cloze: {}, sym: {} },
+  ui: { mapSem: Math.min(4, Math.max(1, parseInt(lsGet('mapCourse') || '1', 10) || 1)), routeMode: 't', examTab: 'q', routeAll: false, shown: {}, open: {}, hwDraft: {}, exam: { sec: 'all', mode: 'defs', type: 'all', skip: [], current: null, reveal: false }, quiz: {}, examFilter: 'all', filter: '', rep: { sec: 'all', on: false, queue: [], i: 0, reveal: false, done: 0, all: false }, ticket: null, qmode: {}, pairs: {}, cloze: {}, sym: {} },
   urls: {}, pendingRender: false, renderedKey: ''
 };
 
@@ -1173,6 +1188,47 @@ function art(markup) {
   const t = document.createElement('template');
   t.innerHTML = markup.trim();
   return t.content.firstChild;
+}
+const SEASON = { winter: { name: 'зимняя сессия', c: '#BFE6FF' }, summer: { name: 'летняя сессия', c: '#FFD27A' } };
+function seasonOf(x) {
+  const m = x && /^\d{4}-(\d{2})-\d{2}$/.exec(str(x.date)), mon = m ? Number(m[1]) : new Date().getMonth() + 1;
+  return mon >= 9 || mon <= 1 ? 'winter' : 'summer';
+}
+const leafPath = (x, y, a, k, c) => '<path transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + a.toFixed(0) + ') scale(' + k + ')" d="M0 8C-6 4-6-4 0-8 6-4 6 4 0 8Z" fill="' + c + '"/>';
+function seasonStar(season, cx, cy, r) {
+  if (season === 'winter') {
+    let o = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.3).toFixed(1) + '" fill="#BFE6FF" fill-opacity=".14"/><g transform="translate(' + cx + ' ' + cy + ')" stroke="#EAF8FF" stroke-width="' + (r / 9).toFixed(2) + '" stroke-linecap="round" fill="none">';
+    for (let i = 0; i < 6; i++) o += '<g transform="rotate(' + i * 60 + ')"><path d="M0 0V-' + r + 'M0 -' + (r * .62).toFixed(1) + ' -' + (r * .22).toFixed(1) + ' -' + (r * .84).toFixed(1) + 'M0 -' + (r * .62).toFixed(1) + ' ' + (r * .22).toFixed(1) + ' -' + (r * .84).toFixed(1) + '"/></g>';
+    return o + '</g>';
+  }
+  let o = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.3).toFixed(1) + '" fill="#FFD27A" fill-opacity=".14"/>';
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; o += leafPath(cx + Math.cos(a) * r * 0.86, cy + Math.sin(a) * r * 0.86, i * 36 + 90, (r / 24).toFixed(2), i % 2 ? '#9BE37A' : '#6CC04A'); }
+  const q = r * 0.62, w = q * 0.24;
+  return o + '<path transform="translate(' + cx + ' ' + cy + ')" d="M0 -' + q + ' L' + w + ' -' + w + ' L' + q + ' 0 L' + w + ' ' + w + ' L0 ' + q + ' L-' + w + ' ' + w + ' L-' + q + ' 0 L-' + w + ' -' + w + 'Z" fill="#FFD27A"/>';
+}
+function seasonDust(season, w, hgt, n, seed) {
+  let s = 7; for (let i = 0; i < str(seed).length; i++) s = (s * 31 + str(seed).charCodeAt(i)) % 2147483647;
+  const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  let o = '';
+  for (let i = 0; i < n; i++) {
+    const x = rnd() * w, y = rnd() * hgt;
+    if (season === 'winter') {
+      const r = 1.6 + rnd() * 2.6, c = (r * .87).toFixed(1), d = (r / 2).toFixed(1);
+      o += '<path transform="translate(' + x.toFixed(0) + ' ' + y.toFixed(0) + ')" d="M0 -' + r.toFixed(1) + 'V' + r.toFixed(1) + 'M-' + c + ' -' + d + ' ' + c + ' ' + d + 'M-' + c + ' ' + d + ' ' + c + ' -' + d + '" stroke="#EAF8FF" stroke-opacity="' + (0.25 + rnd() * 0.4).toFixed(2) + '" stroke-width="1" stroke-linecap="round"/>';
+    } else {
+      const yy = hgt * 0.3 + y * 0.7;
+      o += '<circle cx="' + x.toFixed(0) + '" cy="' + yy.toFixed(0) + '" r="5" fill="#FFD27A" fill-opacity=".14"/><circle cx="' + x.toFixed(0) + '" cy="' + yy.toFixed(0) + '" r="1.6" fill="#FFF4C2"/>';
+    }
+  }
+  return o;
+}
+const SEASON_ICON = {
+  winter: '<svg aria-hidden="true" width="13" height="13" viewBox="-10 -10 20 20"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5"/></g></svg>',
+  summer: '<svg aria-hidden="true" width="13" height="13" viewBox="-10 -10 20 20"><path d="M0 9C-7 4.5-7-4.5 0-9 7-4.5 7 4.5 0 9Z" fill="currentColor"/></svg>'
+};
+function seasonChip(x) {
+  const s = seasonOf(x);
+  return h('span', { class: 'tg-chip ssn ssn-' + s }, art(SEASON_ICON[s]), SEASON[s].name);
 }
 const ICON = {
   back: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -1271,7 +1327,7 @@ function normTopic(id, raw) {
     kind: d.kind === 'exam' ? 'exam' : 'topic',
     date: /^\d{4}-\d{2}-\d{2}$/.test(str(d.date)) ? d.date : '',
     etype: d.etype === 'colloq' || d.etype === 'zachet' ? d.etype : '',
-    sem: Number.isInteger(d.sem) && d.sem >= 1 && d.sem <= SEMS ? d.sem : 1,
+    sem: Number.isInteger(d.course) && d.course >= 1 && d.course <= SEMS ? d.course : Number.isInteger(d.sem) && d.sem >= 1 && d.sem <= 8 ? Math.ceil(d.sem / 2) : 1,
     chapter: str(d.chapter).trim().slice(0, 90),
     created: num(d.created)
   };
@@ -1292,8 +1348,8 @@ function topicList(section) {
 function examList(section) {
   return Array.from(S.topics.values()).filter((t) => t.kind === 'exam' && (!section || t.section === section)).sort(byAge);
 }
-const SEMS = 8;
-const semName = (n) => Math.ceil(n / 2) + ' курс · ' + (n % 2 ? 1 : 2) + ' семестр';
+const SEMS = 4;
+const semName = (n) => n + ' курс';
 const CLUSTER = { chem: { x: 0, y: -1300 }, math: { x: -1450, y: 1350 }, phys: { x: 1450, y: 1350 } };
 const homeOf = (sec) => CLUSTER[sec];
 const examPos = (x) => (x.pos ? clampPos(x.section, x.pos) : homeOf(x.section));
@@ -1574,8 +1630,8 @@ function ref(path) {
 }
 async function createTopic(data) {
   const id = newId(), now = Date.now();
-  const sem = data.sem === 2 ? 2 : 1;
-  const doc = { section: data.section, sem: sem, title: data.title, about: data.about || '', slot: nextSlot(data.section), links: {}, steps: {}, example: false, created: now, updated: now };
+  const sem = Number.isInteger(data.sem) && data.sem >= 1 && data.sem <= SEMS ? data.sem : 1;
+  const doc = { section: data.section, course: sem, title: data.title, about: data.about || '', slot: nextSlot(data.section), links: {}, steps: {}, example: false, created: now, updated: now };
   if (data.chapter) doc.chapter = data.chapter;
   if (data.near || !STYLE[data.section]) doc.pos = freeSpot(data.section, id, data.near, sem);
   else {
@@ -1908,7 +1964,7 @@ function fitWords(root) {
 }
 window.addEventListener('resize', () => fitWords($('app')));
 if (document.fonts) document.fonts.addEventListener('loadingdone', () => fitWords($('app')));
-function beadArt(w, hgt, color, shares, kind) {
+function beadArt(w, hgt, color, shares, kind, season, seed) {
   const cx = w * (kind === 'spiral' ? 0.64 : 0.74), cy = hgt * (kind === 'spiral' ? 0.58 : 0.6), n = Math.min(shares.length, 14);
   let dots = '';
   for (let i = 0; i < n; i++) {
@@ -1919,7 +1975,8 @@ function beadArt(w, hgt, color, shares, kind) {
   }
   const ring = kind === 'spiral'
     ? '<path d="' + Array.from({ length: 60 }, (x, i) => (i ? 'L' : 'M') + (cx + Math.cos(i * 0.22) * (12 + i * 1.9)).toFixed(1) + ' ' + (cy + Math.sin(i * 0.22) * (12 + i * 1.9) * 0.82).toFixed(1)).join(' ') + '" fill="none" stroke="' + color + '" stroke-opacity=".28" stroke-dasharray="2 6"/>'
-    : '<circle cx="' + cx + '" cy="' + cy + '" r="58" fill="none" stroke="' + color + '" stroke-opacity=".22" stroke-dasharray="2 6"/><circle cx="' + cx + '" cy="' + cy + '" r="28" fill="' + color + '" fill-opacity=".16"/><circle cx="' + cx + '" cy="' + cy + '" r="12" fill="' + color + '"/>';
+    : '<circle cx="' + cx + '" cy="' + cy + '" r="58" fill="none" stroke="' + color + '" stroke-opacity=".22" stroke-dasharray="2 6"/>'
+      + (season ? seasonDust(season, w, hgt, season === 'winter' ? 16 : 9, seed) + seasonStar(season, cx, cy, 20) : '<circle cx="' + cx + '" cy="' + cy + '" r="28" fill="' + color + '" fill-opacity=".16"/><circle cx="' + cx + '" cy="' + cy + '" r="12" fill="' + color + '"/>');
   return art('<svg class="nart" viewBox="0 0 ' + w + ' ' + hgt + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + ring + dots + '</svg>');
 }
 function npStage(o) {
@@ -1936,10 +1993,11 @@ function homeExCard(x) {
   const name = m ? m[1] : x.title;
   const size = name.length > 26 ? ' long' : name.length > 14 ? ' mid' : '';
   const shares = examTopicStats(x).map((s) => (s.n ? s.k / s.n : 0));
-  return h('a', { class: 'hx', href: '#topic-' + x.id, style: '--c:' + color },
-    beadArt(320, 250, color, shares, 'star'),
+  const season = seasonOf(x);
+  return h('a', { class: 'hx ssn-' + season, href: '#topic-' + x.id, style: '--c:' + color },
+    beadArt(320, 250, color, shares, 'star', season, x.id),
     h('span', { class: 'hx-ttl' },
-      h('span', { class: 'hx-kick' }, h('span', { class: 'exbadge' }, exWord(x)), ', ' + SEC[x.section].name.toLowerCase()),
+      h('span', { class: 'hx-kick' }, h('span', null, h('span', { class: 'exbadge' }, exWord(x)), ', ' + SEC[x.section].name.toLowerCase()), seasonChip(x)),
       h('span', { class: 'hx-name' + size }, name)),
     h('span', { class: 'hx-glass' },
       h('span', { class: 'hx-row' },
@@ -2073,7 +2131,7 @@ function viewSection(sec) {
     h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(sec); go('map'); } }, 'На карте'));
   const sems = Array.from(new Set(topics.map((t) => t.sem || 1))).sort();
   const stage = npStage({ sec: sec, title: SEC[sec].name, back: 'home', kind: sec === 'chem' ? 'star' : 'spiral',
-    kick: (sems.length === 1 ? sems[0] + ' семестр, ' : '') + topicsWord(topics.length), shares: topics.map(learnedShare) });
+    kick: (sems.length === 1 ? sems[0] + ' курс, ' : '') + topicsWord(topics.length), shares: topics.map(learnedShare) });
   const a = [top, stage, ready() ? secExam(sec, topics) : null, statusBanner()];
   const b = [
     topics.length > 6 ? h('label', { class: 'nsearch' }, art(ICON.search), h('input', { id: 'sec-filter', type: 'search', placeholder: 'Найти тему', 'aria-label': 'Найти тему в разделе', value: S.ui.filter, oninput: (e) => { S.ui.filter = e.target.value; fill(); } })) : null,
@@ -2365,7 +2423,7 @@ const MapView = (function () {
     exams = semExams().map((x) => ({ x: x, p: pos.get(x.id) }));
     exams.forEach((e) => {
       const c = examStats(e.x);
-      nodes.appendChild(h('button', { class: 'exnode', 'data-id': e.x.id, style: 'left:' + e.p.x + 'px;top:' + e.p.y + 'px', 'aria-label': e.x.title + '. Открыть экзамен',
+      nodes.appendChild(h('button', { class: 'exnode ssn-' + seasonOf(e.x), 'data-id': e.x.id, style: 'left:' + e.p.x + 'px;top:' + e.p.y + 'px', 'aria-label': e.x.title + '. Открыть экзамен',
         onclick: () => { if (!dragged && !noClick && !moving) focusExam(e.x.id); } },
         h('i', { 'aria-hidden': 'true' }), h('b', null, exWord(e.x, true)), c.q ? h('small', null, 'в конспектах ' + c.full + ' из ' + c.q) : null));
     });
@@ -2422,7 +2480,7 @@ const MapView = (function () {
         exams: xs.map((x) => {
           const q = p.get(x.id), c = examStats(x), hotIds = [];
           examQs(x).forEach((qq) => (Array.isArray(qq.topics) ? qq.topics : []).forEach((id) => { if (p.has(id) && hotIds.indexOf(id) < 0 && S.topics.get(id).kind !== 'exam') hotIds.push(id); }));
-          return { id: x.id, x: q.x, y: q.y, sec: x.section, title: x.title, word: exWord(x, true), small: c.q ? 'в конспектах ' + c.full + ' из ' + c.q : '', hot: hotIds };
+          return { id: x.id, x: q.x, y: q.y, sec: x.section, title: x.title, word: exWord(x, true), season: seasonOf(x), small: c.q ? 'в конспектах ' + c.full + ' из ' + c.q : '', hot: hotIds };
         }),
         links: ls, chapters: chapters
       });
@@ -2497,7 +2555,7 @@ const MapView = (function () {
     n = Math.min(SEMS, Math.max(1, n));
     if (jumping || (n === sem() && !target)) return;
     const swap = () => {
-      S.ui.mapSem = n; lsSet('mapSem', String(n));
+      S.ui.mapSem = n; lsSet('mapCourse', String(n));
       sel = null; look = null; back = null; touched = false; fitted = false; focusX = null; tipFor = null;
       draw(); semUi(); drawInfo();
       const v = fitView(); setView(v.x, v.y, v.s, false);
@@ -2505,7 +2563,7 @@ const MapView = (function () {
     };
     if (n === sem()) { swap(); return; }
     if (is3d) {
-      S.ui.mapSem = n; lsSet('mapSem', String(n));
+      S.ui.mapSem = n; lsSet('mapCourse', String(n));
       sel = null; look = null; back = null; touched = false; fitted = false; focusX = null; hot = null; tipFor = null;
       draw(); semUi(); drawInfo(); Map3D.toSem(n);
       const v = fitView(); setView(v.x, v.y, v.s, false);
@@ -2532,7 +2590,7 @@ const MapView = (function () {
       box.appendChild(sp);
     }
   })();
-  const COURSE_AT = [[22, 89], [57, 85], [80, 68], [51, 57], [23, 45], [44, 31], [76, 23], [54, 6]];
+  const COURSE_AT = [[26, 84], [70, 62], [30, 38], [68, 12]];
   let pickedSem = 0;
   function openCourses() {
     const box = $('courses');
@@ -2550,16 +2608,12 @@ const MapView = (function () {
       line.appendChild(sv('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: done ? '#FFD23B' : 'rgba(255,226,170,.5)', 'stroke-width': done ? 3 : 2, 'stroke-dasharray': done ? 'none' : '5 7', 'vector-effect': 'non-scaling-stroke' }));
     }
     box.appendChild(line);
-    for (let c = 1; c <= 4; c++) {
-      const a = COURSE_AT[(c - 1) * 2], b = COURSE_AT[(c - 1) * 2 + 1];
-      box.appendChild(h('span', { class: 'clabel', style: 'left:' + ((a[0] + b[0]) / 2) + '%;top:' + (Math.min(a[1], b[1]) - 9) + '%' }, c + ' КУРС'));
-    }
     for (let n = 1; n <= SEMS; n++) {
       const at = COURSE_AT[n - 1], cnt = topicList().filter(inSem(n)).length;
       const cls = 'cstop' + (n === sem() ? ' here' : '') + (n === pickedSem ? ' picked' : '') + (cnt ? ' used' : '');
       box.appendChild(h('button', { class: cls, style: 'left:' + at[0] + '%;top:' + at[1] + '%', 'aria-label': semName(n) + (cnt ? ', тем: ' + cnt : ', пока пусто'), 'aria-pressed': String(n === pickedSem), onclick: () => { pickedSem = n; drawCourses(); } },
         h('i', { 'aria-hidden': 'true' }, SEC_IDS.map((k) => topicList(k).some(inSem(n)) ? h('em', { style: 'background:' + SEC[k].color }) : null)),
-        h('span', null, n + ' сем.')));
+        h('span', null, n + ' курс')));
     }
     const n = pickedSem, by = SEC_IDS.map((k) => SEC[k].name + ' ' + (topicList(k).filter(inSem(n)).length ? topicsWord(topicList(k).filter(inSem(n)).length) : 'пока пусто'));
     $('ccard').replaceChildren(
@@ -3122,7 +3176,7 @@ const MapView = (function () {
     clear: () => { sel = null; if (focusX) unfocus(); styled.nodeSel = undefined; drawInfo(); status(); },
     jumpSem: (n) => jumpSem(n),
     setSem: (n) => {
-      S.ui.mapSem = n; lsSet('mapSem', String(n));
+      S.ui.mapSem = n; lsSet('mapCourse', String(n));
       sel = null; focusX = null; hot = null; tipFor = null; back = null; fitted = false;
       draw(); semUi(); drawInfo(); status();
     },
@@ -3299,7 +3353,7 @@ const MapView = (function () {
     focusTopic: function (id) {
       const t = S.topics.get(id);
       if (!t) return;
-      if ((t.sem || 1) !== sem()) { S.ui.mapSem = t.sem || 1; lsSet('mapSem', String(S.ui.mapSem)); fitted = false; }
+      if ((t.sem || 1) !== sem()) { S.ui.mapSem = t.sem || 1; lsSet('mapCourse', String(S.ui.mapSem)); fitted = false; }
       wanted = { id: id }; sel = null; back = null;
     },
     leave: function () {
@@ -3562,9 +3616,10 @@ const Map3D = (function () {
       L.exams.forEach((x0) => {
         const x = Object.assign({ kind: 'exam', sem: L.n }, x0);
         x.p = new T.Vector3(x.x * S, y0 + 2.6, x.y * S);
-        x.star = sprite(TX.star, '#FFFFFF', 5, dyn); x.star.position.copy(x.p);
+        x.star = sprite(TX.star, x.season === 'winter' ? '#D4EEFF' : x.season === 'summer' ? '#FFE7A0' : '#FFFFFF', 5, dyn); x.star.position.copy(x.p);
         exams.push(x); byId.set(x.id, x);
-        makeLabel(x, () => textTex([{ text: x.word, px: 30, font: 'PX ' + FONT_MAP, color: '#FFE7A0', glow: 'rgba(255,190,60,.95)', lh: 1.25 }]
+        const wint = x.season === 'winter';
+        makeLabel(x, () => textTex([{ text: x.word, px: 30, font: 'PX ' + FONT_MAP, color: wint ? '#E2F5FF' : '#FFE7A0', glow: wint ? 'rgba(150,210,255,.95)' : 'rgba(255,190,60,.95)', lh: 1.25 }]
           .concat(x.small ? [{ text: x.small, px: 17, font: '600 PX ' + FONT_BODY, color: '#FFE2B0', lh: 1.4 }] : []), { glow: 14 }), 1.15, [0.5, 1]).gap = 1.4;
       });
       L.chapters.forEach((c) => {
@@ -4620,9 +4675,35 @@ const Stage3D = (() => {
       }, [0.05, -1.0], 0.72, [0.5, 0.5, 0]];
     },
     star(o) {
-      const g = new THREE.Group(), N = Math.max(3, Math.min(14, (o && o.n) || 8));
-      const star = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 0), new THREE.MeshStandardMaterial({ color: COL.clone(), emissive: COL.clone(), emissiveIntensity: 1.4, roughness: 0.25, flatShading: true })); g.add(star);
-      const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 1), new THREE.MeshBasicMaterial({ color: BONE(), wireframe: true, transparent: true, opacity: 0.35 })); g.add(shell);
+      const g = new THREE.Group(), N = Math.max(3, Math.min(14, (o && o.n) || 8)), season = o && o.season;
+      let star;
+      if (season === 'winter') {
+        star = new THREE.Group();
+        const ice = new THREE.MeshStandardMaterial({ color: 0xE4F6FF, emissive: 0x9FD8FF, emissiveIntensity: 0.9, roughness: 0.2 });
+        for (let i = 0; i < 6; i++) {
+          const arm = new THREE.Group(); arm.rotation.z = i * Math.PI / 3;
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.95, 0.07), ice); bar.position.y = 0.47; arm.add(bar);
+          [0.55, 0.3].forEach((y, k) => [-1, 1].forEach((sd) => { const tw = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.32 - k * 0.08, 0.05), ice); tw.position.set(sd * 0.1, y + 0.08, 0); tw.rotation.z = -sd * 0.75; arm.add(tw); }));
+          star.add(arm);
+        }
+        star.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 0), ice));
+      } else if (season === 'summer') {
+        star = new THREE.Group();
+        const gold = new THREE.MeshStandardMaterial({ color: 0xFFD27A, emissive: 0xFFB43A, emissiveIntensity: 1.1, roughness: 0.3, flatShading: true });
+        star.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), gold));
+        const lg = new THREE.SphereGeometry(0.2, 16, 10); lg.scale(1, 0.45, 0.25);
+        for (let i = 0; i < 12; i++) {
+          const a = i / 12 * Math.PI * 2, lf = new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ color: i % 2 ? 0x9BE37A : 0x6CC04A, roughness: 0.55 }));
+          lf.position.set(Math.cos(a) * 0.72, Math.sin(a) * 0.72, 0); lf.rotation.z = a + Math.PI / 2; star.add(lf);
+        }
+      } else star = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 0), new THREE.MeshStandardMaterial({ color: COL.clone(), emissive: COL.clone(), emissiveIntensity: 1.4, roughness: 0.25, flatShading: true }));
+      g.add(star);
+      const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 1), new THREE.MeshBasicMaterial({ color: season === 'winter' ? 0xDFF4FF : BONE(), wireframe: true, transparent: true, opacity: season ? 0.18 : 0.35 })); g.add(shell);
+      const dust = [];
+      if (season) {
+        const dg = new THREE.SphereGeometry(season === 'winter' ? 0.035 : 0.04, 8, 6), dm = new THREE.MeshBasicMaterial({ color: season === 'winter' ? 0xF2FBFF : 0xFFF0B0, transparent: true, opacity: 0.85 });
+        for (let i = 0; i < (season === 'winter' ? 70 : 26); i++) { const m = new THREE.Mesh(dg, dm); m.userData = { x: (Math.random() - 0.5) * 6, z: (Math.random() - 0.5) * 3, o: Math.random(), s: 0.08 + Math.random() * 0.1, w: Math.random() * 6 }; g.add(m); dust.push(m); }
+      }
       const ring = new THREE.Group(); ring.rotation.set(1.15, 0, 0.18); g.add(ring);
       ring.add(new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.012, 8, 200), bone({ roughness: 0.4 })));
       const beads = [];
@@ -4631,7 +4712,15 @@ const Stage3D = (() => {
         b.position.set(Math.cos(a) * 2, Math.sin(a) * 2, 0); ring.add(b); beads.push(b);
       }
       beadsNow = beads;
-      return [g, (tt) => { star.rotation.set(tt * 0.3, tt * 0.45, 0); shell.rotation.set(-tt * 0.12, -tt * 0.2, 0); ring.rotation.z = 0.18 + tt * 0.08; }, [0.25, -1.05], 1, [0, 0, 0]];
+      return [g, (tt) => {
+        if (season) star.rotation.set(Math.sin(tt * 0.4) * 0.3, tt * 0.5, tt * 0.1); else star.rotation.set(tt * 0.3, tt * 0.45, 0);
+        shell.rotation.set(-tt * 0.12, -tt * 0.2, 0); ring.rotation.z = 0.18 + tt * 0.08;
+        dust.forEach((m) => {
+          const u = m.userData, k = (u.o + tt * u.s) % 1;
+          if (season === 'winter') m.position.set(u.x + Math.sin(tt * 0.6 + u.w) * 0.15, 2.6 - k * 5.2, u.z);
+          else { m.position.set(u.x + Math.sin(tt + u.w) * 0.2, -2.2 + k * 4.4, u.z); m.scale.setScalar(0.4 + Math.sin(k * Math.PI)); }
+        });
+      }, [0.25, -1.05], 1, [0, 0, 0]];
     }
   };
 
@@ -4708,13 +4797,13 @@ function topicStage(t) {
     const cv = h('canvas', { 'aria-hidden': 'true' }), kick = h('p'), title = h('h1', { class: 'hero-title' });
     st = S.stage = { el: h('section', { class: 'tstage' }, cv, h('div', { class: 'ttl' }, kick, title)), cv: cv, kick: kick, title: title };
   }
-  const kind = stageKind(t), opts = t.kind === 'exam' ? { n: examTopicStats(t).length } : {};
+  const kind = stageKind(t), opts = t.kind === 'exam' ? { n: examTopicStats(t).length, season: seasonOf(t) } : {};
   st.el.dataset.title = t.title;
   st.el.dataset.back = t.kind === 'exam' ? 'map' : 'section-' + t.section;
   st.el.setAttribute('aria-label', 'Обложка: ' + t.title);
-  st.kick.textContent = (t.kind === 'exam' ? exWord(t) + ', ' + SEC[t.section].name.toLowerCase() : SEC[t.section].name) + ', ' + (t.sem || 1) + ' семестр';
+  st.kick.textContent = (t.kind === 'exam' ? exWord(t) + ', ' + SEC[t.section].name.toLowerCase() : SEC[t.section].name) + ', ' + (t.sem || 1) + ' курс';
   if (st.title.textContent !== t.title) { st.title.textContent = t.title; st.title.style.fontSize = ''; }
-  requestAnimationFrame(() => { if (st.el.isConnected) { fitStageTitle(st); Stage3D.show(st.cv, kind, SEC[t.section].color, t.id + ':' + kind + ':' + (opts.n || 0), opts); } });
+  requestAnimationFrame(() => { if (st.el.isConnected) { fitStageTitle(st); Stage3D.show(st.cv, kind, SEC[t.section].color, t.id + ':' + kind + ':' + (opts.n || 0) + ':' + (opts.season || ''), opts); } });
   if (document.fonts && !st.fontWait) { st.fontWait = true; document.fonts.ready.then(() => { if (st.el.isConnected) fitStageTitle(st); }); document.fonts.addEventListener('loadingdone', () => { if (st.el.isConnected) fitStageTitle(st); }); }
   return st.el;
 }
@@ -5172,7 +5261,7 @@ function viewExamPage(x) {
     h('div', { class: 'tg-ex' },
       h('label', { class: 'exdate' }, 'Дата ' + exOf(x),
         h('input', { type: 'date', value: x.date, onchange: (e) => { const v = e.target.value; if (v !== x.date && (v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v))) updateTopic(x.id, { date: v }).then((ok) => { if (ok) toast(v ? 'Дата сохранена' : 'Дата убрана'); }); } })),
-      h('span', { class: 'tg-chip' }, until)),
+      h('span', { class: 'tg-chips' }, seasonChip(x), h('span', { class: 'tg-chip' }, until))),
     c.q ? h('div', { class: 'xbar', role: 'img', 'aria-label': 'Выучено ' + c.learned + ' из ' + c.q }, c.learned ? h('i', { class: 'k', style: 'flex:' + c.learned }) : null, h('i', { style: 'flex:' + (c.q - c.learned) })) : null,
     h('div', { class: 'tg-facts' },
       h('span', null, c.q ? ['Выучено ', h('b', null, c.learned + ' из ' + c.q)] : 'Вопросы ещё не добавлены'),
@@ -6016,7 +6105,7 @@ function openTopicForm(t, section, near) {
     fields: [
       { key: 'title', label: 'Название темы', type: 'text', required: true, max: 90 },
       { key: 'section', label: 'Раздел', type: 'select', options: SEC_OPTIONS },
-      { key: 'sem', label: 'Семестр', type: 'select', options: Array.from({ length: SEMS }, (_, i) => [String(i + 1), semName(i + 1)]) },
+      { key: 'sem', label: 'Курс', type: 'select', options: Array.from({ length: SEMS }, (_, i) => [String(i + 1), semName(i + 1)]) },
       { key: 'chapter', label: 'Глава', type: 'text', max: 90, hint: 'Необязательно. Например: Глава VI. Дифференциальное исчисление. В математике темы одной главы встают на карте своим созвездием.' },
       { key: 'about', label: 'Коротко о теме', type: 'area', max: 500, hint: 'Необязательно' }
     ],
@@ -6031,6 +6120,7 @@ function openTopicForm(t, section, near) {
       }
       if (v.section !== t.section || sem !== t.sem) { data.slot = nextSlot(v.section); data.pos = freeSpot(v.section, t.id, null, sem); }
       data.example = false;
+      delete data.sem; data.course = sem;
       return updateTopic(t.id, data);
     }
   });
@@ -6198,7 +6288,7 @@ function backupData() {
   all.forEach((t) => { content[t.id] = S.content.get(t.id) || {}; });
   return {
     app: 'moya-ucheba', version: 1, saved: new Date().toISOString(),
-    topics: all.map((t) => ({ id: t.id, kind: t.kind === 'exam' ? 'exam' : undefined, etype: t.etype || undefined, date: t.date || undefined, sem: t.sem, section: t.section, title: t.title, about: t.about, slot: t.slot, pos: (t.kind === 'exam' ? t.pos : savedPos(t)) || undefined, links: t.links, steps: t.steps, created: t.created })),
+    topics: all.map((t) => ({ id: t.id, kind: t.kind === 'exam' ? 'exam' : undefined, etype: t.etype || undefined, date: t.date || undefined, course: t.sem, section: t.section, title: t.title, about: t.about, slot: t.slot, pos: (t.kind === 'exam' ? t.pos : savedPos(t)) || undefined, links: t.links, steps: t.steps, created: t.created })),
     content: content
   };
 }
@@ -6247,7 +6337,7 @@ function readBackup(textValue) {
     const t = normTopic(r.id, r), links = {}, steps = {};
     for (const k in t.links) if (goodId(k) && t.links[k]) links[k] = { why: str(obj(t.links[k]).why) };
     STEPS.forEach((st) => { steps[st.key] = t.steps[st.key] === true; });
-    const topic = { section: t.section, sem: t.sem, title: t.title, about: t.about, slot: t.slot, links: links, steps: steps, example: false, created: t.created, updated: Date.now() };
+    const topic = { section: t.section, course: t.sem, title: t.title, about: t.about, slot: t.slot, links: links, steps: steps, example: false, created: t.created, updated: Date.now() };
     if (t.pos) topic.pos = t.pos;
     if (t.chapter) topic.chapter = t.chapter;
     if (t.kind === 'exam') topic.kind = 'exam';

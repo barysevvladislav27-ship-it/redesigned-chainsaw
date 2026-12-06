@@ -749,9 +749,37 @@ const Stage3D = (() => {
       }, [0.05, -1.0], 0.72, [0.5, 0.5, 0]];
     },
     star(o) {
-      const g = new THREE.Group(), N = Math.max(3, Math.min(14, (o && o.n) || 8));
-      const star = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 0), new THREE.MeshStandardMaterial({ color: COL.clone(), emissive: COL.clone(), emissiveIntensity: 1.4, roughness: 0.25, flatShading: true })); g.add(star);
-      const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 1), new THREE.MeshBasicMaterial({ color: BONE(), wireframe: true, transparent: true, opacity: 0.35 })); g.add(shell);
+      const g = new THREE.Group(), N = Math.max(3, Math.min(14, (o && o.n) || 8)), season = o && o.season;
+      /* в середине — звезда сессии: зимой ледяная снежинка, летом тёплая звезда в венке из листьев; без сессии — звезда цвета предмета */
+      let star;
+      if (season === 'winter') {
+        star = new THREE.Group();
+        const ice = new THREE.MeshStandardMaterial({ color: 0xE4F6FF, emissive: 0x9FD8FF, emissiveIntensity: 0.9, roughness: 0.2 });
+        for (let i = 0; i < 6; i++) {
+          const arm = new THREE.Group(); arm.rotation.z = i * Math.PI / 3;
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.95, 0.07), ice); bar.position.y = 0.47; arm.add(bar);
+          [0.55, 0.3].forEach((y, k) => [-1, 1].forEach((sd) => { const tw = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.32 - k * 0.08, 0.05), ice); tw.position.set(sd * 0.1, y + 0.08, 0); tw.rotation.z = -sd * 0.75; arm.add(tw); }));
+          star.add(arm);
+        }
+        star.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 0), ice));
+      } else if (season === 'summer') {
+        star = new THREE.Group();
+        const gold = new THREE.MeshStandardMaterial({ color: 0xFFD27A, emissive: 0xFFB43A, emissiveIntensity: 1.1, roughness: 0.3, flatShading: true });
+        star.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), gold));
+        const lg = new THREE.SphereGeometry(0.2, 16, 10); lg.scale(1, 0.45, 0.25);
+        for (let i = 0; i < 12; i++) {
+          const a = i / 12 * Math.PI * 2, lf = new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ color: i % 2 ? 0x9BE37A : 0x6CC04A, roughness: 0.55 }));
+          lf.position.set(Math.cos(a) * 0.72, Math.sin(a) * 0.72, 0); lf.rotation.z = a + Math.PI / 2; star.add(lf);
+        }
+      } else star = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 0), new THREE.MeshStandardMaterial({ color: COL.clone(), emissive: COL.clone(), emissiveIntensity: 1.4, roughness: 0.25, flatShading: true }));
+      g.add(star);
+      const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 1), new THREE.MeshBasicMaterial({ color: season === 'winter' ? 0xDFF4FF : BONE(), wireframe: true, transparent: true, opacity: season ? 0.18 : 0.35 })); g.add(shell);
+      /* снег падает или светлячки поднимаются */
+      const dust = [];
+      if (season) {
+        const dg = new THREE.SphereGeometry(season === 'winter' ? 0.035 : 0.04, 8, 6), dm = new THREE.MeshBasicMaterial({ color: season === 'winter' ? 0xF2FBFF : 0xFFF0B0, transparent: true, opacity: 0.85 });
+        for (let i = 0; i < (season === 'winter' ? 70 : 26); i++) { const m = new THREE.Mesh(dg, dm); m.userData = { x: (Math.random() - 0.5) * 6, z: (Math.random() - 0.5) * 3, o: Math.random(), s: 0.08 + Math.random() * 0.1, w: Math.random() * 6 }; g.add(m); dust.push(m); }
+      }
       const ring = new THREE.Group(); ring.rotation.set(1.15, 0, 0.18); g.add(ring);
       ring.add(new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.012, 8, 200), bone({ roughness: 0.4 })));
       const beads = [];
@@ -760,7 +788,15 @@ const Stage3D = (() => {
         b.position.set(Math.cos(a) * 2, Math.sin(a) * 2, 0); ring.add(b); beads.push(b);
       }
       beadsNow = beads;
-      return [g, (tt) => { star.rotation.set(tt * 0.3, tt * 0.45, 0); shell.rotation.set(-tt * 0.12, -tt * 0.2, 0); ring.rotation.z = 0.18 + tt * 0.08; }, [0.25, -1.05], 1, [0, 0, 0]];
+      return [g, (tt) => {
+        if (season) star.rotation.set(Math.sin(tt * 0.4) * 0.3, tt * 0.5, tt * 0.1); else star.rotation.set(tt * 0.3, tt * 0.45, 0);
+        shell.rotation.set(-tt * 0.12, -tt * 0.2, 0); ring.rotation.z = 0.18 + tt * 0.08;
+        dust.forEach((m) => {
+          const u = m.userData, k = (u.o + tt * u.s) % 1;
+          if (season === 'winter') m.position.set(u.x + Math.sin(tt * 0.6 + u.w) * 0.15, 2.6 - k * 5.2, u.z);
+          else { m.position.set(u.x + Math.sin(tt + u.w) * 0.2, -2.2 + k * 4.4, u.z); m.scale.setScalar(0.4 + Math.sin(k * Math.PI)); }
+        });
+      }, [0.25, -1.05], 1, [0, 0, 0]];
     }
   };
 

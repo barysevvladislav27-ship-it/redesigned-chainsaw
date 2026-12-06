@@ -202,7 +202,7 @@ function openTopicForm(t, section, near) {
     fields: [
       { key: 'title', label: 'Название темы', type: 'text', required: true, max: 90 },
       { key: 'section', label: 'Раздел', type: 'select', options: SEC_OPTIONS },
-      { key: 'sem', label: 'Семестр', type: 'select', options: Array.from({ length: SEMS }, (_, i) => [String(i + 1), semName(i + 1)]) },
+      { key: 'sem', label: 'Курс', type: 'select', options: Array.from({ length: SEMS }, (_, i) => [String(i + 1), semName(i + 1)]) },
       { key: 'chapter', label: 'Глава', type: 'text', max: 90, hint: 'Необязательно. Например: Глава VI. Дифференциальное исчисление. В математике темы одной главы встают на карте своим созвездием.' },
       { key: 'about', label: 'Коротко о теме', type: 'area', max: 500, hint: 'Необязательно' }
     ],
@@ -217,6 +217,7 @@ function openTopicForm(t, section, near) {
       }
       if (v.section !== t.section || sem !== t.sem) { data.slot = nextSlot(v.section); data.pos = freeSpot(v.section, t.id, null, sem); }
       data.example = false;
+      delete data.sem; data.course = sem;
       return updateTopic(t.id, data);
     }
   });

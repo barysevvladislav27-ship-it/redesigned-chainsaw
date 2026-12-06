@@ -737,4 +737,12 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
 }
 @media (min-width:1000px) and (max-height:819px){.tcol-a{position:static}}
 @media (prefers-reduced-motion:reduce){.tcard.due .dot{animation:none}}
+/* сессия: зимняя — иней по краю и ледяная табличка, летняя — тёплая кайма; цвет предмета остаётся */
+.hx-kick{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tg-chip.ssn,.hx .tg-chip.ssn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:4px 10px 4px 8px}
+.tg-chip.ssn-winter,.hx .tg-chip.ssn-winter{background:rgba(191,230,255,.14);color:#BFE6FF}
+.tg-chip.ssn-summer,.hx .tg-chip.ssn-summer{background:rgba(255,210,122,.14);color:#FFD27A}
+.tg-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.hx.ssn-winter{box-shadow:inset 0 0 0 1px rgba(191,230,255,.26),inset 0 0 36px rgba(191,230,255,.1)}
+.hx.ssn-summer{box-shadow:inset 0 0 0 1px rgba(255,210,122,.24),inset 0 0 36px rgba(255,210,122,.08)}
 </style>

@@ -1,6 +1,6 @@
 import json, pathlib
 from playwright.sync_api import sync_playwright
-# 3D-режим карты: башня семестров, выбор темы и экзамена, полёт клавишами, выход в 2D; полные названия на плоской карте.
+# 3D-режим карты: башня курсов, выбор темы и экзамена, полёт клавишами, выход в 2D; полные названия на плоской карте.
 # three.js в проверке берётся из check/three.min.js (npm-пакет three@0.160.0, build/three.min.js), в сеть не ходим.
 root = pathlib.Path(__file__).resolve().parent.parent
 three = root / 'check/three.min.js'
@@ -38,7 +38,7 @@ with sync_playwright() as p:
         elif u.startswith('http'): r.abort()
         else: r.continue_()
     pg.route('**/*', route)
-    pg.add_init_script("localStorage.setItem('fake:session','1'); localStorage.setItem('study:mapSem','1'); window.__seed = %s;" % json.dumps(seed, ensure_ascii=False))
+    pg.add_init_script("localStorage.setItem('fake:session','1'); localStorage.setItem('study:mapCourse','1'); window.__seed = %s;" % json.dumps(seed, ensure_ascii=False))
     pg.goto(f.as_uri() + '#map'); pg.wait_for_timeout(2000)
     check('map opens flat by default', pg.locator('#map.in3d').count() == 0 and pg.locator('#z3d').inner_text() == '3D')
     for _ in range(4): pg.click('#zin'); pg.wait_for_timeout(250)
@@ -72,11 +72,11 @@ with sync_playwright() as p:
     pg.mouse.click(30, 300); pg.wait_for_timeout(300)
     pg.keyboard.down('Space'); pg.wait_for_timeout(1700); pg.keyboard.up('Space'); pg.wait_for_timeout(500)
     up = pg.inner_text('#semname b')
-    check('Space flies up to the next floor', '1 курс · 1 семестр' not in up, up)
+    check('Space flies up to the next floor', up != '1 курс', up)
     pg.keyboard.down('ShiftLeft'); pg.wait_for_timeout(2200); pg.keyboard.up('ShiftLeft'); pg.wait_for_timeout(500)
-    check('Shift flies back down', pg.inner_text('#semname b') == '1 курс · 1 семестр', pg.inner_text('#semname b'))
+    check('Shift flies back down', pg.inner_text('#semname b') == '1 курс', pg.inner_text('#semname b'))
     pg.click('#semnext'); pg.wait_for_timeout(1200)
-    check('arrow moves to the next floor without the warp screen', pg.inner_text('#semname b') == '1 курс · 2 семестр' and pg.locator('#warp').is_hidden())
+    check('arrow moves to the next floor without the warp screen', pg.inner_text('#semname b') == '2 курс' and pg.locator('#warp').is_hidden())
     pg.click('#semprev'); pg.wait_for_timeout(1200)
     pg.click('#semname'); pg.wait_for_timeout(300)
     check('«все курсы» shows the whole tower', pg.inner_text('#semname small') == 'мой этаж' and pg.locator('#courses').is_hidden())

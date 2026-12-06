@@ -140,7 +140,7 @@ function fitWords(root) {
 window.addEventListener('resize', () => fitWords($('app')));
 if (document.fonts) document.fonts.addEventListener('loadingdone', () => fitWords($('app')));
 /* бусины тем вокруг звезды или по спирали: чем больше выучено, тем ярче */
-function beadArt(w, hgt, color, shares, kind) {
+function beadArt(w, hgt, color, shares, kind, season, seed) {
   const cx = w * (kind === 'spiral' ? 0.64 : 0.74), cy = hgt * (kind === 'spiral' ? 0.58 : 0.6), n = Math.min(shares.length, 14);
   let dots = '';
   for (let i = 0; i < n; i++) {
@@ -151,7 +151,9 @@ function beadArt(w, hgt, color, shares, kind) {
   }
   const ring = kind === 'spiral'
     ? '<path d="' + Array.from({ length: 60 }, (x, i) => (i ? 'L' : 'M') + (cx + Math.cos(i * 0.22) * (12 + i * 1.9)).toFixed(1) + ' ' + (cy + Math.sin(i * 0.22) * (12 + i * 1.9) * 0.82).toFixed(1)).join(' ') + '" fill="none" stroke="' + color + '" stroke-opacity=".28" stroke-dasharray="2 6"/>'
-    : '<circle cx="' + cx + '" cy="' + cy + '" r="58" fill="none" stroke="' + color + '" stroke-opacity=".22" stroke-dasharray="2 6"/><circle cx="' + cx + '" cy="' + cy + '" r="28" fill="' + color + '" fill-opacity=".16"/><circle cx="' + cx + '" cy="' + cy + '" r="12" fill="' + color + '"/>';
+    : '<circle cx="' + cx + '" cy="' + cy + '" r="58" fill="none" stroke="' + color + '" stroke-opacity=".22" stroke-dasharray="2 6"/>'
+      /* у экзамена в середине звезда его сессии и снежинки или светлячки вокруг; иначе — точка цвета предмета */
+      + (season ? seasonDust(season, w, hgt, season === 'winter' ? 16 : 9, seed) + seasonStar(season, cx, cy, 20) : '<circle cx="' + cx + '" cy="' + cy + '" r="28" fill="' + color + '" fill-opacity=".16"/><circle cx="' + cx + '" cy="' + cy + '" r="12" fill="' + color + '"/>');
   return art('<svg class="nart" viewBox="0 0 ' + w + ' ' + hgt + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + ring + dots + '</svg>');
 }
 /* витрина без 3D: большое узкое название и бусины тем */
@@ -171,10 +173,11 @@ function homeExCard(x) {
   const name = m ? m[1] : x.title;
   const size = name.length > 26 ? ' long' : name.length > 14 ? ' mid' : '';
   const shares = examTopicStats(x).map((s) => (s.n ? s.k / s.n : 0));
-  return h('a', { class: 'hx', href: '#topic-' + x.id, style: '--c:' + color },
-    beadArt(320, 250, color, shares, 'star'),
+  const season = seasonOf(x);
+  return h('a', { class: 'hx ssn-' + season, href: '#topic-' + x.id, style: '--c:' + color },
+    beadArt(320, 250, color, shares, 'star', season, x.id),
     h('span', { class: 'hx-ttl' },
-      h('span', { class: 'hx-kick' }, h('span', { class: 'exbadge' }, exWord(x)), ', ' + SEC[x.section].name.toLowerCase()),
+      h('span', { class: 'hx-kick' }, h('span', null, h('span', { class: 'exbadge' }, exWord(x)), ', ' + SEC[x.section].name.toLowerCase()), seasonChip(x)),
       h('span', { class: 'hx-name' + size }, name)),
     h('span', { class: 'hx-glass' },
       h('span', { class: 'hx-row' },
@@ -311,7 +314,7 @@ function viewSection(sec) {
     h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(sec); go('map'); } }, 'На карте'));
   const sems = Array.from(new Set(topics.map((t) => t.sem || 1))).sort();
   const stage = npStage({ sec: sec, title: SEC[sec].name, back: 'home', kind: sec === 'chem' ? 'star' : 'spiral',
-    kick: (sems.length === 1 ? sems[0] + ' семестр, ' : '') + topicsWord(topics.length), shares: topics.map(learnedShare) });
+    kick: (sems.length === 1 ? sems[0] + ' курс, ' : '') + topicsWord(topics.length), shares: topics.map(learnedShare) });
   const a = [top, stage, ready() ? secExam(sec, topics) : null, statusBanner()];
   const b = [
     topics.length > 6 ? h('label', { class: 'nsearch' }, art(ICON.search), h('input', { id: 'sec-filter', type: 'search', placeholder: 'Найти тему', 'aria-label': 'Найти тему в разделе', value: S.ui.filter, oninput: (e) => { S.ui.filter = e.target.value; fill(); } })) : null,

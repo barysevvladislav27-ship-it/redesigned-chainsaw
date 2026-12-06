@@ -31,7 +31,7 @@ try:
         check('all added', 'Добавлено тем: 8' in pg.locator('.sheet').inner_text(), pg.locator('.sheet').inner_text())
         st = pg.evaluate('Object.fromEntries(window.__store)')
         new = [k[7:] for k in st if k.startswith('topics/m2')]
-        check('8 new math topics in semester 1, old ones kept', len(new) == 8 and all(st['topics/' + k]['section'] == 'math' and st['topics/' + k]['sem'] == 1 for k in new) and 'topics/m1seg' in st, new)
+        check('8 new math topics in course 1, old ones kept', len(new) == 8 and all(st['topics/' + k]['section'] == 'math' and st['topics/' + k].get('course', st['topics/' + k].get('sem')) == 1 for k in new) and 'topics/m1seg' in st, new)
         check('chapter VI kept on import', all(st['topics/' + k].get('chapter', '').startswith('Глава VI') for k in new), [st['topics/' + k].get('chapter') for k in new])
         defs = [i for k, v in st.items() if k.startswith('content/m2') for i in v['items'].values() if i.get('kind') == 'def']
         check('14 mandatory definitions, 4 red, all with symbols', len(defs) == 14 and sum(1 for d in defs if d.get('red')) == 4 and all(d.get('sym') for d in defs), (len(defs), sum(1 for d in defs if d.get('red'))))

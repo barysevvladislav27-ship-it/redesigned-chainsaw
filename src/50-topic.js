@@ -45,13 +45,13 @@ function topicStage(t) {
     const cv = h('canvas', { 'aria-hidden': 'true' }), kick = h('p'), title = h('h1', { class: 'hero-title' });
     st = S.stage = { el: h('section', { class: 'tstage' }, cv, h('div', { class: 'ttl' }, kick, title)), cv: cv, kick: kick, title: title };
   }
-  const kind = stageKind(t), opts = t.kind === 'exam' ? { n: examTopicStats(t).length } : {};
+  const kind = stageKind(t), opts = t.kind === 'exam' ? { n: examTopicStats(t).length, season: seasonOf(t) } : {};
   st.el.dataset.title = t.title;
   st.el.dataset.back = t.kind === 'exam' ? 'map' : 'section-' + t.section;
   st.el.setAttribute('aria-label', 'Обложка: ' + t.title);
-  st.kick.textContent = (t.kind === 'exam' ? exWord(t) + ', ' + SEC[t.section].name.toLowerCase() : SEC[t.section].name) + ', ' + (t.sem || 1) + ' семестр';
+  st.kick.textContent = (t.kind === 'exam' ? exWord(t) + ', ' + SEC[t.section].name.toLowerCase() : SEC[t.section].name) + ', ' + (t.sem || 1) + ' курс';
   if (st.title.textContent !== t.title) { st.title.textContent = t.title; st.title.style.fontSize = ''; }
-  requestAnimationFrame(() => { if (st.el.isConnected) { fitStageTitle(st); Stage3D.show(st.cv, kind, SEC[t.section].color, t.id + ':' + kind + ':' + (opts.n || 0), opts); } });
+  requestAnimationFrame(() => { if (st.el.isConnected) { fitStageTitle(st); Stage3D.show(st.cv, kind, SEC[t.section].color, t.id + ':' + kind + ':' + (opts.n || 0) + ':' + (opts.season || ''), opts); } });
   if (document.fonts && !st.fontWait) { st.fontWait = true; document.fonts.ready.then(() => { if (st.el.isConnected) fitStageTitle(st); }); document.fonts.addEventListener('loadingdone', () => { if (st.el.isConnected) fitStageTitle(st); }); }
   return st.el;
 }
@@ -531,7 +531,7 @@ function viewExamPage(x) {
     h('div', { class: 'tg-ex' },
       h('label', { class: 'exdate' }, 'Дата ' + exOf(x),
         h('input', { type: 'date', value: x.date, onchange: (e) => { const v = e.target.value; if (v !== x.date && (v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v))) updateTopic(x.id, { date: v }).then((ok) => { if (ok) toast(v ? 'Дата сохранена' : 'Дата убрана'); }); } })),
-      h('span', { class: 'tg-chip' }, until)),
+      h('span', { class: 'tg-chips' }, seasonChip(x), h('span', { class: 'tg-chip' }, until))),
     c.q ? h('div', { class: 'xbar', role: 'img', 'aria-label': 'Выучено ' + c.learned + ' из ' + c.q }, c.learned ? h('i', { class: 'k', style: 'flex:' + c.learned }) : null, h('i', { style: 'flex:' + (c.q - c.learned) })) : null,
     h('div', { class: 'tg-facts' },
       h('span', null, c.q ? ['Выучено ', h('b', null, c.learned + ' из ' + c.q)] : 'Вопросы ещё не добавлены'),

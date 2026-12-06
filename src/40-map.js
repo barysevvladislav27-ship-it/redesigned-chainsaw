@@ -16,7 +16,7 @@ const MapView = (function () {
   let tipFor = null;       /* открыто пояснение на линии: ключ связи */
   let pointers = new Map(), start = null, dragged = false;
   let back = null; /* куда вернуться после подсказки, открытой на общем плане */
-  let is3d = lsGet('map3d') === '1'; /* карта в 3D: башня семестров (см. 42-map3d.js) */
+  let is3d = lsGet('map3d') === '1'; /* карта в 3D: башня курсов (см. 42-map3d.js) */
   /* передвижение тем */
   let moving = false;      /* включён режим «Двигать темы» */
   let press = null;        /* палец лежит на теме, но она ещё не взята */
@@ -198,7 +198,7 @@ const MapView = (function () {
     exams = semExams().map((x) => ({ x: x, p: pos.get(x.id) }));
     exams.forEach((e) => {
       const c = examStats(e.x);
-      nodes.appendChild(h('button', { class: 'exnode', 'data-id': e.x.id, style: 'left:' + e.p.x + 'px;top:' + e.p.y + 'px', 'aria-label': e.x.title + '. Открыть экзамен',
+      nodes.appendChild(h('button', { class: 'exnode ssn-' + seasonOf(e.x), 'data-id': e.x.id, style: 'left:' + e.p.x + 'px;top:' + e.p.y + 'px', 'aria-label': e.x.title + '. Открыть экзамен',
         onclick: () => { if (!dragged && !noClick && !moving) focusExam(e.x.id); } },
         h('i', { 'aria-hidden': 'true' }), h('b', null, exWord(e.x, true)), c.q ? h('small', null, 'в конспектах ' + c.full + ' из ' + c.q) : null));
     });
@@ -236,7 +236,7 @@ const MapView = (function () {
     })));
     return { exQ: exQ, near: near };
   }
-  /* всё, что нужно башне в 3D: темы, экзамены, связи и главы каждого семестра (места те же, что на плоской карте) */
+  /* всё, что нужно башне в 3D: темы, экзамены, связи и главы каждого курса (места те же, что на плоской карте) */
   function scene3d() {
     const gc = glowCtx(), layers = [];
     for (let n = 1; n <= SEMS; n++) {
@@ -260,7 +260,7 @@ const MapView = (function () {
         exams: xs.map((x) => {
           const q = p.get(x.id), c = examStats(x), hotIds = [];
           examQs(x).forEach((qq) => (Array.isArray(qq.topics) ? qq.topics : []).forEach((id) => { if (p.has(id) && hotIds.indexOf(id) < 0 && S.topics.get(id).kind !== 'exam') hotIds.push(id); }));
-          return { id: x.id, x: q.x, y: q.y, sec: x.section, title: x.title, word: exWord(x, true), small: c.q ? 'в конспектах ' + c.full + ' из ' + c.q : '', hot: hotIds };
+          return { id: x.id, x: q.x, y: q.y, sec: x.section, title: x.title, word: exWord(x, true), season: seasonOf(x), small: c.q ? 'в конспектах ' + c.full + ' из ' + c.q : '', hot: hotIds };
         }),
         links: ls, chapters: chapters
       });
@@ -288,7 +288,7 @@ const MapView = (function () {
     focusX = null; hot = null; styled.sel = undefined; styled.nodeSel = undefined;
   }
 
-  /* связь с темой другого семестра: маленькая галактика рядом с темой */
+  /* связь с темой другого курса: маленькая галактика рядом с темой */
   let portals = [];
   function portalAt(p, i, n) {
     const t = S.topics.get(p.from), c = homeOf(t.section), at = pos.get(p.from);
@@ -324,7 +324,7 @@ const MapView = (function () {
     });
   }
 
-  /* ---------- семестры: переключатель, прыжок, все курсы ---------- */
+  /* ---------- курсы: переключатель, прыжок, все курсы ---------- */
   const semLabel = $('semname'), warp = $('warp');
   function semUi() {
     const n = sem();
@@ -337,7 +337,7 @@ const MapView = (function () {
     n = Math.min(SEMS, Math.max(1, n));
     if (jumping || (n === sem() && !target)) return;
     const swap = () => {
-      S.ui.mapSem = n; lsSet('mapSem', String(n));
+      S.ui.mapSem = n; lsSet('mapCourse', String(n));
       sel = null; look = null; back = null; touched = false; fitted = false; focusX = null; tipFor = null;
       draw(); semUi(); drawInfo();
       const v = fitView(); setView(v.x, v.y, v.s, false);
@@ -346,7 +346,7 @@ const MapView = (function () {
     if (n === sem()) { swap(); return; }
     /* в 3D вместо прыжка камера плавно едет на другой этаж башни */
     if (is3d) {
-      S.ui.mapSem = n; lsSet('mapSem', String(n));
+      S.ui.mapSem = n; lsSet('mapCourse', String(n));
       sel = null; look = null; back = null; touched = false; fitted = false; focusX = null; hot = null; tipFor = null;
       draw(); semUi(); drawInfo(); Map3D.toSem(n);
       const v = fitView(); setView(v.x, v.y, v.s, false);
@@ -373,7 +373,7 @@ const MapView = (function () {
       box.appendChild(sp);
     }
   })();
-  const COURSE_AT = [[22, 89], [57, 85], [80, 68], [51, 57], [23, 45], [44, 31], [76, 23], [54, 6]];
+  const COURSE_AT = [[26, 84], [70, 62], [30, 38], [68, 12]];
   let pickedSem = 0;
   function openCourses() {
     const box = $('courses');
@@ -391,16 +391,12 @@ const MapView = (function () {
       line.appendChild(sv('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: done ? '#FFD23B' : 'rgba(255,226,170,.5)', 'stroke-width': done ? 3 : 2, 'stroke-dasharray': done ? 'none' : '5 7', 'vector-effect': 'non-scaling-stroke' }));
     }
     box.appendChild(line);
-    for (let c = 1; c <= 4; c++) {
-      const a = COURSE_AT[(c - 1) * 2], b = COURSE_AT[(c - 1) * 2 + 1];
-      box.appendChild(h('span', { class: 'clabel', style: 'left:' + ((a[0] + b[0]) / 2) + '%;top:' + (Math.min(a[1], b[1]) - 9) + '%' }, c + ' КУРС'));
-    }
     for (let n = 1; n <= SEMS; n++) {
       const at = COURSE_AT[n - 1], cnt = topicList().filter(inSem(n)).length;
       const cls = 'cstop' + (n === sem() ? ' here' : '') + (n === pickedSem ? ' picked' : '') + (cnt ? ' used' : '');
       box.appendChild(h('button', { class: cls, style: 'left:' + at[0] + '%;top:' + at[1] + '%', 'aria-label': semName(n) + (cnt ? ', тем: ' + cnt : ', пока пусто'), 'aria-pressed': String(n === pickedSem), onclick: () => { pickedSem = n; drawCourses(); } },
         h('i', { 'aria-hidden': 'true' }, SEC_IDS.map((k) => topicList(k).some(inSem(n)) ? h('em', { style: 'background:' + SEC[k].color }) : null)),
-        h('span', null, n + ' сем.')));
+        h('span', null, n + ' курс')));
     }
     const n = pickedSem, by = SEC_IDS.map((k) => SEC[k].name + ' ' + (topicList(k).filter(inSem(n)).length ? topicsWord(topicList(k).filter(inSem(n)).length) : 'пока пусто'));
     $('ccard').replaceChildren(
@@ -502,7 +498,7 @@ const MapView = (function () {
     setView(sz.w / 2 - (box.l + box.r) / 2 * s, sz.h * 0.55 - (box.t + box.b) / 2 * s, s, smooth);
     drawInfo();
   }
-  /* «На карте» со страницы темы: тот же семестр, тема крупно посередине и выбрана; у экзамена — его путь */
+  /* «На карте» со страницы темы: тот же курс, тема крупно посередине и выбрана; у экзамена — его путь */
   function toTopic(id) {
     const t = S.topics.get(id), p = pos.get(id);
     if (!t || !p) { toZone(t ? t.section : 'chem', false); return; }
@@ -975,7 +971,7 @@ const MapView = (function () {
     paint();
   }
 
-  /* ---------- 3D: башня семестров ---------- */
+  /* ---------- 3D: башня курсов ---------- */
   const api3d = {
     state: () => ({ sel: sel, focusX: focusX, hot: hot, sem: sem() }),
     pick: (id) => { sel = id; look = null; touched = true; quick = false; tipFor = null; styled.nodeSel = undefined; drawInfo(); status(); },
@@ -988,7 +984,7 @@ const MapView = (function () {
     jumpSem: (n) => jumpSem(n),
     /* долетел до другого этажа клавишами */
     setSem: (n) => {
-      S.ui.mapSem = n; lsSet('mapSem', String(n));
+      S.ui.mapSem = n; lsSet('mapCourse', String(n));
       sel = null; focusX = null; hot = null; tipFor = null; back = null; fitted = false;
       draw(); semUi(); drawInfo(); status();
     },
@@ -1168,7 +1164,7 @@ const MapView = (function () {
     focusTopic: function (id) {
       const t = S.topics.get(id);
       if (!t) return;
-      if ((t.sem || 1) !== sem()) { S.ui.mapSem = t.sem || 1; lsSet('mapSem', String(S.ui.mapSem)); fitted = false; }
+      if ((t.sem || 1) !== sem()) { S.ui.mapSem = t.sem || 1; lsSet('mapCourse', String(S.ui.mapSem)); fitted = false; }
       wanted = { id: id }; sel = null; back = null;
     },
     /* уходим с карты: всё незаконченное отменяется, режим выключается */

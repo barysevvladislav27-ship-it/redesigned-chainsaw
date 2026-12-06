@@ -22,7 +22,7 @@ const S = {
   got: { topics: false, content: false },
   topics: new Map(), content: new Map(),
   route: { view: 'home', arg: '' },
-  ui: { mapSem: Math.min(8, Math.max(1, parseInt(lsGet('mapSem') || '1', 10) || 1)), routeMode: 't', examTab: 'q', routeAll: false, shown: {}, open: {}, hwDraft: {}, exam: { sec: 'all', mode: 'defs', type: 'all', skip: [], current: null, reveal: false }, quiz: {}, examFilter: 'all', filter: '', rep: { sec: 'all', on: false, queue: [], i: 0, reveal: false, done: 0, all: false }, ticket: null, qmode: {}, pairs: {}, cloze: {}, sym: {} },
+  ui: { mapSem: Math.min(4, Math.max(1, parseInt(lsGet('mapCourse') || '1', 10) || 1)), routeMode: 't', examTab: 'q', routeAll: false, shown: {}, open: {}, hwDraft: {}, exam: { sec: 'all', mode: 'defs', type: 'all', skip: [], current: null, reveal: false }, quiz: {}, examFilter: 'all', filter: '', rep: { sec: 'all', on: false, queue: [], i: 0, reveal: false, done: 0, all: false }, ticket: null, qmode: {}, pairs: {}, cloze: {}, sym: {} },
   urls: {}, pendingRender: false, renderedKey: ''
 };
 
@@ -91,6 +91,53 @@ function art(markup) {
   const t = document.createElement('template');
   t.innerHTML = markup.trim();
   return t.content.firstChild;
+}
+/* ---------- сессия: зимняя или летняя ----------
+   С сентября по январь — зимняя (сюда же коллоквиумы осеннего семестра), с февраля по август — летняя.
+   Если даты нет — по сегодняшнему дню. Цвет предмета остаётся, сезон добавляет снежинку или звезду в листьях */
+const SEASON = { winter: { name: 'зимняя сессия', c: '#BFE6FF' }, summer: { name: 'летняя сессия', c: '#FFD27A' } };
+function seasonOf(x) {
+  const m = x && /^\d{4}-(\d{2})-\d{2}$/.exec(str(x.date)), mon = m ? Number(m[1]) : new Date().getMonth() + 1;
+  return mon >= 9 || mon <= 1 ? 'winter' : 'summer';
+}
+const leafPath = (x, y, a, k, c) => '<path transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + a.toFixed(0) + ') scale(' + k + ')" d="M0 8C-6 4-6-4 0-8 6-4 6 4 0 8Z" fill="' + c + '"/>';
+/* звезда сессии для SVG: снежинка или звезда в венке из листьев; r — радиус */
+function seasonStar(season, cx, cy, r) {
+  if (season === 'winter') {
+    let o = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.3).toFixed(1) + '" fill="#BFE6FF" fill-opacity=".14"/><g transform="translate(' + cx + ' ' + cy + ')" stroke="#EAF8FF" stroke-width="' + (r / 9).toFixed(2) + '" stroke-linecap="round" fill="none">';
+    for (let i = 0; i < 6; i++) o += '<g transform="rotate(' + i * 60 + ')"><path d="M0 0V-' + r + 'M0 -' + (r * .62).toFixed(1) + ' -' + (r * .22).toFixed(1) + ' -' + (r * .84).toFixed(1) + 'M0 -' + (r * .62).toFixed(1) + ' ' + (r * .22).toFixed(1) + ' -' + (r * .84).toFixed(1) + '"/></g>';
+    return o + '</g>';
+  }
+  let o = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 1.3).toFixed(1) + '" fill="#FFD27A" fill-opacity=".14"/>';
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; o += leafPath(cx + Math.cos(a) * r * 0.86, cy + Math.sin(a) * r * 0.86, i * 36 + 90, (r / 24).toFixed(2), i % 2 ? '#9BE37A' : '#6CC04A'); }
+  const q = r * 0.62, w = q * 0.24;
+  return o + '<path transform="translate(' + cx + ' ' + cy + ')" d="M0 -' + q + ' L' + w + ' -' + w + ' L' + q + ' 0 L' + w + ' ' + w + ' L0 ' + q + ' L-' + w + ' ' + w + ' L-' + q + ' 0 L-' + w + ' -' + w + 'Z" fill="#FFD27A"/>';
+}
+/* снежинки или светлячки по полю w×h; seed — чтобы у каждого экзамена был свой, но постоянный узор */
+function seasonDust(season, w, hgt, n, seed) {
+  let s = 7; for (let i = 0; i < str(seed).length; i++) s = (s * 31 + str(seed).charCodeAt(i)) % 2147483647;
+  const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  let o = '';
+  for (let i = 0; i < n; i++) {
+    const x = rnd() * w, y = rnd() * hgt;
+    if (season === 'winter') {
+      const r = 1.6 + rnd() * 2.6, c = (r * .87).toFixed(1), d = (r / 2).toFixed(1);
+      o += '<path transform="translate(' + x.toFixed(0) + ' ' + y.toFixed(0) + ')" d="M0 -' + r.toFixed(1) + 'V' + r.toFixed(1) + 'M-' + c + ' -' + d + ' ' + c + ' ' + d + 'M-' + c + ' ' + d + ' ' + c + ' -' + d + '" stroke="#EAF8FF" stroke-opacity="' + (0.25 + rnd() * 0.4).toFixed(2) + '" stroke-width="1" stroke-linecap="round"/>';
+    } else {
+      const yy = hgt * 0.3 + y * 0.7;
+      o += '<circle cx="' + x.toFixed(0) + '" cy="' + yy.toFixed(0) + '" r="5" fill="#FFD27A" fill-opacity=".14"/><circle cx="' + x.toFixed(0) + '" cy="' + yy.toFixed(0) + '" r="1.6" fill="#FFF4C2"/>';
+    }
+  }
+  return o;
+}
+const SEASON_ICON = {
+  winter: '<svg aria-hidden="true" width="13" height="13" viewBox="-10 -10 20 20"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5"/></g></svg>',
+  summer: '<svg aria-hidden="true" width="13" height="13" viewBox="-10 -10 20 20"><path d="M0 9C-7 4.5-7-4.5 0-9 7-4.5 7 4.5 0 9Z" fill="currentColor"/></svg>'
+};
+/* табличка «зимняя сессия» / «летняя сессия» */
+function seasonChip(x) {
+  const s = seasonOf(x);
+  return h('span', { class: 'tg-chip ssn ssn-' + s }, art(SEASON_ICON[s]), SEASON[s].name);
 }
 const ICON = {
   back: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
