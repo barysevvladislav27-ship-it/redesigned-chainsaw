@@ -153,13 +153,15 @@ try:
         check('pairs: mistake sends definition back to repeat', item('t1', missed).get('learned') is False, item('t1', missed))
         pg.get_by_role('button', name='Ещё раз').click(); wait()
         pg.locator('.qmodes .seg button', has_text='Пропуск').click(); wait()
-        check('cloze: gap and three choices', pg.locator('.cloze .gap').count() == 1 and pg.locator('.opts button').count() == 3, pg.locator('.opts').inner_text())
+        check('cloze: gap and five choices', pg.locator('.cloze .gap').count() == 1 and pg.locator('.opts button').count() == 5, pg.locator('.opts').inner_text())
         pg.evaluate("window.scrollBy(0, document.querySelector('.qmodes').getBoundingClientRect().top - 90)"); wait(200); pg.screenshot(path=str(root / 'check/q-cloze.png'))
         ok = False
-        for i in range(3):
+        for i in range(5):
             pg.locator('.opts button').nth(i).click(); wait(500)
             if pg.locator('.cloze .gap.ok').count(): ok = True; break
         check('cloze: right word fills the gap', ok and 'Верно' in text())
+        gw, ttl = pg.locator('.cloze .gap.ok').inner_text().lower(), pg.locator('.qcard h3').inner_text().lower()
+        check('cloze: hidden word is not from the term itself', not any(len(w) >= 4 and gw.startswith(w[:max(4, len(w) - 2)]) for w in ttl.split()), (gw, ttl))
         pg.locator('.ttop .seg button', has_text='Тема').click(); wait()
         known = pg.locator('.def', has=pg.get_by_role('button', name='Помню ✓'))
         check('topic: next review date under remembered definitions', known.count() > 0 and all(('Повтор ' in t or 'Пора повторить' in t) for t in known.all_inner_texts()), known.all_inner_texts())

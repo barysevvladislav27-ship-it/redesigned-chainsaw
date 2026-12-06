@@ -533,15 +533,23 @@ function clozeBox(t) {
     const near = nearExams().get(t.id);
     const pool = defs.filter((d) => repState(d, near) !== 'ok');
     const d = pickSome(pool.length ? pool : defs, 1)[0];
-    const words = clozeWords(str(d.text)).sort((a, b) => b.w.length - a.w.length);
-    const hide = pickSome(words.slice(0, 3), 1)[0];
-    const others = [];
-    topicList(t.section).forEach((x) => itemsOf(x.id, 'def').forEach((o) => { if (o.id !== d.id) clozeWords(str(o.text)).forEach((w) => { if (w.w.toLowerCase() !== hide.w.toLowerCase()) others.push(w.w.toLowerCase()); }); }));
-    const end = hide.w.slice(-2).toLowerCase();
-    const uniq = Array.from(new Set(others)).filter((w) => w !== hide.w.toLowerCase());
-    const same = pickSome(uniq.filter((w) => w.slice(-2) === end), 2);
-    const fake = same.concat(pickSome(uniq.filter((w) => same.indexOf(w) < 0), 2 - same.length));
-    S.ui.cloze[t.id] = { id: d.id, at: hide.at, w: hide.w, opts: pickSome([hide.w.toLowerCase()].concat(fake), 3), pick: '', n: (s ? s.n : 0) + 1 };
+    /* прячем не слово из самого термина (его подсказывает заголовок) и не обязательно самое длинное */
+    const tstem = str(d.term).toLowerCase().split(/[^а-яё]+/).filter((w) => w.length >= 4).map((w) => w.slice(0, Math.max(4, w.length - 2)));
+    const all = clozeWords(str(d.text)).sort((a, b) => b.w.length - a.w.length);
+    const free = all.filter((w) => !tstem.some((st) => w.w.toLowerCase().indexOf(st) === 0));
+    const hide = pickSome((free.length ? free : all).slice(0, 6), 1)[0], lw = hide.w.toLowerCase();
+    /* лишние варианты — похожие: то же окончание и длина, сначала из этой же темы; иногда то же слово в другой форме */
+    const src = new Map();
+    topicList(t.section).forEach((x) => itemsOf(x.id, 'def').forEach((o) => {
+      if (o.id === d.id) return;
+      clozeWords(str(o.text)).forEach((w) => { const k = w.w.toLowerCase(); if (k !== lw) src.set(k, Math.min(src.has(k) ? src.get(k) : 9, x.id === t.id ? 0 : 1)); });
+    }));
+    const uniq = Array.from(src.keys());
+    const score = (w) => (w.slice(-3) === lw.slice(-3) ? 0 : w.slice(-2) === lw.slice(-2) ? 1 : 3) + (Math.abs(w.length - lw.length) > 4 ? 1 : 0) + src.get(w);
+    const kin = pickSome(uniq.filter((w) => w.slice(0, 5) === lw.slice(0, 5)), 1);
+    const rest = pickSome(uniq.filter((w) => kin.indexOf(w) < 0), uniq.length).sort((x, y) => score(x) - score(y));
+    const fake = kin.concat(rest).slice(0, 4);
+    S.ui.cloze[t.id] = { id: d.id, at: hide.at, w: hide.w, opts: pickSome([lw].concat(fake), 5), pick: '', n: (s ? s.n : 0) + 1 };
     return S.ui.cloze[t.id];
   };
   if (!s || !defs.some((d) => d.id === s.id)) s = fresh();
