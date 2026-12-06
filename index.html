@@ -3891,7 +3891,14 @@ const STAGE_KINDS = {
     [/атом|электрон|орбитал|квантов|изотоп|периодическ|ядр/, 'atom'], [/кристалл|решётк|решетк|металл|тв[её]рд/, 'lattice'],
     [/связ|молекул|гибридиз|полярн|изомер|органич/, 'molecule'],
     [/раствор|концентрац|кислот|основани|сол[иья]|электролит|гидролиз|равновеси|реакци|скорост|окисл|восстанов|овр|термохим|энтальпи|энерги/, 'flask']],
-  math: [[/интеграл|первообразн|площад/, 'integral'], [/(^|[^а-яё])предел|последовательн|бесконечно мал|непрерывн|асимптот|(^|[^а-яё])ряд/, 'limit'],
+  math: [[/нескольких переменн|частн\S* производн|фнп/, 'surface'], [/тейлор|маклорен/, 'taylor'],
+    [/определител/, 'det'], [/обратн\S* матриц/, 'inverse'], [/ранг|базисн\S* минор|элементарн\S* преобраз/, 'stairs'],
+    [/однородн\S* слау|фундаментальн/, 'planesline'], [/слау|систем\S* линейн|крамер|кронекер/, 'planes'],
+    [/линейн\S* пространств/, 'span'], [/линейн\S* зависим/, 'lindep'], [/базис|координат|проекци/, 'basis'],
+    [/скалярн/, 'dot'], [/векторн\S* произвед/, 'cross'], [/смешанн/, 'mixed'], [/матриц/, 'matrix'],
+    [/кривы\S* втор|эллипс|гипербол|парабол/, 'conics'], [/тригонометрическ|показательн|муавр|эйлер/, 'euler'],
+    [/комплексн/, 'complex'], [/многочлен|безу|основн\S* теорем\S* алгебр/, 'poly'], [/вектор/, 'vecsum'],
+    [/интеграл|первообразн|площад/, 'integral'], [/(^|[^а-яё])предел|последовательн|бесконечно мал|непрерывн|асимптот|(^|[^а-яё])ряд/, 'limit'],
     [/матриц|определител|вектор|линейн|систем|пространств|комплексн/, 'vectors'],
     [/производн|касательн|дифференц|лопитал|экстремум|монотонн|выпукл|тейлор|о среднем|ролл|лагранж|коши|функци/, 'derivative']],
   phys: [[/вращ|момент|инерци|гироскоп/, 'spinner'], [/работ|энерги|мощност/, 'energy'], [/импульс|столкнов|центр масс|ньютон|(^|[^а-яё])сил[аыуе]?([^а-яё]|$)|динамик/, 'cradle'],
@@ -3990,6 +3997,32 @@ const Stage3D = (() => {
     g.add(arrow(V(0, -len * 0.55, 0), V(0, len * 0.8, 0), 0.028, m));
     return g;
   }
+
+  function darrow(m, r) {
+    const g = new THREE.Group(), bg = new THREE.CylinderGeometry(r, r, 1, 12); bg.translate(0, 0.5, 0);
+    const body = new THREE.Mesh(bg, m), head = new THREE.Mesh(new THREE.ConeGeometry(r * 2.6, r * 6, 16), m); g.add(body, head);
+    g.set = (from, to) => {
+      const d = to.clone().sub(from), len = Math.max(1e-3, d.length()), hl = Math.min(r * 6, len * 0.5);
+      g.position.copy(from); g.quaternion.setFromUnitVectors(V(0, 1, 0), d.divideScalar(len));
+      body.scale.y = Math.max(0.001, len - hl); head.scale.setScalar(hl / (r * 6)); head.position.y = len - hl / 2;
+    };
+    return g;
+  }
+  function dline(op) {
+    const geo = new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, 0, 0)]);
+    const l = new THREE.Line(geo, new THREE.LineDashedMaterial({ color: BONE(), dashSize: 0.07, gapSize: 0.06, transparent: true, opacity: op || 0.75 }));
+    l.set = (a, b) => { const p = geo.attributes.position; p.setXYZ(0, a.x, a.y, a.z); p.setXYZ(1, b.x, b.y, b.z); p.needsUpdate = true; geo.computeBoundingSphere(); l.computeLineDistances(); };
+    return l;
+  }
+  function tiles(g, n, m, cx, cy, sp, geo, mat) {
+    const out = [];
+    for (let i = 0; i < n; i++) { const row = []; for (let j = 0; j < m; j++) { const t = new THREE.Mesh(geo, mat); t.position.set(cx + (j - (m - 1) / 2) * sp, cy - (i - (n - 1) / 2) * sp, 0); g.add(t); row.push(t); } out.push(row); }
+    return out;
+  }
+  function plane(w, h, m) { return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); }
+  const sheet = (k, op) => new THREE.MeshStandardMaterial({ color: COL.clone().lerp(BONE(), k), emissive: COL.clone(), emissiveIntensity: 0.25, transparent: true, opacity: op || 0.3, side: THREE.DoubleSide, depthWrite: false, roughness: 0.4 });
+  const smooth = (x) => x * x * (3 - 2 * x);
+  const fillMat = (k, op) => new THREE.MeshBasicMaterial({ color: COL.clone().lerp(BONE(), k), transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false });
 
   const B = {
     atom() {
@@ -4278,6 +4311,294 @@ const Stage3D = (() => {
       for (let i = 0; i < 16; i++) { const b = new THREE.Mesh(bg, bm); g.add(b); beads.push([b, i / 16]); }
       const core = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, len * 0.9, 32), tinted({ bumpMap: PEB, bumpScale: 0.8, transparent: true, opacity: 0.45 })); core.rotation.z = Math.PI / 2; g.add(core);
       return [g, (tt) => { beads.forEach(([b, o]) => b.position.copy(curve.getPointAt((o + tt * 0.05) % 1))); }, [0.1, -0.85], 1, [0.35, -0.55, 0]];
+    },
+    matrix() {
+      const g = new THREE.Group(), tg = new THREE.BoxGeometry(0.3, 0.3, 0.12), sp = 0.38;
+      const mb = bone({ bumpMap: PEB, bumpScale: 0.8 }), mt = tinted({ bumpMap: PEB, bumpScale: 0.8 }), mg = glow(1.4);
+      const A = tiles(g, 3, 3, -1.75, 0, sp, tg, mb), Bm = tiles(g, 3, 3, 0, 0, sp, tg, mb), C = tiles(g, 3, 3, 1.75, 0, sp, tg, mb);
+      const dotm = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), bone()); dotm.position.x = -0.87; g.add(dotm);
+      const eq = new THREE.BoxGeometry(0.26, 0.05, 0.05), e1 = new THREE.Mesh(eq, bone()), e2 = new THREE.Mesh(eq, bone()); e1.position.set(0.87, 0.07, 0); e2.position.set(0.87, -0.07, 0); g.add(e1, e2);
+      const all = [].concat(...A, ...Bm, ...C);
+      return [g, (tt) => {
+        const k = Math.floor(tt * 0.9) % 9, i = Math.floor(k / 3), j = k % 3, f = smooth(Math.min(1, (tt * 0.9 % 1) * 3));
+        all.forEach((m) => { m.material = mb; m.position.z = 0; });
+        for (let q = 0; q < 3; q++) { A[i][q].material = mt; A[i][q].position.z = 0.18 * f; Bm[q][j].material = mt; Bm[q][j].position.z = 0.18 * f; }
+        for (let a = 0; a < 3; a++) for (let b = 0; b <= 2; b++) if (a * 3 + b < k) C[a][b].material = mt;
+        C[i][j].material = mg; C[i][j].position.z = 0.22 * f;
+      }, [0.05, -0.95], 0.92, [0.2, -0.5, 0]];
+    },
+    det() {
+      const g = new THREE.Group(), tg = new THREE.BoxGeometry(0.46, 0.46, 0.16), sp = 0.6;
+      const mb = bone({ bumpMap: PEB, bumpScale: 0.9 }), mt = tinted({ bumpMap: PEB, bumpScale: 0.9 }), mg = glow(1.5), md = new THREE.MeshStandardMaterial({ color: 0x3A2618, roughness: 0.8 });
+      const T = tiles(g, 3, 3, 0, 0, sp, tg, mb), bar = bone({ roughness: 0.35 });
+      [-1, 1].forEach((s) => g.add(tube([V(s * 1.0, -0.95, 0), V(s * 1.0, 0.95, 0)], 0.04, bar, 4)));
+      return [g, (tt) => {
+        const j = Math.floor(tt * 0.5) % 3, f = smooth(Math.min(1, (tt * 0.5 % 1) * 2.5));
+        T.forEach((row, a) => row.forEach((m, b) => {
+          if (a === 0 && b === j) { m.material = mg; m.position.z = 0.25 * f; }
+          else if (a === 0 || b === j) { m.material = md; m.position.z = -0.12 * f; }
+          else { m.material = mt; m.position.z = 0.35 * f; }
+        }));
+      }, [0.05, -0.8], 1.12, [0.2, -0.55, 0]];
+    },
+    inverse() {
+      const g = new THREE.Group(), tg = new THREE.BoxGeometry(0.32, 0.32, 0.12), sp = 0.4;
+      const A = new THREE.Group(), Bi = new THREE.Group(), E = new THREE.Group(); g.add(A, Bi, E);
+      tiles(A, 3, 3, 0, 0, sp, tg, bone({ bumpMap: PEB, bumpScale: 0.8 })); tiles(Bi, 3, 3, 0, 0, sp, tg, tinted({ bumpMap: PEB, bumpScale: 0.8 }));
+      const et = tiles(E, 3, 3, 0, 0, sp, tg, bone({ roughness: 0.4 })); for (let i = 0; i < 3; i++) et[i][i].material = glow(1.6);
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (i !== j) et[i][j].scale.set(0.5, 0.5, 0.4);
+      return [g, (tt) => {
+        const ph = (tt * 0.28) % 1, s = smooth(Math.min(1, ph * 2.2)), back = ph > 0.8 ? smooth((ph - 0.8) / 0.2) : 0, k = s * (1 - back);
+        A.position.x = -1.15 * (1 - k); Bi.position.x = 1.15 * (1 - k); Bi.position.z = 0.02;
+        const fade = Math.max(0.001, 1 - Math.max(0, k - 0.75) * 4); A.scale.setScalar(fade); Bi.scale.setScalar(fade);
+        E.scale.setScalar(Math.max(0.001, (k - 0.75) * 4 > 0 ? Math.min(1, (k - 0.75) * 4) : 0.001));
+      }, [0.05, -0.75], 1.15, [0.2, -0.5, 0]];
+    },
+    stairs() {
+      const g = new THREE.Group(), tg = new THREE.BoxGeometry(0.38, 0.38, 1), sp = 0.46, R = 4, Cn = 5;
+      const nz = [[1, 1, 1, 1, 1], [0, 1, 1, 1, 1], [0, 0, 0, 1, 1], [0, 0, 0, 0, 0]], piv = [[0, 0], [1, 1], [2, 3]];
+      const mb = bone({ bumpMap: PEB, bumpScale: 0.8 }), mt = tinted({ bumpMap: PEB, bumpScale: 0.8 }), mz = new THREE.MeshStandardMaterial({ color: 0x4A3424, roughness: 0.8 });
+      const T = tiles(g, R, Cn, 0, 0, sp, tg, mb), h0 = T.map((r) => r.map(() => 0.15 + Math.random() * 0.25));
+      T.forEach((row, i) => row.forEach((m, j) => { if (piv.some(([a, b]) => a === i && b === j)) m.material = glow(1.2); }));
+      return [g, (tt) => {
+        const ph = (tt * 0.25) % 1, s = ph < 0.5 ? smooth(Math.min(1, ph * 3)) : 1 - smooth(Math.max(0, (ph - 0.8) * 5));
+        T.forEach((row, i) => row.forEach((m, j) => {
+          const target = nz[i][j] ? 0.42 - j * 0.03 : 0.03, hh = h0[i][j] + (target - h0[i][j]) * s;
+          m.scale.z = hh; m.position.z = hh / 2;
+          if (!piv.some(([a, b]) => a === i && b === j)) m.material = nz[i][j] ? (s > 0.5 ? mt : mb) : (s > 0.5 ? mz : mb);
+        }));
+      }, [0.05, -0.9], 1.0, [-0.8, 0, 0.12]];
+    },
+    planes() {
+      const g = new THREE.Group(), N = [V(0.15, 1, 0.2), V(1, 0.25, -0.3), V(-0.25, 0.3, 1)].map((v) => v.normalize()), P = [];
+      [sheet(0.1, 0.32), sheet(0.5, 0.3), sheet(0.85, 0.3)].forEach((m, i) => {
+        const p = plane(2.6, 2.6, m), piv = new THREE.Group(); p.quaternion.setFromUnitVectors(V(0, 0, 1), N[i]); piv.add(p);
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(p.geometry), new THREE.LineBasicMaterial({ color: COL.clone(), transparent: true, opacity: 0.6 })); e.quaternion.copy(p.quaternion); piv.add(e);
+        g.add(piv); P.push(piv);
+      });
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.14, 28, 18), glow(2)); g.add(dot);
+      return [g, (tt) => {
+        P.forEach((p, i) => { p.rotation.set(Math.sin(tt * 0.5 + i * 2) * 0.12, Math.cos(tt * 0.4 + i) * 0.12, 0); });
+        dot.scale.setScalar(1 + 0.25 * Math.sin(tt * 2.4));
+      }, [0.05, -0.75], 1.0, [0.35, 0.5, 0]];
+    },
+    planesline() {
+      const g = new THREE.Group(), pages = [];
+      [sheet(0.1, 0.3), sheet(0.5, 0.28), sheet(0.85, 0.28)].forEach((m) => {
+        const piv = new THREE.Group(), p = plane(1.7, 3, m); p.position.x = 0.85; piv.add(p);
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(p.geometry), new THREE.LineBasicMaterial({ color: COL.clone(), transparent: true, opacity: 0.6 })); e.position.x = 0.85; piv.add(e);
+        g.add(piv); pages.push(piv);
+      });
+      g.add(tube([V(0, -1.7, 0), V(0, 1.7, 0)], 0.035, glow(1.2), 4));
+      g.add(arrow(V(0, 0, 0), V(0, 1.0, 0), 0.06, tinted({ roughness: 0.35 })));
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), bone()); g.add(o);
+      const run = new THREE.Mesh(new THREE.SphereGeometry(0.09, 18, 12), glow(2)); g.add(run);
+      return [g, (tt) => {
+        const fan = 1.0 + 0.3 * Math.sin(tt * 0.6);
+        pages.forEach((p, i) => { p.rotation.y = (i - 1) * fan * 1.5; });
+        run.position.y = Math.sin(tt * 0.9) * 1.5;
+      }, [-0.1, -0.85], 0.72, [0.6, -0.4, 0]];
+    },
+    span() {
+      const g = new THREE.Group(), a = V(0.9, 0, 0.2), b = V(0.25, 0, 0.85), bm = tinted({ bumpMap: PEB, bumpScale: 0.6 }), gm = bone({ roughness: 0.4 });
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), sheet(0.6, 0.18));
+      const bg = new THREE.SphereGeometry(0.055, 12, 8);
+      for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const m = new THREE.Mesh(bg, i === 0 && j === 0 ? glow(1) : bm); m.position.copy(a.clone().multiplyScalar(i).add(b.clone().multiplyScalar(j))); g.add(m); }
+      for (let i = -2; i <= 2; i++) {
+        g.add(tube([a.clone().multiplyScalar(i).add(b.clone().multiplyScalar(-2.3)), a.clone().multiplyScalar(i).add(b.clone().multiplyScalar(2.3))], 0.008, gm, 2));
+        g.add(tube([b.clone().multiplyScalar(i).add(a.clone().multiplyScalar(-2.3)), b.clone().multiplyScalar(i).add(a.clone().multiplyScalar(2.3))], 0.008, gm, 2));
+      }
+      const M = new THREE.Matrix4().makeBasis(a.clone().multiplyScalar(4.6), V(0, 1, 0), b.clone().multiplyScalar(4.6)); pl.geometry.rotateX(-Math.PI / 2); pl.geometry.applyMatrix4(M); g.add(pl);
+      g.add(arrow(V(0, 0, 0), a, 0.04, bone({ roughness: 0.3 })), arrow(V(0, 0, 0), b, 0.04, bone({ roughness: 0.3 })));
+      const la = darrow(tinted({ roughness: 0.35 }), 0.03), mb2 = darrow(tinted({ roughness: 0.35 }), 0.03), x = darrow(glow(1.3), 0.045); g.add(la, mb2, x);
+      return [g, (tt) => {
+        const l = 1.6 * Math.cos(tt * 0.5), m = 1.6 * Math.sin(tt * 0.7), A = a.clone().multiplyScalar(l), P = A.clone().add(b.clone().multiplyScalar(m));
+        la.set(V(0, 0, 0), A); mb2.set(A, P); x.set(V(0, 0, 0), P);
+      }, [0.05, -0.8], 0.72, [0.45, 0.35, 0]];
+    },
+    lindep() {
+      const g = new THREE.Group(), a = V(1.5, 0, 0.3), b = V(0.4, 0, 1.3), n = V(0, 1, 0), base = a.clone().multiplyScalar(0.55).add(b.clone().multiplyScalar(0.65));
+      const pl = plane(3.0, 2.5, sheet(0.6, 0.22)); pl.rotation.x = -Math.PI / 2; pl.position.set(0.55, 0, 0.45); g.add(pl);
+      const pe = new THREE.LineSegments(new THREE.EdgesGeometry(pl.geometry), new THREE.LineBasicMaterial({ color: COL.clone(), transparent: true, opacity: 0.5 })); pe.rotation.x = -Math.PI / 2; pe.position.copy(pl.position); g.add(pe);
+      const bm = bone({ roughness: 0.3 }); g.add(arrow(V(0, 0, 0), a, 0.07, bm), arrow(V(0, 0, 0), b, 0.07, bm));
+      const mt = tinted({ roughness: 0.35 }), mg = glow(1.4), c = darrow(mt, 0.075), drop = dline(0.8); g.add(c, drop);
+      const foot = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), bone()); foot.position.copy(base); g.add(foot);
+      return [g, (tt) => {
+        const hgt = Math.max(0, Math.sin(tt * 0.7)) * 1.5, tip = base.clone().add(n.clone().multiplyScalar(hgt));
+        c.set(V(0, 0, 0), tip); drop.set(tip, base); drop.visible = hgt > 0.05;
+        const on = hgt < 0.06; c.children.forEach((m) => { m.material = on ? mg : mt; });
+      }, [-0.35, -1.0], 1.15, [0.4, 0.55, 0]];
+    },
+    basis() {
+      const g = new THREE.Group(), ax = bone({ roughness: 0.35 }), ug = glow(1.4);
+      [V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)].forEach((d) => { g.add(arrow(d.clone().multiplyScalar(-0.3), d.clone().multiplyScalar(2.0), 0.022, ax)); g.add(arrow(V(0, 0, 0), d.clone().multiplyScalar(0.7), 0.05, ug)); });
+      const a = darrow(tinted({ roughness: 0.3 }), 0.075); g.add(a);
+      const L = [0, 1, 2, 3, 4, 5].map(() => { const l = dline(0.7); g.add(l); return l; });
+      const pb = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), tinted()); g.add(m); return m; });
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: COL.clone(), transparent: true, opacity: 0.08, depthWrite: false })); g.add(box);
+      return [g, (tt) => {
+        const P = V(1.2 + 0.35 * Math.sin(tt * 0.6), 1.0 + 0.3 * Math.sin(tt * 0.8 + 1), 1.1 + 0.35 * Math.cos(tt * 0.5));
+        a.set(V(0, 0, 0), P);
+        const fx = V(P.x, 0, P.z); L[0].set(P, fx); L[1].set(fx, V(P.x, 0, 0)); L[2].set(fx, V(0, 0, P.z)); L[3].set(P, V(0, P.y, 0)); L[4].set(P, V(P.x, P.y, 0)); L[5].set(V(P.x, P.y, 0), V(P.x, 0, 0));
+        pb[0].position.set(P.x, 0, 0); pb[1].position.set(0, P.y, 0); pb[2].position.set(0, 0, P.z);
+        box.scale.set(P.x, P.y, P.z); box.position.set(P.x / 2, P.y / 2, P.z / 2);
+      }, [-0.55, -1.2], 1.25, [0.35, 0.65, 0]];
+    },
+    vecsum() {
+      const g = new THREE.Group(), ma = bone({ roughness: 0.3 }), mb = tinted({ roughness: 0.35 });
+      const A = darrow(ma, 0.065), Bv = darrow(mb, 0.065), S2 = darrow(glow(1.3), 0.075), ga = dline(0.6), gb = dline(0.6); g.add(A, Bv, S2, ga, gb);
+      const fill = new THREE.Mesh(new THREE.BufferGeometry(), fillMat(0.5, 0.25)); fill.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(18), 3)); g.add(fill);
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), bone()); g.add(o);
+      return [g, (tt) => {
+        const l = 1 + 0.35 * Math.sin(tt * 0.9), a = V(1.5 * l, 0, 0), an = 1.0 + 0.35 * Math.sin(tt * 0.5), b = V(Math.cos(an) * 1.3, Math.sin(an) * 1.3, 0), s = a.clone().add(b);
+        A.set(V(0, 0, 0), a); Bv.set(V(0, 0, 0), b); S2.set(V(0, 0, 0), s); ga.set(b, s); gb.set(a, s);
+        const p = fill.geometry.attributes.position, q = [V(0, 0, 0), a, s, V(0, 0, 0), s, b];
+        q.forEach((v, i) => p.setXYZ(i, v.x, v.y, v.z)); p.needsUpdate = true; fill.geometry.computeBoundingSphere();
+      }, [-0.95, -1.15], 1.3, [0.25, -0.45, 0]];
+    },
+    dot() {
+      const g = new THREE.Group(), a = V(2.2, 0, 0);
+      g.add(arrow(V(-0.2, 0, 0), a, 0.05, bone({ roughness: 0.3 })));
+      const Bv = darrow(tinted({ roughness: 0.35 }), 0.06), pr = darrow(glow(1.4), 0.08), drop = dline(0.8); g.add(Bv, pr, drop);
+      const arc = []; for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), glow(1)); g.add(m); arc.push(m); }
+      return [g, (tt) => {
+        const f = 1.55 + 1.15 * Math.sin(tt * 0.45), b = V(Math.cos(f) * 1.6, Math.sin(f) * 1.6, 0), px = b.x;
+        Bv.set(V(0, 0, 0), b); pr.set(V(0, 0.001, 0), V(Math.abs(px) < 0.02 ? 0.02 * Math.sign(px || 1) : px, 0.001, 0)); drop.set(b, V(px, 0, 0));
+        arc.forEach((m, i) => { const u = f * (i + 0.5) / arc.length; m.position.set(Math.cos(u) * 0.45, Math.sin(u) * 0.45, 0); });
+      }, [-0.3, -1.05], 1.2, [0.2, -0.35, 0]];
+    },
+    cross() {
+      const g = new THREE.Group(), a = V(1.7, 0, 0.2);
+      g.add(arrow(V(0, 0, 0), a, 0.05, bone({ roughness: 0.3 })));
+      const Bv = darrow(tinted({ roughness: 0.35 }), 0.065), Cv = darrow(glow(1.4), 0.075), ga = dline(0.6), gb = dline(0.6); g.add(Bv, Cv, ga, gb);
+      const fill = new THREE.Mesh(new THREE.BufferGeometry(), fillMat(0.4, 0.3)); fill.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(18), 3)); g.add(fill);
+      return [g, (tt) => {
+        const f = 1.2 + 0.95 * Math.sin(tt * 0.5), b = V(Math.cos(f) * 1.4, 0, -Math.sin(f) * 1.4), c = a.clone().cross(b).multiplyScalar(0.45), s = a.clone().add(b);
+        Bv.set(V(0, 0, 0), b); Cv.set(V(0, 0, 0), c); ga.set(b, s); gb.set(a, s);
+        const p = fill.geometry.attributes.position; [V(0, 0, 0), a, s, V(0, 0, 0), s, b].forEach((v, i) => p.setXYZ(i, v.x, v.y, v.z)); p.needsUpdate = true; fill.geometry.computeBoundingSphere();
+      }, [-0.4, -1.35], 1.25, [0.45, 0.5, 0]];
+    },
+    mixed() {
+      const g = new THREE.Group(), a = V(1.6, 0, 0.15), b = V(0.45, 0, 1.25), bm = bone({ roughness: 0.3 });
+      g.add(arrow(V(0, 0, 0), a, 0.06, bm), arrow(V(0, 0, 0), b, 0.06, bm));
+      const cm = tinted({ roughness: 0.35, emissive: COL.clone(), emissiveIntensity: 0 }), Cv = darrow(cm, 0.065), hl = dline(0.8); g.add(Cv, hl);
+      const fm = fillMat(0.45, 0.22), box = new THREE.Mesh(new THREE.BufferGeometry(), fm); box.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(108), 3)); g.add(box);
+      const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(72), 3));
+      g.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: COL.clone() })));
+      const base = new THREE.Mesh(new THREE.BufferGeometry(), fillMat(0.2, 0.4)); base.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array([0, 0, 0, a.x, a.y, a.z, a.x + b.x, 0, a.z + b.z, 0, 0, 0, a.x + b.x, 0, a.z + b.z, b.x, b.y, b.z]), 3)); g.add(base);
+      const F = [[0, 1, 4, 2], [0, 1, 5, 3], [0, 2, 6, 3], [7, 4, 1, 5], [7, 4, 2, 6], [7, 5, 3, 6]], E = [[0, 1], [0, 2], [0, 3], [1, 4], [1, 5], [2, 4], [2, 6], [3, 5], [3, 6], [4, 7], [5, 7], [6, 7]];
+      return [g, (tt) => {
+        const tilt = Math.pow(Math.max(0, Math.sin(tt * 0.55)), 2), up = (1 - tilt) * 1.6, c = V(0.35 + tilt * 1.0, up, 0.4 - tilt * 0.2);
+        const P = [V(0, 0, 0), a, b, c, a.clone().add(b), a.clone().add(c), b.clone().add(c), a.clone().add(b).add(c)];
+        const p = box.geometry.attributes.position; let k = 0;
+        F.forEach((q) => [[q[0], q[1], q[2]], [q[0], q[2], q[3]]].forEach((tr) => tr.forEach((i) => p.setXYZ(k++, P[i].x, P[i].y, P[i].z)))); p.needsUpdate = true; box.geometry.computeBoundingSphere();
+        const ep = eg.attributes.position; k = 0; E.forEach(([i, j]) => { ep.setXYZ(k++, P[i].x, P[i].y, P[i].z); ep.setXYZ(k++, P[j].x, P[j].y, P[j].z); }); ep.needsUpdate = true; eg.computeBoundingSphere();
+        Cv.set(V(0, 0, 0), c); hl.set(c, V(c.x, 0, c.z)); hl.visible = up > 0.05;
+        fm.opacity = 0.06 + 0.2 * Math.min(1, up); cm.emissiveIntensity = up < 0.08 ? 1.4 : 0;
+      }, [-1.25, -1.25], 1.15, [0.4, 0.55, 0]];
+    },
+    conics() {
+      const g = new THREE.Group(), Hc = 1.8, prof = [];
+      for (let i = 0; i <= 24; i++) { const y = -Hc + 2 * Hc * i / 24; prof.push(new THREE.Vector2(Math.max(0.001, Math.abs(y)), y)); }
+      g.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 64), glassMat()));
+      g.add(tube([V(0, -Hc - 0.2, 0), V(0, Hc + 0.2, 0)], 0.012, bone({ roughness: 0.4 }), 2));
+      const pl = plane(3.2, 3.2, sheet(0.6, 0.25)); g.add(pl);
+      const N = 150, beads = [], bg = new THREE.SphereGeometry(0.045, 10, 8), bm = glow(1.8);
+      for (let i = 0; i < N; i++) { const m = new THREE.Mesh(bg, bm); g.add(m); beads.push(m); }
+      const h = 0.75;
+      return [g, (tt) => {
+        const al = 0.72 + 0.66 * Math.sin(tt * 0.3), m = Math.tan(al);
+        pl.position.set(0, h, 0); pl.quaternion.setFromUnitVectors(V(0, 0, 1), V(-m, 1, 0).normalize());
+        beads.forEach((b, i) => {
+          const th = i / N * Math.PI * 2, den = 1 - m * Math.cos(th), t = Math.abs(den) < 1e-4 ? 1e9 : h / den;
+          if (Math.abs(t) > Hc) { b.visible = false; return; }
+          b.visible = true; b.position.set(t * Math.cos(th), t, t * Math.sin(th));
+        });
+      }, [0.05, -0.85], 0.66, [0.12, 0.3, 0]];
+    },
+    complex() {
+      const g = new THREE.Group(), ax = bone({ roughness: 0.35 });
+      g.add(axes(2.1, ax));
+      const grid = new THREE.Group(), gm = new THREE.LineBasicMaterial({ color: BONE(), transparent: true, opacity: 0.15 });
+      for (let i = -4; i <= 4; i++) { if (!i) continue; grid.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(i * 0.45, -1.6, -0.01), V(i * 0.45, 1.6, -0.01)]), gm)); grid.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(-2, i * 0.4, -0.01), V(2, i * 0.4, -0.01)]), gm)); }
+      g.add(grid);
+      const Z = darrow(glow(1.3), 0.07), Zc = darrow(tinted({ roughness: 0.35 }), 0.065), mir = dline(0.8), ha = dline(0.6); g.add(Z, Zc, mir, ha);
+      const pa = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), bone()), pz = new THREE.Mesh(new THREE.SphereGeometry(0.1, 18, 12), glow(2)), pc = new THREE.Mesh(new THREE.SphereGeometry(0.1, 18, 12), tinted()); g.add(pa, pz, pc);
+      return [g, (tt) => {
+        const f = 0.35 + 0.95 * (0.5 + 0.5 * Math.sin(tt * 0.45)), r = 1.45 + 0.2 * Math.sin(tt * 0.9), z = V(Math.cos(f) * r, Math.sin(f) * r, 0), zc = V(z.x, -z.y, 0);
+        Z.set(V(0, 0, 0), z); Zc.set(V(0, 0, 0), zc); mir.set(z, zc); ha.set(V(0, z.y, 0), z);
+        pa.position.set(z.x, 0, 0); pz.position.copy(z); pc.position.copy(zc);
+      }, [0.05, -0.75], 1.0, [0.25, -0.5, 0]];
+    },
+    euler() {
+      const g = new THREE.Group(), R = 0.95, X0 = -1.9, K = 0.16, s0 = -3.5 * Math.PI, s1 = 3.5 * Math.PI, ax = bone({ roughness: 0.35 });
+      const H = (s) => V(X0 + 0.6 + (s - s0) * K, Math.sin(s) * R, Math.cos(s) * R);
+      const pts = []; for (let s = s0; s <= s1; s += 0.08) pts.push(H(s));
+      g.add(tube(pts, 0.035, tinted({ roughness: 0.35, bumpMap: PEB, bumpScale: 0.5 }), 600));
+      g.add(arrow(V(X0 - 0.2, 0, 0), V(X0 + 0.9 + (s1 - s0) * K, 0, 0), 0.025, ax));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.02, 10, 120), ax); ring.rotation.y = Math.PI / 2; ring.position.x = X0; g.add(ring);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, m = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), glow(1.2)); m.position.set(X0, Math.sin(a) * R, Math.cos(a) * R); g.add(m); }
+      const pt = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14), glow(2)), sh = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), tinted()), rad = darrow(tinted({ roughness: 0.35 }), 0.035), link = dline(0.6);
+      g.add(pt, sh, rad, link);
+      return [g, (tt) => {
+        const s = s0 + ((tt * 1.2) % (s1 - s0)), p = H(s), q = V(X0, p.y, p.z);
+        pt.position.copy(p); sh.position.copy(q); rad.set(V(X0, 0, 0), q); link.set(p, q);
+      }, [0.15, -0.9], 0.85, [0.25, -0.95, 0]];
+    },
+    poly() {
+      const g = new THREE.Group(), n = 72, S = 4.2, roots = [[-1.1, 0], [0.7, 0.95], [0.7, -0.95]];
+      const geo = new THREE.PlaneGeometry(S, S, n, n); geo.rotateX(-Math.PI / 2);
+      const p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getZ(i); let re = 1, im = 0;
+        roots.forEach(([a, b]) => { const u = x - a, v = y - b, r2 = re * u - im * v; im = re * v + im * u; re = r2; });
+        p.setY(i, 1.5 * (1 - Math.exp(-0.32 * Math.hypot(re, im))));
+      }
+      geo.computeVertexNormals();
+      g.add(new THREE.Mesh(geo, bone({ bumpMap: PEB, bumpScale: 0.5, side: THREE.DoubleSide })));
+      const wire = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.PlaneGeometry(S, S, 18, 18).rotateX(-Math.PI / 2)), new THREE.LineBasicMaterial({ color: COL.clone(), transparent: true, opacity: 0.25 })); wire.position.y = -0.01; g.add(wire);
+      g.add(tube([V(-S / 2, 0.005, 0), V(S / 2, 0.005, 0)], 0.015, glow(0.8), 2));
+      const beads = roots.map(([a, b]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14), glow(2)); m.position.set(a, 0.04, b); g.add(m); return m; });
+      return [g, (tt) => { beads.forEach((m, i) => m.scale.setScalar(1 + 0.35 * Math.max(0, Math.sin(tt * 1.8 - i * 1.2)))); }, [0.05, -1.05], 0.7, [0.65, 0.4, 0]];
+    },
+    taylor() {
+      const g = new THREE.Group(), kx = 0.42, lim = 1.6;
+      g.add(axes(2.2, bone({ roughness: 0.35 })));
+      const sp = []; for (let x = -5; x <= 5; x += 0.05) sp.push(V(x * kx, Math.sin(x), 0));
+      g.add(tube(sp, 0.05, bone({ roughness: 0.35, bumpMap: PEB, bumpScale: 0.6 }), 300));
+      const tm = glow(1.2); let cur = null, deg = -1;
+      const T = (x, n) => { let s = 0, term = x; for (let k = 1; k <= n; k += 2) { s += term; term *= -x * x / ((k + 1) * (k + 2)); } return s; };
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), tinted()); g.add(o);
+      return [g, (tt) => {
+        const n = [1, 3, 5, 7, 9, 11][Math.floor(tt / 1.6) % 6];
+        if (n === deg) return;
+        deg = n; if (cur) { g.remove(cur); cur.geometry.dispose(); }
+        const pts = []; let started = false;
+        for (let x = -5; x <= 5.001; x += 0.04) { const y = T(x, n); if (Math.abs(y) <= lim) { pts.push(V(x * kx, y, 0.06)); started = true; } else if (started && x > 0) break; else if (!started) continue; }
+        cur = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 260, 0.04, 8), tm); g.add(cur);
+      }, [0.1, -0.8], 1, [0.1, -0.45, 0]];
+    },
+    surface() {
+      const g = new THREE.Group(), f = (x, y) => 1.25 * Math.exp(-(x * x + y * y) / 1.5) - 0.15, n = 56, S = 4;
+      const fx = (x, y) => (f(x + 1e-3, y) - f(x - 1e-3, y)) / 2e-3, fy = (x, y) => (f(x, y + 1e-3) - f(x, y - 1e-3)) / 2e-3;
+      const geo = new THREE.PlaneGeometry(S, S, n, n); geo.rotateX(-Math.PI / 2);
+      const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, f(p.getX(i), p.getZ(i)));
+      geo.computeVertexNormals();
+      g.add(new THREE.Mesh(geo, bone({ bumpMap: PEB, bumpScale: 0.5, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })));
+      const wg = new THREE.PlaneGeometry(S, S, 16, 16); wg.rotateX(-Math.PI / 2); const wp = wg.attributes.position; for (let i = 0; i < wp.count; i++) wp.setY(i, f(wp.getX(i), wp.getZ(i)) + 0.01);
+      g.add(new THREE.LineSegments(new THREE.WireframeGeometry(wg), new THREE.LineBasicMaterial({ color: COL.clone(), transparent: true, opacity: 0.3 })));
+      const secX = [], secY = [], bg = new THREE.SphereGeometry(0.03, 8, 6), mx = glow(1.3), my = tinted();
+      for (let i = 0; i < 40; i++) { const a = new THREE.Mesh(bg, mx), b = new THREE.Mesh(bg, my); g.add(a, b); secX.push(a); secY.push(b); }
+      const pt = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 14), glow(2)); g.add(pt);
+      const rx = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 10), glow(1)), ry = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 10), tinted({ roughness: 0.3 })); g.add(rx, ry);
+      return [g, (tt) => {
+        const x0 = Math.cos(tt * 0.4) * 0.9, y0 = Math.sin(tt * 0.55) * 0.9, z0 = f(x0, y0);
+        pt.position.set(x0, z0, y0);
+        secX.forEach((m, i) => { const x = -S / 2 + S * i / 39; m.position.set(x, f(x, y0) + 0.02, y0); });
+        secY.forEach((m, i) => { const y = -S / 2 + S * i / 39; m.position.set(x0, f(x0, y) + 0.02, y); });
+        rx.position.set(x0, z0, y0); rx.quaternion.setFromUnitVectors(V(0, 1, 0), V(1, fx(x0, y0), 0).normalize());
+        ry.position.set(x0, z0, y0); ry.quaternion.setFromUnitVectors(V(0, 1, 0), V(0, fy(x0, y0), 1).normalize());
+      }, [0.05, -1.0], 0.72, [0.5, 0.5, 0]];
     },
     star(o) {
       const g = new THREE.Group(), N = Math.max(3, Math.min(14, (o && o.n) || 8));
