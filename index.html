@@ -876,6 +876,20 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
 .mxtab th,.mxtab td{border:1px solid var(--ln);padding:6px 9px;min-width:4.2em;text-align:left;vertical-align:top}
 .mxtab th{font-weight:600;background:var(--s2)}
 .mxtab td:first-child{font-weight:600}
+.lvtag{display:inline-block;vertical-align:1px;font-size:11.5px;font-weight:600;line-height:1.5;color:var(--tx2);border:1px solid var(--ln);border-radius:99px;padding:0 8px;white-space:nowrap}
+.lvtag.mid{color:var(--acc2);border-color:var(--accl)}
+.lvtag.hard{color:var(--hot2);border-color:rgba(224,36,63,.45)}
+.lvtag.ok{color:var(--acc2);border-color:var(--accl)}
+.rd{gap:14px}
+.rd-hint,.rd-ans{padding:10px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--accl);line-height:1.5}
+.rd-ans{border-left:3px solid var(--acc)}
+.rd-sol{padding:12px 12px 4px;border-radius:12px;background:var(--bg);border:1px solid var(--ln)}
+.prob-open{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.prob-task{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.4;color:var(--tx2)}
+.tomap .tm-i{display:none}
+@media (max-width:480px){.ttop .seg3 button{padding:0 9px}.ttop .seg3 ~ .tomap{width:44px;padding:0;flex:none}.ttop .seg3 ~ .tomap .tm-t{display:none}.ttop .seg3 ~ .tomap .tm-i{display:inline-flex}}
+@media (max-width:400px){.ttop .seg3 button{padding:0 6px;font-size:13px}}
+@media (max-width:340px){.ttop .seg3 button{padding:0 5px;font-size:12px}}
 </style>
 <style>
 #map{position:fixed;inset:0;z-index:2;overflow:hidden;color:var(--cream)}
@@ -1260,6 +1274,7 @@ function seasonChip(x) {
   return h('span', { class: 'tg-chip ssn ssn-' + s }, art(SEASON_ICON[s]), SEASON[s].name + ' ' + exWord(x).toLowerCase());
 }
 const ICON = {
+  map: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>',
   back: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   search: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
   save: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
@@ -5108,7 +5123,7 @@ function mxCells(inner) {
 function mxGrid(rows, kind, inline) {
   const n = Math.max(1, ...rows.map((r) => r.length));
   const g = h('span', { class: 'mxg', style: 'grid-template-columns:repeat(' + n + ',auto)' });
-  rows.forEach((r) => { for (let c = 0; c < n; c++) g.appendChild(r[c] === '|' ? h('span', { class: 'mxbar' }) : h('span', null, r[c] || '')); });
+  rows.forEach((r) => { for (let c = 0; c < n; c++) g.appendChild(r[c] === '|' ? h('span', { class: 'mxbar' }) : h('span', null, boldText(r[c] || ''))); });
   return h('span', { class: 'mx ' + kind + (inline ? ' in' : '') }, g);
 }
 function inlineText(s) {
@@ -5315,7 +5330,7 @@ function mediaList(t, kind) {
       const url = safeUrl(c.url);
       const inner = [
         h('span', { class: 'play', 'aria-hidden': 'true' }, video ? art(ICON.play) : '№'),
-        h('span', { class: 'grow' }, h('b', null, str(c.title)), h('small', null, video ? (str(c.comment) || (url ? new URL(url).hostname : 'ссылка не добавлена')) : (str(c.task) || str(c.text))))
+        h('span', { class: 'grow' }, h('b', null, str(c.title), video ? null : [' ', levelTag(c), c.solved === true ? h('span', { class: 'lvtag ok' }, '✓') : null]), h('small', null, video ? (str(c.comment) || (url ? new URL(url).hostname : 'ссылка не добавлена')) : (str(c.task) || str(c.text))))
       ];
       const open = video && url
         ? h('a', { class: 'open', href: url, target: '_blank', rel: 'noopener noreferrer' }, inner)
@@ -5438,8 +5453,31 @@ function examRow(x, q) {
       str(q.answer) && open ? h('div', { class: 'nbody qans' }, noteBody({ text: q.answer, art: q.art })) : null,
       learned ? repNote(itemOf(x.id, q.id) || q) : null));
 }
+function examProblems(x) {
+  return examTopicStats(x).map((s) => ({ t: s.t, ps: itemsOf(s.t.id, 'breakdown').filter(isProblem) })).filter((g) => g.ps.length);
+}
+function probRow(t, p) {
+  const solved = p.solved === true, task = str(p.task).replace(/\s*\n\s*/g, ' ');
+  return h('article', { class: 'exq prob' + (solved ? ' ok' : '') },
+    h('button', { class: 'tick', 'aria-pressed': String(solved), 'aria-label': solved ? 'Решена. Снять отметку' : 'Отметить решённой', onclick: () => patchItem(t.id, p.id, { solved: !solved }) }, h('i', null, solved ? '✓' : '')),
+    h('button', { class: 'grow col exq-body prob-open', onclick: () => openReader(t.id, p.id) },
+      h('span', { class: 'extext' }, h('b', null, str(p.title)), ' ', levelTag(p)),
+      h('span', { class: 'prob-task' }, inlineText(task))));
+}
+function examProblemsBlock(x, probs) {
+  const pf = S.ui.probFilter || 'all', all = [].concat.apply([], probs.map((g) => g.ps));
+  const nSolved = all.filter((p) => p.solved === true).length, nHard = all.filter((p) => p.level === 'hard').length;
+  const pass = (p) => pf === 'all' || (pf === 'hard' ? p.level === 'hard' : p.solved !== true);
+  const groups = probs.map((g) => ({ t: g.t, ps: g.ps.filter(pass) })).filter((g) => g.ps.length);
+  return h('section', { class: 'tblock', id: 'ex-probs' },
+    h('div', null, h('h2', { class: 'th2' }, 'Задачи'), h('p', { class: 'sub' }, 'После вопросов преподаватель даёт задачи. Сначала реши сам на листке, потом открой подсказку, ответ или разбор.')),
+    h('p', { class: 'sub' }, 'Решено ', h('b', null, nSolved + ' из ' + all.length), nHard ? ' · сложных: ' + nHard : ''),
+    h('div', { class: 'qmodes' }, segmented([['all', 'Все']].concat(nHard ? [['hard', 'Сложные']] : [], [['left', 'Не решены']]), pf, (v) => { S.ui.probFilter = v; render(); }, 'Какие задачи показать')),
+    groups.length ? groups.map((g) => [h('p', { class: 'xgrp' }, g.t.title), h('div', { class: 'xqs' }, g.ps.map((p) => probRow(g.t, p)))]) : h('p', { class: 'sub' }, 'Таких задач нет.'));
+}
 function viewExamPage(x) {
-  const qs = examQs(x), c = examStats(x), f = S.ui.examFilter, tab = S.ui.examTab === 'c' ? 'c' : 'q';
+  const probs = examProblems(x), nP = probs.reduce((n, g) => n + g.ps.length, 0);
+  const qs = examQs(x), c = examStats(x), f = S.ui.examFilter, tab = S.ui.examTab === 'c' ? 'c' : S.ui.examTab === 'p' && nP ? 'p' : 'q';
   const ts = examTopicStats(x);
   const d = daysTo(x.date), n45 = qs.filter((q) => q.lvl === '45').length;
   const until = !x.date ? 'дата не указана' : d < 0 ? 'дата прошла' : d === 0 ? 'сегодня' : d === 1 ? 'завтра' : 'через ' + plural(d, 'день', 'дня', 'дней');
@@ -5451,13 +5489,15 @@ function viewExamPage(x) {
     c.q ? h('div', { class: 'xbar', role: 'img', 'aria-label': 'Выучено ' + c.learned + ' из ' + c.q }, c.learned ? h('i', { class: 'k', style: 'flex:' + c.learned }) : null, h('i', { style: 'flex:' + (c.q - c.learned) })) : null,
     h('div', { class: 'tg-facts' },
       h('span', null, c.q ? ['Выучено ', h('b', null, c.learned + ' из ' + c.q)] : 'Вопросы ещё не добавлены'),
-      n45 ? h('span', null, '★ На 4–5: ', h('b', null, String(n45))) : null),
+      n45 ? h('span', null, '★ На 4–5: ', h('b', null, String(n45))) : null,
+      nP ? h('span', null, 'Задачи: ', h('b', null, probs.reduce((n, g) => n + g.ps.filter((p) => p.solved === true).length, 0) + ' из ' + nP)) : null),
     d !== null && d >= 0 && d <= 3 && c.q ? h('p', { class: 'tg-about' }, 'До ' + exOf(x) + ' меньше 3 дней: все его вопросы снова в повторе.') : null,
     c.q ? h('div', { class: 'tg-acts' },
       h('a', { class: 'btn line', href: '#ticket-' + x.id }, 'Пробный билет'),
       h('button', { class: 'btn', onclick: () => { S.ui.examTab = 'c'; render(); scrollToId('ex-check'); } }, 'Учить вопросы')) : null);
   let body;
-  if (tab === 'c') {
+  if (tab === 'p') body = examProblemsBlock(x, probs);
+  else if (tab === 'c') {
     const pool = qs.map((q) => {
       const qt = qTopics(q);
       return {
@@ -5470,7 +5510,7 @@ function viewExamPage(x) {
       h('h2', { class: 'th2' }, 'Проверка'),
       c.q ? h('a', { class: 'tkcta', href: '#ticket-' + x.id, style: '--c:' + SEC[x.section].color },
         h('span', { class: 'tk-ic', 'aria-hidden': 'true' }, '№'),
-        h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, '5 вопросов на время, потом сам оцениваешь ответы')),
+        h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, '5 вопросов' + (nP ? ' и задача' : '') + ' на время, потом сам оцениваешь ответы')),
         h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→')) : null,
       quizBox('x:' + x.id, pool, emptyBox('Вопросов пока нет', 'Добавь вопросы списком на вкладке «Вопросы».')));
   } else {
@@ -5506,8 +5546,8 @@ function viewExamPage(x) {
       h('div', { class: 'tcol-a' },
         h('div', { class: 'ttop' },
           h('button', { class: 'round', 'aria-label': 'Назад к карте', onclick: () => go('map') }, art(ICON.back)),
-          segmented([['q', 'Вопросы'], ['c', 'Проверка']], tab, (v) => { S.ui.examTab = v; render(); }, 'Что показать'),
-          h('button', { class: 'btn line small', onclick: () => { MapView.focusTopic(x.id); go('map'); } }, 'На карте')),
+          segmented([['q', 'Вопросы']].concat(nP ? [['p', 'Задачи']] : [], [['c', 'Проверка']]), tab, (v) => { S.ui.examTab = v; render(); }, 'Что показать', nP ? 'seg3' : ''),
+          h('button', { class: 'btn line small tomap', 'aria-label': 'На карте', onclick: () => { MapView.focusTopic(x.id); go('map'); } }, h('span', { class: 'tm-t' }, 'На карте'), h('span', { class: 'tm-i' }, art(ICON.map)))),
         topicStage(x),
         glass),
       h('div', { class: 'tcol-b' },
@@ -5806,11 +5846,22 @@ function drawTicket(x) {
   const items = picked.sort((a, b) => num(a.n) - num(b.n)).map((q) => ({ tid: x.id, id: q.id, kind: 'q' }));
   pickSome(hard, n45).forEach((q) => items.push({ tid: x.id, id: q.id, kind: 'q' }));
   pickSome(defs, nDef).forEach((d) => items.push(d));
+  const probs = [];
+  ts.forEach((t) => itemsOf(t.id, 'breakdown').forEach((p) => { if (isProblem(p)) probs.push(Object.assign({ tid: t.id }, p)); }));
+  if (probs.length) {
+    const left = probs.filter((p) => p.solved !== true), pool = left.length ? left : probs;
+    const hard = pool.filter((p) => p.level === 'hard'), from = hard.length && Math.random() < 0.5 ? hard : pool;
+    const p = pickSome(from, 1)[0];
+    items.push({ tid: p.tid, id: p.id, kind: 'task' });
+  }
   return items;
 }
+const tkHasTask = (x) => examProblems(x).length > 0;
 function tkLine(k) {
   const it = itemOf(k.tid, k.id);
   if (!it) return null;
+  if (it.kind === 'breakdown') return { text: str(it.task).replace(/\s*\n\s*/g, ' '), sub: 'задача' + (LEVEL_NAME[it.level] ? ', ' + LEVEL_NAME[it.level] : ''), it: it, task: true,
+    answer: '**Ответ:** ' + str(it.answer) + (str(it.text) ? '\n\n' + str(it.text) : ''), hard: it.level === 'hard' };
   return it.kind === 'def'
     ? { text: str(it.term) || 'Определение', sub: S.topics.get(k.tid) && defExact(S.topics.get(k.tid), it) ? 'определение дословно' : 'определение', it: it, answer: defAnswer(it, S.topics.get(k.tid) && S.topics.get(k.tid).section) }
     : { text: str(it.text), sub: it.lvl === '45' ? 'вопрос на 4–5' : 'вопрос' + (it.n ? ' №' + it.n : ''), it: it, answer: str(it.answer), art: it.art, hard: it.lvl === '45' };
@@ -5853,7 +5904,7 @@ function viewTicket(arg) {
   const lines = st.items.map(tkLine);
   if (st.step !== 'pick' && lines.some((l) => !l)) { set({ step: 'pick', items: [], marks: {} }); return page(); }
   const paper = (withSub) => h('div', { class: 'tk' },
-    h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, plural(lines.length, 'вопрос', 'вопроса', 'вопросов') + ', ' + st.mins + ' мин')),
+    h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, plural(lines.filter((l) => !l.task).length, 'вопрос', 'вопроса', 'вопросов') + (lines.some((l) => l.task) ? ' и задача' : '') + ', ' + st.mins + ' мин')),
     h('ol', null, lines.map((l, i) => h('li', { class: l.hard ? 'hard' : null }, h('span', { class: 'tk-n' }, String(i + 1)), h('span', null, inlineText(l.text), withSub ? h('small', null, (l.hard ? '★ ' : '') + l.sub) : null)))));
 
   if (st.step === 'pick') {
@@ -5865,8 +5916,8 @@ function viewTicket(arg) {
     const qn = examQs(x).filter((q) => str(q.text).trim()).length;
     t.push(h('button', { class: 'btn wide', onclick: () => set({ step: 'drawn', items: drawTicket(x), marks: {}, start: 0 }) }, 'Тянуть билет'));
     b.push(h('div', { class: 'tk tk-blank' },
-      h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, TK_SIZE + ' вопросов')),
-      h('p', null, 'В билете ' + TK_SIZE + ' вопросов из ' + qn + ': обычные, один «на 4–5», если такие есть, и одно определение по темам ' + exOf(x) + '.'),
+      h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, TK_SIZE + ' вопросов' + (tkHasTask(x) ? ' и задача' : ''))),
+      h('p', null, 'В билете ' + TK_SIZE + ' вопросов из ' + qn + ': обычные, один «на 4–5», если такие есть, и одно определение по темам ' + exOf(x) + '.' + (tkHasTask(x) ? ' После вопросов — задача, как любит преподаватель: решай на листке.' : '')),
       h('p', { class: 'sub' }, 'Потом сам оценишь каждый ответ: ответил, частично или не смог. Что не вышло, попадёт в повтор.')));
     return page();
   }
@@ -5898,7 +5949,8 @@ function viewTicket(arg) {
     for (let i = 0; i < st.items.length; i++) {
       const m = st.marks[i];
       if (m < 2) miss++;
-      await rateItem(st.items[i].tid, st.items[i].id, m === 2 ? 2 : m === 1 ? 1 : 0);
+      if (st.items[i].kind === 'task') await patchItem(st.items[i].tid, st.items[i].id, { solved: m === 2 });
+      else await rateItem(st.items[i].tid, st.items[i].id, m === 2 ? 2 : m === 1 ? 1 : 0);
     }
     Object.keys(S.ui.open).forEach((k) => { if (k.indexOf('tk:') === 0) delete S.ui.open[k]; });
     set({ step: 'pick', items: [], marks: {}, last: { g: g, miss: miss } });
@@ -6327,6 +6379,9 @@ const FORMS = {
     { key: 'title', label: 'Название разбора', type: 'text', required: true },
     { key: 'task', label: 'Условие задачи', type: 'area' },
     { key: 'text', label: 'Решение по шагам', type: 'area', tall: true },
+    { key: 'answer', label: 'Ответ', type: 'text', hint: 'Если есть ответ, решение будет спрятано: сначала попробуешь сам' },
+    { key: 'hint', label: 'Подсказка', type: 'area', hint: 'Необязательно' },
+    { key: 'level', label: 'Сложность', type: 'select', options: [['', 'не указана'], ['base', 'простая'], ['mid', 'средняя'], ['hard', 'сложная']] },
     { key: 'url', label: 'Видео с этим разбором', type: 'url', hint: 'Если есть' }] },
   video: { add: 'Новое видео', edit: 'Видео', photos: false, fields: [
     { key: 'title', label: 'Название', type: 'text', required: true },
@@ -6426,18 +6481,38 @@ function openLinkForm(tid) {
     }
   });
 }
+const LEVEL_NAME = { base: 'простая', mid: 'средняя', hard: 'сложная' };
+const levelTag = (b) => (LEVEL_NAME[b.level] ? h('span', { class: 'lvtag ' + b.level }, LEVEL_NAME[b.level]) : null);
+const isProblem = (b) => !!str(b.answer).trim();
 function openReader(tid, iid) {
   const b = itemOf(tid, iid);
   if (!b) return;
   const layer = openSheet(str(b.title));
-  const url = safeUrl(b.url);
-  add(layer.body, [
-    str(b.task) ? h('div', { class: 'note' }, h('b', null, 'Условие'), h('p', { class: 'pre' }, str(b.task))) : null,
-    str(b.text) ? h('div', null, h('b', null, 'Решение'), h('p', { class: 'pre', style: 'margin-top:6px;font-size:16px;line-height:1.6' }, str(b.text))) : null,
-    thumbs(photoIds(b)),
-    url ? h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Открыть видео') : null,
-    h('button', { class: 'btn line', onclick: () => { layer.close(); openItemForm(tid, 'breakdown', iid); } }, 'Изменить')
-  ]);
+  const url = safeUrl(b.url), prob = isProblem(b);
+  const st = { hint: false, ans: false, sol: !prob };
+  const box = h('div', { class: 'col rd' });
+  const draw = () => {
+    const it = itemOf(tid, iid) || b, solved = it.solved === true;
+    const tog = (k, label) => h('button', { class: 'btn line small', 'aria-expanded': 'false', onclick: () => { st[k] = true; draw(); } }, label);
+    box.replaceChildren.apply(box, [
+      prob ? h('div', { class: 'row', style: 'gap:8px' }, levelTag(it), solved ? h('span', { class: 'lvtag ok' }, 'решена ✓') : null) : null,
+      str(it.task) ? h('div', { class: 'note' }, h('b', null, 'Условие'), h('div', { class: 'nbody' }, noteBody({ text: str(it.task) }))) : null,
+      str(it.hint) ? (st.hint ? h('div', { class: 'rd-hint' }, h('b', null, 'Подсказка. '), inlineText(str(it.hint))) : null) : null,
+      prob && st.ans ? h('div', { class: 'rd-ans' }, h('b', null, 'Ответ: '), inlineText(str(it.answer))) : null,
+      str(it.text) && st.sol ? h('div', { class: 'col', style: 'gap:6px' }, h('b', null, 'Решение'), h('div', { class: 'nbody rd-sol' }, noteBody({ text: str(it.text) }))) : null,
+      prob && (!st.hint && str(it.hint) || !st.ans || !st.sol) ? h('div', { class: 'row', style: 'gap:8px' },
+        str(it.hint) && !st.hint ? tog('hint', 'Подсказка') : null,
+        !st.ans ? tog('ans', 'Ответ') : null,
+        !st.sol && str(it.text) ? tog('sol', 'Решение') : null) : null,
+      thumbs(photoIds(it)),
+      url ? h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Открыть видео') : null,
+      h('div', { class: 'row', style: 'gap:8px' },
+        prob ? h('button', { class: 'btn small ' + (solved ? 'yellow' : 'line'), 'aria-pressed': String(solved), onclick: () => patchItem(tid, iid, { solved: !solved }).then((ok) => { if (ok) { it.solved = !solved; draw(); render(); } }) }, solved ? 'Решил ✓' : 'Решил') : null,
+        h('button', { class: 'btn line small', onclick: () => { layer.close(); openItemForm(tid, 'breakdown', iid); } }, 'Изменить'))
+    ].filter(Boolean));
+  };
+  draw();
+  add(layer.body, box);
 }
 
 const KIND_NAME = { def: 'определение', note: 'конспект', breakdown: 'разбор', video: 'видео', hw: 'домашка', question: 'вопрос' };

@@ -27,7 +27,9 @@ seed = {
     'a3': {'kind': 'def', 'term': 'Фундаментальная последовательность', 'text': 'Члены последовательности сколь угодно близки друг к другу.', 'sym': '∀ε>0 ∃N : ∀n,m>N ⇒ |aₙ − aₘ| < ε', 'created': 3},
     'n1': {'kind': 'note', 'title': 'Матрицы', 'created': 4, 'text': 'Пример: A[2×2]·B[2×3] = C[2×3] = ⎛ 2·5+1·0  2·1+1·(−2)  2·(−3)+1·4 ⎞ = ⎛ 10 0 −2 ⎞\n                                  ⎝ −3·5+0·0  −3·1+0·(−2)  (−3)(−3)+0·4 ⎠   ⎝ −15 −3 9 ⎠\nM₂₁ = | 2 3 | = −8\n      | 2 −1 |\n⎧ x = ρcos φ\n⎩ y = ρsin φ\nОбратная: A⁻¹ = ⎛ 3 −1 ; −5 2 ⎞.\n\n| x | (−∞; 0) | 0 | (0; +∞) |\n|---|---|---|---|\n| y′ | − | 0 | + |'}}},
   'topics/p1': T('Электростатика', 'phys'),
-  'content/p1': {'items': {'e1': {'kind': 'def', 'term': 'Напряжённость поля', 'text': 'Векторная величина **E**, равная отношению силы к заряду.', 'learned': True, 'rep': {'step': 3, 'last': D(-6), 'due': D(8)}, 'created': 1}}},
+  'content/p1': {'items': {'e1': {'kind': 'def', 'term': 'Напряжённость поля', 'text': 'Векторная величина **E**, равная отношению силы к заряду.', 'learned': True, 'rep': {'step': 3, 'last': D(-6), 'due': D(8)}, 'created': 1},
+    'z1': {'kind': 'breakdown', 'title': 'Поле двух зарядов', 'task': 'Заряды 2 нКл и −4 нКл на расстоянии 0,3 м. Найти E посередине.', 'hint': 'Поля сонаправлены.', 'answer': '2400 В/м', 'text': '1) E₁ = 800 В/м.\n2) E₂ = 1600 В/м.', 'level': 'hard', 'created': 2},
+    'z2': {'kind': 'breakdown', 'title': 'Поток через сферу', 'task': 'Внутри сферы заряд 8,85 нКл. Найти поток.', 'answer': '1000 В·м', 'text': 'Φ = q/ε₀.', 'level': 'base', 'created': 3}}},
   'topics/x2': T('Коллоквиум «Электричество»', 'phys', kind='exam', etype='colloq', date=D(2)),
   'content/x2': {'items': {'c1': {'kind': 'question', 'n': 1, 'text': 'Теорема Гаусса', 'answer': 'Поток **E** через замкнутую поверхность.', 'topics': ['p1'], 'learned': True, 'rep': {'step': 2, 'last': D(-3), 'due': D(5)}, 'created': 1}}},
 }
@@ -189,6 +191,40 @@ try:
         check('notes: table instead of pipes', nb.locator('.mxtab td').count() == 4 and '|' not in nb.locator('.nbody').inner_text())
         check('notes: matrix row cells', nb.locator('.mx.par .mxg > span').first.inner_text() == '2·5+1·0')
         check('notes: no sideways scroll with matrices', noscroll())
+
+        # задачи к коллоквиуму: вкладка, фильтр, окно задачи (ответ и решение спрятаны), «Решил», задача в билете
+        pg.evaluate("location.hash = 'topic-x2'"); wait(1200)
+        check('problems: tab on colloquium page', pg.locator('.ttop .seg button', has_text='Задачи').count() == 1)
+        check('problems: count on glass card', 'Задачи: 0 из 2' in text(), text()[:400])
+        pg.locator('.ttop .seg button', has_text='Задачи').click(); wait()
+        check('problems: two rows by topic', pg.locator('.exq.prob').count() == 2 and 'Электростатика' in pg.locator('#ex-probs').inner_text())
+        pg.locator('#ex-probs .qmodes .seg button', has_text='Сложные').click(); wait()
+        check('problems: hard filter', pg.locator('.exq.prob').count() == 1 and 'сложная' in pg.locator('.exq.prob').inner_text())
+        pg.locator('.prob-open').first.click(); wait(500)
+        sheet = pg.locator('.sheet')
+        check('problems: reader hides answer and solution', 'Условие' in sheet.inner_text() and sheet.locator('.rd-ans').count() == 0 and sheet.locator('.rd-sol').count() == 0)
+        sheet.get_by_role('button', name='Подсказка').click(); wait(200)
+        sheet.get_by_role('button', name='Ответ', exact=True).click(); wait(200)
+        check('problems: hint and answer on demand', 'сонаправлены' in sheet.inner_text() and '2400 В/м' in sheet.locator('.rd-ans').inner_text())
+        sheet.get_by_role('button', name='Решение', exact=True).click(); wait(200)
+        check('problems: solution on demand', sheet.locator('.rd-sol .li, .rd-sol p').count() >= 1 and '1600' in sheet.locator('.rd-sol').inner_text())
+        sheet.get_by_role('button', name='Решил', exact=True).click(); wait(700)
+        check('problems: solved saved', item('p1', 'z1').get('solved') is True, item('p1', 'z1'))
+        pg.keyboard.press('Escape'); wait(300)
+        pg.evaluate("location.hash = 'ticket-x2'"); wait(800)
+        check('problems: ticket says there is a task', 'и задача' in text())
+        pg.get_by_role('button', name='Тянуть билет').click(); wait()
+        subs = pg.locator('.tk li small').all_inner_texts()
+        check('problems: ticket ends with a task', len(subs) >= 2 and subs[-1].startswith(('задача', '★ задача')), subs)
+        pg.get_by_role('button', name='Начать отвечать').click(); wait()
+        pg.get_by_role('button', name='Готово, проверить').click(); wait()
+        n = pg.locator('.selfq').count()
+        for i in range(n): pg.locator('.selfq').nth(i).locator('.chips3 button[data-v="0"]').click(); wait(150)
+        pg.locator('.selfq').nth(n - 1).get_by_role('button', name='Показать ответ').click(); wait(200)
+        check('problems: task answer in ticket check', 'Ответ:' in pg.locator('.selfq').nth(n - 1).inner_text())
+        pg.get_by_role('button', name='Записать итог').click(); wait(900)
+        it1, it2 = item('p1', 'z1'), item('p1', 'z2')
+        check('problems: not solved task in ticket is marked not solved, no repeat schedule', (it1.get('solved') is False or it2.get('solved') is False) and not it1.get('rep') and not it2.get('rep'), (it1, it2))
 
         # не больше 30 новых в день
         many = {'topics/big': T('Много определений', 'chem'), 'content/big': {'items': {('n%02d' % i): {'kind': 'def', 'term': 'Термин %d' % i, 'text': 'Текст определения номер %d.' % i, 'created': i} for i in range(40)}}}

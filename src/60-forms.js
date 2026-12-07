@@ -236,6 +236,9 @@ const FORMS = {
     { key: 'title', label: 'Название разбора', type: 'text', required: true },
     { key: 'task', label: 'Условие задачи', type: 'area' },
     { key: 'text', label: 'Решение по шагам', type: 'area', tall: true },
+    { key: 'answer', label: 'Ответ', type: 'text', hint: 'Если есть ответ, решение будет спрятано: сначала попробуешь сам' },
+    { key: 'hint', label: 'Подсказка', type: 'area', hint: 'Необязательно' },
+    { key: 'level', label: 'Сложность', type: 'select', options: [['', 'не указана'], ['base', 'простая'], ['mid', 'средняя'], ['hard', 'сложная']] },
     { key: 'url', label: 'Видео с этим разбором', type: 'url', hint: 'Если есть' }] },
   video: { add: 'Новое видео', edit: 'Видео', photos: false, fields: [
     { key: 'title', label: 'Название', type: 'text', required: true },
@@ -336,18 +339,40 @@ function openLinkForm(tid) {
     }
   });
 }
+/* задача: простая / средняя / сложная (поле level у разбора) */
+const LEVEL_NAME = { base: 'простая', mid: 'средняя', hard: 'сложная' };
+const levelTag = (b) => (LEVEL_NAME[b.level] ? h('span', { class: 'lvtag ' + b.level }, LEVEL_NAME[b.level]) : null);
+const isProblem = (b) => !!str(b.answer).trim();
+/* разбор: условие, подсказка, ответ и решение. У задачи (есть ответ) решение спрятано, пока не попросишь */
 function openReader(tid, iid) {
   const b = itemOf(tid, iid);
   if (!b) return;
   const layer = openSheet(str(b.title));
-  const url = safeUrl(b.url);
-  add(layer.body, [
-    str(b.task) ? h('div', { class: 'note' }, h('b', null, 'Условие'), h('p', { class: 'pre' }, str(b.task))) : null,
-    str(b.text) ? h('div', null, h('b', null, 'Решение'), h('p', { class: 'pre', style: 'margin-top:6px;font-size:16px;line-height:1.6' }, str(b.text))) : null,
-    thumbs(photoIds(b)),
-    url ? h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Открыть видео') : null,
-    h('button', { class: 'btn line', onclick: () => { layer.close(); openItemForm(tid, 'breakdown', iid); } }, 'Изменить')
-  ]);
+  const url = safeUrl(b.url), prob = isProblem(b);
+  const st = { hint: false, ans: false, sol: !prob };
+  const box = h('div', { class: 'col rd' });
+  const draw = () => {
+    const it = itemOf(tid, iid) || b, solved = it.solved === true;
+    const tog = (k, label) => h('button', { class: 'btn line small', 'aria-expanded': 'false', onclick: () => { st[k] = true; draw(); } }, label);
+    box.replaceChildren.apply(box, [
+      prob ? h('div', { class: 'row', style: 'gap:8px' }, levelTag(it), solved ? h('span', { class: 'lvtag ok' }, 'решена ✓') : null) : null,
+      str(it.task) ? h('div', { class: 'note' }, h('b', null, 'Условие'), h('div', { class: 'nbody' }, noteBody({ text: str(it.task) }))) : null,
+      str(it.hint) ? (st.hint ? h('div', { class: 'rd-hint' }, h('b', null, 'Подсказка. '), inlineText(str(it.hint))) : null) : null,
+      prob && st.ans ? h('div', { class: 'rd-ans' }, h('b', null, 'Ответ: '), inlineText(str(it.answer))) : null,
+      str(it.text) && st.sol ? h('div', { class: 'col', style: 'gap:6px' }, h('b', null, 'Решение'), h('div', { class: 'nbody rd-sol' }, noteBody({ text: str(it.text) }))) : null,
+      prob && (!st.hint && str(it.hint) || !st.ans || !st.sol) ? h('div', { class: 'row', style: 'gap:8px' },
+        str(it.hint) && !st.hint ? tog('hint', 'Подсказка') : null,
+        !st.ans ? tog('ans', 'Ответ') : null,
+        !st.sol && str(it.text) ? tog('sol', 'Решение') : null) : null,
+      thumbs(photoIds(it)),
+      url ? h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Открыть видео') : null,
+      h('div', { class: 'row', style: 'gap:8px' },
+        prob ? h('button', { class: 'btn small ' + (solved ? 'yellow' : 'line'), 'aria-pressed': String(solved), onclick: () => patchItem(tid, iid, { solved: !solved }).then((ok) => { if (ok) { it.solved = !solved; draw(); render(); } }) }, solved ? 'Решил ✓' : 'Решил') : null,
+        h('button', { class: 'btn line small', onclick: () => { layer.close(); openItemForm(tid, 'breakdown', iid); } }, 'Изменить'))
+    ].filter(Boolean));
+  };
+  draw();
+  add(layer.body, box);
 }
 
 /* ---------- поиск ---------- */

@@ -284,7 +284,8 @@ function pickSome(arr, n) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
   return a.slice(0, n);
 }
-/* 5 вопросов: обычные, один «на 4–5» (если такие есть) и одно определение по темам этого экзамена */
+/* 5 вопросов: обычные, один «на 4–5» (если такие есть) и одно определение по темам этого экзамена.
+   Если к темам есть задачи — ещё одна задача (как на коллоквиуме по физике): сначала нерешённые, сложная — через раз */
 function drawTicket(x) {
   const qs = examQs(x).filter((q) => str(q.text).trim());
   const hard = qs.filter((q) => q.lvl === '45'), easy = qs.filter((q) => q.lvl !== '45');
@@ -300,11 +301,22 @@ function drawTicket(x) {
   const items = picked.sort((a, b) => num(a.n) - num(b.n)).map((q) => ({ tid: x.id, id: q.id, kind: 'q' }));
   pickSome(hard, n45).forEach((q) => items.push({ tid: x.id, id: q.id, kind: 'q' }));
   pickSome(defs, nDef).forEach((d) => items.push(d));
+  const probs = [];
+  ts.forEach((t) => itemsOf(t.id, 'breakdown').forEach((p) => { if (isProblem(p)) probs.push(Object.assign({ tid: t.id }, p)); }));
+  if (probs.length) {
+    const left = probs.filter((p) => p.solved !== true), pool = left.length ? left : probs;
+    const hard = pool.filter((p) => p.level === 'hard'), from = hard.length && Math.random() < 0.5 ? hard : pool;
+    const p = pickSome(from, 1)[0];
+    items.push({ tid: p.tid, id: p.id, kind: 'task' });
+  }
   return items;
 }
+const tkHasTask = (x) => examProblems(x).length > 0;
 function tkLine(k) {
   const it = itemOf(k.tid, k.id);
   if (!it) return null;
+  if (it.kind === 'breakdown') return { text: str(it.task).replace(/\s*\n\s*/g, ' '), sub: 'задача' + (LEVEL_NAME[it.level] ? ', ' + LEVEL_NAME[it.level] : ''), it: it, task: true,
+    answer: '**Ответ:** ' + str(it.answer) + (str(it.text) ? '\n\n' + str(it.text) : ''), hard: it.level === 'hard' };
   return it.kind === 'def'
     ? { text: str(it.term) || 'Определение', sub: S.topics.get(k.tid) && defExact(S.topics.get(k.tid), it) ? 'определение дословно' : 'определение', it: it, answer: defAnswer(it, S.topics.get(k.tid) && S.topics.get(k.tid).section) }
     : { text: str(it.text), sub: it.lvl === '45' ? 'вопрос на 4–5' : 'вопрос' + (it.n ? ' №' + it.n : ''), it: it, answer: str(it.answer), art: it.art, hard: it.lvl === '45' };
@@ -349,7 +361,7 @@ function viewTicket(arg) {
   const lines = st.items.map(tkLine);
   if (st.step !== 'pick' && lines.some((l) => !l)) { set({ step: 'pick', items: [], marks: {} }); return page(); }
   const paper = (withSub) => h('div', { class: 'tk' },
-    h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, plural(lines.length, 'вопрос', 'вопроса', 'вопросов') + ', ' + st.mins + ' мин')),
+    h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, plural(lines.filter((l) => !l.task).length, 'вопрос', 'вопроса', 'вопросов') + (lines.some((l) => l.task) ? ' и задача' : '') + ', ' + st.mins + ' мин')),
     h('ol', null, lines.map((l, i) => h('li', { class: l.hard ? 'hard' : null }, h('span', { class: 'tk-n' }, String(i + 1)), h('span', null, inlineText(l.text), withSub ? h('small', null, (l.hard ? '★ ' : '') + l.sub) : null)))));
 
   if (st.step === 'pick') {
@@ -361,8 +373,8 @@ function viewTicket(arg) {
     const qn = examQs(x).filter((q) => str(q.text).trim()).length;
     t.push(h('button', { class: 'btn wide', onclick: () => set({ step: 'drawn', items: drawTicket(x), marks: {}, start: 0 }) }, 'Тянуть билет'));
     b.push(h('div', { class: 'tk tk-blank' },
-      h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, TK_SIZE + ' вопросов')),
-      h('p', null, 'В билете ' + TK_SIZE + ' вопросов из ' + qn + ': обычные, один «на 4–5», если такие есть, и одно определение по темам ' + exOf(x) + '.'),
+      h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, TK_SIZE + ' вопросов' + (tkHasTask(x) ? ' и задача' : ''))),
+      h('p', null, 'В билете ' + TK_SIZE + ' вопросов из ' + qn + ': обычные, один «на 4–5», если такие есть, и одно определение по темам ' + exOf(x) + '.' + (tkHasTask(x) ? ' После вопросов — задача, как любит преподаватель: решай на листке.' : '')),
       h('p', { class: 'sub' }, 'Потом сам оценишь каждый ответ: ответил, частично или не смог. Что не вышло, попадёт в повтор.')));
     return page();
   }
@@ -395,7 +407,8 @@ function viewTicket(arg) {
     for (let i = 0; i < st.items.length; i++) {
       const m = st.marks[i];
       if (m < 2) miss++;
-      await rateItem(st.items[i].tid, st.items[i].id, m === 2 ? 2 : m === 1 ? 1 : 0);
+      if (st.items[i].kind === 'task') await patchItem(st.items[i].tid, st.items[i].id, { solved: m === 2 });
+      else await rateItem(st.items[i].tid, st.items[i].id, m === 2 ? 2 : m === 1 ? 1 : 0);
     }
     Object.keys(S.ui.open).forEach((k) => { if (k.indexOf('tk:') === 0) delete S.ui.open[k]; });
     set({ step: 'pick', items: [], marks: {}, last: { g: g, miss: miss } });

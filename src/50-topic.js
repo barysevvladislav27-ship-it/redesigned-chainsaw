@@ -326,7 +326,7 @@ function mxCells(inner) {
 function mxGrid(rows, kind, inline) {
   const n = Math.max(1, ...rows.map((r) => r.length));
   const g = h('span', { class: 'mxg', style: 'grid-template-columns:repeat(' + n + ',auto)' });
-  rows.forEach((r) => { for (let c = 0; c < n; c++) g.appendChild(r[c] === '|' ? h('span', { class: 'mxbar' }) : h('span', null, r[c] || '')); });
+  rows.forEach((r) => { for (let c = 0; c < n; c++) g.appendChild(r[c] === '|' ? h('span', { class: 'mxbar' }) : h('span', null, boldText(r[c] || ''))); });
   return h('span', { class: 'mx ' + kind + (inline ? ' in' : '') }, g);
 }
 function inlineText(s) {
@@ -540,7 +540,7 @@ function mediaList(t, kind) {
       const url = safeUrl(c.url);
       const inner = [
         h('span', { class: 'play', 'aria-hidden': 'true' }, video ? art(ICON.play) : '№'),
-        h('span', { class: 'grow' }, h('b', null, str(c.title)), h('small', null, video ? (str(c.comment) || (url ? new URL(url).hostname : 'ссылка не добавлена')) : (str(c.task) || str(c.text))))
+        h('span', { class: 'grow' }, h('b', null, str(c.title), video ? null : [' ', levelTag(c), c.solved === true ? h('span', { class: 'lvtag ok' }, '✓') : null]), h('small', null, video ? (str(c.comment) || (url ? new URL(url).hostname : 'ссылка не добавлена')) : (str(c.task) || str(c.text))))
       ];
       const open = video && url
         ? h('a', { class: 'open', href: url, target: '_blank', rel: 'noopener noreferrer' }, inner)
@@ -667,9 +667,33 @@ function examRow(x, q) {
       str(q.answer) && open ? h('div', { class: 'nbody qans' }, noteBody({ text: q.answer, art: q.art })) : null,
       learned ? repNote(itemOf(x.id, q.id) || q) : null));
 }
-/* страница экзамена/коллоквиума: витрина со звездой, дата, что уже есть, темы, вопросы, проверка */
+/* задачи к экзамену: разборы с ответом из тем его вопросов, по темам */
+function examProblems(x) {
+  return examTopicStats(x).map((s) => ({ t: s.t, ps: itemsOf(s.t.id, 'breakdown').filter(isProblem) })).filter((g) => g.ps.length);
+}
+function probRow(t, p) {
+  const solved = p.solved === true, task = str(p.task).replace(/\s*\n\s*/g, ' ');
+  return h('article', { class: 'exq prob' + (solved ? ' ok' : '') },
+    h('button', { class: 'tick', 'aria-pressed': String(solved), 'aria-label': solved ? 'Решена. Снять отметку' : 'Отметить решённой', onclick: () => patchItem(t.id, p.id, { solved: !solved }) }, h('i', null, solved ? '✓' : '')),
+    h('button', { class: 'grow col exq-body prob-open', onclick: () => openReader(t.id, p.id) },
+      h('span', { class: 'extext' }, h('b', null, str(p.title)), ' ', levelTag(p)),
+      h('span', { class: 'prob-task' }, inlineText(task))));
+}
+function examProblemsBlock(x, probs) {
+  const pf = S.ui.probFilter || 'all', all = [].concat.apply([], probs.map((g) => g.ps));
+  const nSolved = all.filter((p) => p.solved === true).length, nHard = all.filter((p) => p.level === 'hard').length;
+  const pass = (p) => pf === 'all' || (pf === 'hard' ? p.level === 'hard' : p.solved !== true);
+  const groups = probs.map((g) => ({ t: g.t, ps: g.ps.filter(pass) })).filter((g) => g.ps.length);
+  return h('section', { class: 'tblock', id: 'ex-probs' },
+    h('div', null, h('h2', { class: 'th2' }, 'Задачи'), h('p', { class: 'sub' }, 'После вопросов преподаватель даёт задачи. Сначала реши сам на листке, потом открой подсказку, ответ или разбор.')),
+    h('p', { class: 'sub' }, 'Решено ', h('b', null, nSolved + ' из ' + all.length), nHard ? ' · сложных: ' + nHard : ''),
+    h('div', { class: 'qmodes' }, segmented([['all', 'Все']].concat(nHard ? [['hard', 'Сложные']] : [], [['left', 'Не решены']]), pf, (v) => { S.ui.probFilter = v; render(); }, 'Какие задачи показать')),
+    groups.length ? groups.map((g) => [h('p', { class: 'xgrp' }, g.t.title), h('div', { class: 'xqs' }, g.ps.map((p) => probRow(g.t, p)))]) : h('p', { class: 'sub' }, 'Таких задач нет.'));
+}
+/* страница экзамена/коллоквиума: витрина со звездой, дата, что уже есть, темы, вопросы, задачи, проверка */
 function viewExamPage(x) {
-  const qs = examQs(x), c = examStats(x), f = S.ui.examFilter, tab = S.ui.examTab === 'c' ? 'c' : 'q';
+  const probs = examProblems(x), nP = probs.reduce((n, g) => n + g.ps.length, 0);
+  const qs = examQs(x), c = examStats(x), f = S.ui.examFilter, tab = S.ui.examTab === 'c' ? 'c' : S.ui.examTab === 'p' && nP ? 'p' : 'q';
   const ts = examTopicStats(x);
   const d = daysTo(x.date), n45 = qs.filter((q) => q.lvl === '45').length;
   const until = !x.date ? 'дата не указана' : d < 0 ? 'дата прошла' : d === 0 ? 'сегодня' : d === 1 ? 'завтра' : 'через ' + plural(d, 'день', 'дня', 'дней');
@@ -681,13 +705,15 @@ function viewExamPage(x) {
     c.q ? h('div', { class: 'xbar', role: 'img', 'aria-label': 'Выучено ' + c.learned + ' из ' + c.q }, c.learned ? h('i', { class: 'k', style: 'flex:' + c.learned }) : null, h('i', { style: 'flex:' + (c.q - c.learned) })) : null,
     h('div', { class: 'tg-facts' },
       h('span', null, c.q ? ['Выучено ', h('b', null, c.learned + ' из ' + c.q)] : 'Вопросы ещё не добавлены'),
-      n45 ? h('span', null, '★ На 4–5: ', h('b', null, String(n45))) : null),
+      n45 ? h('span', null, '★ На 4–5: ', h('b', null, String(n45))) : null,
+      nP ? h('span', null, 'Задачи: ', h('b', null, probs.reduce((n, g) => n + g.ps.filter((p) => p.solved === true).length, 0) + ' из ' + nP)) : null),
     d !== null && d >= 0 && d <= 3 && c.q ? h('p', { class: 'tg-about' }, 'До ' + exOf(x) + ' меньше 3 дней: все его вопросы снова в повторе.') : null,
     c.q ? h('div', { class: 'tg-acts' },
       h('a', { class: 'btn line', href: '#ticket-' + x.id }, 'Пробный билет'),
       h('button', { class: 'btn', onclick: () => { S.ui.examTab = 'c'; render(); scrollToId('ex-check'); } }, 'Учить вопросы')) : null);
   let body;
-  if (tab === 'c') {
+  if (tab === 'p') body = examProblemsBlock(x, probs);
+  else if (tab === 'c') {
     const pool = qs.map((q) => {
       const qt = qTopics(q);
       return {
@@ -700,7 +726,7 @@ function viewExamPage(x) {
       h('h2', { class: 'th2' }, 'Проверка'),
       c.q ? h('a', { class: 'tkcta', href: '#ticket-' + x.id, style: '--c:' + SEC[x.section].color },
         h('span', { class: 'tk-ic', 'aria-hidden': 'true' }, '№'),
-        h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, '5 вопросов на время, потом сам оцениваешь ответы')),
+        h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, '5 вопросов' + (nP ? ' и задача' : '') + ' на время, потом сам оцениваешь ответы')),
         h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→')) : null,
       quizBox('x:' + x.id, pool, emptyBox('Вопросов пока нет', 'Добавь вопросы списком на вкладке «Вопросы».')));
   } else {
@@ -736,8 +762,8 @@ function viewExamPage(x) {
       h('div', { class: 'tcol-a' },
         h('div', { class: 'ttop' },
           h('button', { class: 'round', 'aria-label': 'Назад к карте', onclick: () => go('map') }, art(ICON.back)),
-          segmented([['q', 'Вопросы'], ['c', 'Проверка']], tab, (v) => { S.ui.examTab = v; render(); }, 'Что показать'),
-          h('button', { class: 'btn line small', onclick: () => { MapView.focusTopic(x.id); go('map'); } }, 'На карте')),
+          segmented([['q', 'Вопросы']].concat(nP ? [['p', 'Задачи']] : [], [['c', 'Проверка']]), tab, (v) => { S.ui.examTab = v; render(); }, 'Что показать', nP ? 'seg3' : ''),
+          h('button', { class: 'btn line small tomap', 'aria-label': 'На карте', onclick: () => { MapView.focusTopic(x.id); go('map'); } }, h('span', { class: 'tm-t' }, 'На карте'), h('span', { class: 'tm-i' }, art(ICON.map)))),
         topicStage(x),
         glass),
       h('div', { class: 'tcol-b' },

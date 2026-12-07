@@ -776,4 +776,20 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
 .mxtab th,.mxtab td{border:1px solid var(--ln);padding:6px 9px;min-width:4.2em;text-align:left;vertical-align:top}
 .mxtab th{font-weight:600;background:var(--s2)}
 .mxtab td:first-child{font-weight:600}
+/* задачи: сложность, окно задачи (подсказка, ответ, решение), строки задач на странице коллоквиума */
+.lvtag{display:inline-block;vertical-align:1px;font-size:11.5px;font-weight:600;line-height:1.5;color:var(--tx2);border:1px solid var(--ln);border-radius:99px;padding:0 8px;white-space:nowrap}
+.lvtag.mid{color:var(--acc2);border-color:var(--accl)}
+.lvtag.hard{color:var(--hot2);border-color:rgba(224,36,63,.45)}
+.lvtag.ok{color:var(--acc2);border-color:var(--accl)}
+.rd{gap:14px}
+.rd-hint,.rd-ans{padding:10px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--accl);line-height:1.5}
+.rd-ans{border-left:3px solid var(--acc)}
+.rd-sol{padding:12px 12px 4px;border-radius:12px;background:var(--bg);border:1px solid var(--ln)}
+.prob-open{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.prob-task{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.4;color:var(--tx2)}
+/* три вкладки у коллоквиума с задачами: на узком экране «На карте» становится значком */
+.tomap .tm-i{display:none}
+@media (max-width:480px){.ttop .seg3 button{padding:0 9px}.ttop .seg3 ~ .tomap{width:44px;padding:0;flex:none}.ttop .seg3 ~ .tomap .tm-t{display:none}.ttop .seg3 ~ .tomap .tm-i{display:inline-flex}}
+@media (max-width:400px){.ttop .seg3 button{padding:0 6px;font-size:13px}}
+@media (max-width:340px){.ttop .seg3 button{padding:0 5px;font-size:12px}}
 </style>
