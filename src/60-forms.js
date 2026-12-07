@@ -264,7 +264,8 @@ function openItemForm(tid, kind, iid) {
     draftKey: tid + ':' + kind + ':' + (iid || 'new'),
     base: item ? num(item.updated) : 0,
     values: item || {},
-    fields: f.fields,
+    fields: kind === 'def' && S.topics.get(tid) && S.topics.get(tid).section === 'chem'
+      ? f.fields.concat([{ key: 'exact', label: 'Учить дословно (в тетради отмечено «!»)', type: 'check' }]) : f.fields,
     photos: f.photos ? photoIds(item) : null,
     onSave: async (v, photos) => {
       const now = Date.now();
@@ -273,6 +274,7 @@ function openItemForm(tid, kind, iid) {
       if (!item) data.created = now;
       /* поменялся текст определения: учить придётся заново */
       if (kind === 'def' && (!item || str(item.text) !== v.text || str(item.sym) !== str(v.sym))) data.learned = false;
+      if (kind === 'def' && 'exact' in v) data.exact = v.exact === true;
       const ok = await putItems(tid, { [key]: data });
       if (ok) markReal(tid);
       return ok;

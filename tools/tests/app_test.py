@@ -121,7 +121,7 @@ with sync_playwright() as p:
 
     pg.locator('.ttop .seg button', has_text='Итоги').click(); wait()
     check('summary: topic results block and knowledge check', 'Итоги темы' in text() and 'Знаю: 0 из 5' in text() and pg.locator('.qcard .bars').count() == 1)
-    check('summary: definition comes first, answer hidden', 'Определение дословно' in pg.locator('.qcard').inner_text() and 'Первая строка' not in pg.locator('.qcard').inner_text())
+    check('summary: definition comes first, answer hidden', 'Определение' in pg.locator('.qcard').inner_text() and 'дословно' not in pg.locator('.qcard').inner_text() and 'Первая строка' not in pg.locator('.qcard').inner_text())
     btn('Показать ответ').click(); wait()
     check('summary: answer shown', 'Первая строка' in pg.locator('.qcard').inner_text())
     pg.locator('.rbtn.r0').click(); wait()

@@ -745,4 +745,35 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
 .tg-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 .hx.ssn-winter{box-shadow:inset 0 0 0 1px rgba(191,230,255,.26),inset 0 0 36px rgba(191,230,255,.1)}
 .hx.ssn-summer{box-shadow:inset 0 0 0 1px rgba(255,210,122,.24),inset 0 0 36px rgba(255,210,122,.08)}
+/* определения химии: «дословно» — тихая пометка у тех, что отмечены «!» в тетради */
+.exacttag{align-self:flex-start;font-size:11.5px;font-weight:600;color:var(--acc2);border:1px solid var(--accl);border-radius:99px;padding:1px 9px}
+.def-text.rich{display:flex;flex-direction:column;gap:6px;min-width:0}
+.def-text.rich .pre{margin:0}
+/* матрицы, определители, системы: настоящая сетка со скобками вместо рисунка пробелами */
+.mxl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;max-width:100%;overflow-x:auto;padding:4px 2px;white-space:normal;text-align:left;font:inherit;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.mxt{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+.mxu{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;max-width:100%}
+.mxu > .mx{flex:none}
+.mxu > .mxt{flex:0 0 auto;max-width:100%}
+.mxt.stack{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.mx{position:relative;flex:none;display:inline-flex;align-items:center;padding:3px 10px;font-variant-numeric:tabular-nums}
+.mx.in{padding:1px 8px;margin:0 2px;vertical-align:middle}
+.mx.par::before,.mx.par::after,.mx.det::before,.mx.det::after{content:'';position:absolute;top:0;bottom:0;width:6px;border:1.5px solid currentColor;opacity:.75}
+.mx.par::before{left:0;border-right:0;border-radius:7px 0 0 7px}
+.mx.par::after{right:0;border-left:0;border-radius:0 7px 7px 0}
+.mx.det::before{left:2px;width:0;border-width:0 0 0 1.5px}
+.mx.det::after{right:2px;width:0;border-width:0 1.5px 0 0}
+.mxg{display:grid;column-gap:.85em;row-gap:.15em;justify-items:center;align-items:center;white-space:nowrap;line-height:1.35}
+.mx.in .mxg{column-gap:.6em;row-gap:0;font-size:.92em;line-height:1.25}
+.mxbar{align-self:stretch;justify-self:center;width:0;border-left:1px solid currentColor;opacity:.6}
+.mx.sys{padding:3px 0 3px 12px}
+.mx.sys::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:7px;border:1.5px solid currentColor;border-right:0;border-radius:8px 0 0 8px;opacity:.75}
+.mxs{display:flex;flex-direction:column;gap:.15em;white-space:nowrap;line-height:1.35}
+.symq .mxl{justify-content:center}
+/* таблицы из конспекта: листаются вбок, если не влезают */
+.mxtab{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:normal;margin:2px 0}
+.mxtab table{border-collapse:collapse;min-width:100%;font-size:14px;line-height:1.35}
+.mxtab th,.mxtab td{border:1px solid var(--ln);padding:6px 9px;min-width:4.2em;text-align:left;vertical-align:top}
+.mxtab th{font-weight:600;background:var(--s2)}
+.mxtab td:first-child{font-weight:600}
 </style>

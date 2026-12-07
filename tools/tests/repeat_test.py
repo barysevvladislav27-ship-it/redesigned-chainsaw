@@ -13,10 +13,10 @@ T = lambda title, sec, **kw: dict({'section': sec, 'title': title, 'about': '', 
 seed = {
   'topics/t1': T('Строение атома', 'chem'),
   'content/t1': {'items': {
-    'd1': {'kind': 'def', 'term': 'Атомная орбиталь', 'text': 'Область пространства вокруг ядра, где вероятность обнаружения электрона составляет девяносто пять процентов.', 'created': 1},
+    'd1': {'kind': 'def', 'term': 'Атомная орбиталь', 'text': 'Область пространства вокруг ядра, где вероятность обнаружения электрона составляет девяносто пять процентов.', 'exact': True, 'created': 1},
     'd2': {'kind': 'def', 'term': 'Изотопы', 'text': 'Атомы одного химического элемента, имеющие разное количество нейтронов в ядре.', 'learned': True, 'rep': {'step': 1, 'last': D(-4), 'due': D(-1)}, 'created': 2},
     'd3': {'kind': 'def', 'term': 'Энергия ионизации', 'text': 'Минимальная энергия, необходимая для отрыва электрона от нейтрального атома.', 'learned': True, 'rep': {'step': 2, 'last': D(-1), 'due': D(6)}, 'created': 3},
-    'd4': {'kind': 'def', 'term': 'Электроотрицательность', 'text': 'Электроотрицательность — способность атома в молекуле притягивать к себе общие электронные пары.', 'learned': False, 'rep': {'step': 0, 'last': D(-1), 'due': D(-1)}, 'created': 4},
+    'd4': {'kind': 'def', 'term': 'Электроотрицательность', 'text': 'Электроотрицательность — способность атома в молекуле притягивать к себе общие электронные пары.', 'exact': True, 'learned': False, 'rep': {'step': 0, 'last': D(-1), 'due': D(-1)}, 'created': 4},
     'd5': {'kind': 'def', 'term': 'Нуклид', 'text': 'Вид атомов с определённым числом протонов и нейтронов.', 'red': True, 'created': 5}}},
   'topics/x1': T('Экзамен по химии', 'chem', kind='exam', date=D(12)),
   'content/x1': {'items': {('q%d' % i): {'kind': 'question', 'n': i, 'text': 'Вопрос номер %d про атом' % i, 'answer': 'Ответ %d' % i, 'topics': ['t1'], 'created': 10 + i} for i in range(1, 7)}},
@@ -24,7 +24,8 @@ seed = {
   'content/m1': {'items': {
     'a1': {'kind': 'def', 'term': 'Предел последовательности', 'text': 'Число a, если для любого эпсилон найдётся номер N.', 'sym': '∀ε>0 ∃N : ∀n>N ⇒ |aₙ − a| < ε', 'red': True, 'created': 1},
     'a2': {'kind': 'def', 'term': 'Ограниченная последовательность', 'text': 'Существует число M, что все члены по модулю не больше M.', 'sym': '∃M>0 : ∀n ⇒ |aₙ| ≤ M', 'created': 2},
-    'a3': {'kind': 'def', 'term': 'Фундаментальная последовательность', 'text': 'Члены последовательности сколь угодно близки друг к другу.', 'sym': '∀ε>0 ∃N : ∀n,m>N ⇒ |aₙ − aₘ| < ε', 'created': 3}}},
+    'a3': {'kind': 'def', 'term': 'Фундаментальная последовательность', 'text': 'Члены последовательности сколь угодно близки друг к другу.', 'sym': '∀ε>0 ∃N : ∀n,m>N ⇒ |aₙ − aₘ| < ε', 'created': 3},
+    'n1': {'kind': 'note', 'title': 'Матрицы', 'created': 4, 'text': 'Пример: A[2×2]·B[2×3] = C[2×3] = ⎛ 2·5+1·0  2·1+1·(−2)  2·(−3)+1·4 ⎞ = ⎛ 10 0 −2 ⎞\n                                  ⎝ −3·5+0·0  −3·1+0·(−2)  (−3)(−3)+0·4 ⎠   ⎝ −15 −3 9 ⎠\nM₂₁ = | 2 3 | = −8\n      | 2 −1 |\n⎧ x = ρcos φ\n⎩ y = ρsin φ\nОбратная: A⁻¹ = ⎛ 3 −1 ; −5 2 ⎞.\n\n| x | (−∞; 0) | 0 | (0; +∞) |\n|---|---|---|---|\n| y′ | − | 0 | + |'}}},
   'topics/p1': T('Электростатика', 'phys'),
   'content/p1': {'items': {'e1': {'kind': 'def', 'term': 'Напряжённость поля', 'text': 'Векторная величина **E**, равная отношению силы к заряду.', 'learned': True, 'rep': {'step': 3, 'last': D(-6), 'due': D(8)}, 'created': 1}}},
   'topics/x2': T('Коллоквиум «Электричество»', 'phys', kind='exam', etype='colloq', date=D(2)),
@@ -166,6 +167,7 @@ try:
         known = pg.locator('.def', has=pg.get_by_role('button', name='Помню ✓'))
         check('topic: next review date under remembered definitions', known.count() > 0 and all(('Повтор ' in t or 'Пора повторить' in t) for t in known.all_inner_texts()), known.all_inner_texts())
         check('topic: no sideways scroll', noscroll())
+        check('chem: «дословно» only on definitions marked «!»', pg.locator('.def .exacttag').count() == 2, pg.locator('.def .exacttag').count())
 
         pg.evaluate("location.hash = 'topic-m1'"); wait(1200)
         pg.locator('.ttop .seg button', has_text='Итоги').click(); wait()
@@ -178,6 +180,15 @@ try:
         pg.evaluate("window.scrollBy(0, document.querySelector('.qmodes').getBoundingClientRect().top - 90)"); wait(200); pg.screenshot(path=str(root / 'check/q-sym.png'))
         pg.locator('button', has_text='символы → слова').click(); wait()
         check('symbols: reverse direction shows a name', pg.locator('.symq.words').count() == 1)
+        # матрицы, определители, системы и таблицы из конспекта — настоящей сеткой, без прокрутки страницы вбок
+        pg.locator('.ttop .seg button', has_text='Тема').click(); wait()
+        pg.locator('.note', has_text='Матрицы').get_by_role('button', name='Читать целиком').click(); wait()
+        nb = pg.locator('.note', has_text='Матрицы')
+        check('notes: matrices drawn as grids', nb.locator('.mxl .mx.par').count() == 2 and nb.locator('.mxl .mx.det').count() == 1 and nb.locator('.mx.sys').count() == 1, nb.inner_html()[:300])
+        check('notes: one-line matrix inside text', nb.locator('p .mx.in').count() == 1)
+        check('notes: table instead of pipes', nb.locator('.mxtab td').count() == 4 and '|' not in nb.locator('.nbody').inner_text())
+        check('notes: matrix row cells', nb.locator('.mx.par .mxg > span').first.inner_text() == '2·5+1·0')
+        check('notes: no sideways scroll with matrices', noscroll())
 
         # не больше 30 новых в день
         many = {'topics/big': T('Много определений', 'chem'), 'content/big': {'items': {('n%02d' % i): {'kind': 'def', 'term': 'Термин %d' % i, 'text': 'Текст определения номер %d.' % i, 'created': i} for i in range(40)}}}

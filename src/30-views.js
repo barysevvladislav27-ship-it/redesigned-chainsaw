@@ -253,7 +253,7 @@ function topicCard(t, near) {
   const bits = [];
   if (t.example) bits.push('пример');
   if (due) bits.push('пора повторить ' + due);
-  if (s.def) bits.push((byTeacher(t) ? 'дословно ' : 'определения ') + s.defLearned + ' из ' + s.def);
+  if (s.def) bits.push((t.section === 'math' ? 'дословно ' : 'определения ') + s.defLearned + ' из ' + s.def);
   if (s.question) bits.push('вопросы ' + s.qLearned + ' из ' + s.question);
   if (s.note) bits.push(plural(s.note, 'конспект', 'конспекта', 'конспектов'));
   return h('a', { class: 'tcard' + (due ? ' due' : ''), href: '#topic-' + t.id, style: '--c:' + SEC[t.section].color },
@@ -401,14 +401,14 @@ function examDefs(topics) {
     h('div', { class: 'qcard xdef', style: '--c:' + SEC[cur.t.section].color },
       h('div', { class: 'xdef-top' }, h('a', { href: '#topic-' + cur.t.id }, cur.t.title), h('span', null, 'осталось ' + queue.length)),
       h('div', null,
-        h('p', { class: 'sub' }, byTeacher(cur.t) ? 'Определение преподавателя, дословно' : 'Определение'),
+        h('p', { class: 'sub' }, defExact(cur.t, cur.d) ? 'Определение преподавателя, дословно' : byTeacher(cur.t) ? 'Определение преподавателя, знать смысл' : 'Определение'),
         h('h3', { class: 'xterm' }, str(cur.d.term))),
-      e.reveal ? h('p', { class: 'def-text pre' }, str(cur.d.text)) : h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i'), h('i')),
+      e.reveal ? defTextNode(defAnswer(cur.d, cur.t.section)) : h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i'), h('i')),
       e.reveal ? thumbs(photoIds(cur.d)) : null,
       e.reveal
         ? rateRow(cur.d, answer)
         : h('button', { class: 'btn', onclick: () => { e.reveal = true; render(); } }, 'Показать'),
-      h('p', { class: 'sub' }, byTeacher(cur.t) ? 'Сначала скажи определение вслух слово в слово, потом открой и сравни.' : 'Сначала скажи определение вслух своими словами, потом открой и сравни.')),
+      h('p', { class: 'sub' }, defExact(cur.t, cur.d) ? 'Сначала скажи определение вслух слово в слово, потом открой и сравни.' : 'Сначала скажи определение вслух своими словами, потом открой и сравни.')),
     note];
 }
 function examQuestions(topics, set) {

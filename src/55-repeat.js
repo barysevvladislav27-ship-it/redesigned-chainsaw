@@ -56,7 +56,7 @@ function repItems(sec) {
     if (!str(d.text).trim() && !str(d.sym).trim()) return;
     const nd = near.get(t.id) || '';
     out.push({ tid: t.id, id: d.id, kind: 'def', sec: t.section, it: d, near: nd, st: repState(d, nd), red: d.red === true,
-      title: str(d.term) || 'Определение', sub: (byTeacher(t) ? 'определение преподавателя' : 'определение') + (d.red ? ', выделено красным' : ''), where: t.title });
+      title: str(d.term) || 'Определение', sub: (defExact(t, d) ? 'определение дословно' : byTeacher(t) ? 'определение преподавателя' : 'определение') + (d.red ? ', выделено красным' : ''), where: t.title });
   }));
   examList(sec).forEach((x) => examQs(x).forEach((q) => {
     if (!str(q.text).trim()) return;
@@ -175,8 +175,8 @@ function repCardOf(k) {
   if (!tp || !it) return null;
   if (it.kind === 'def') {
     return { it: it, sec: tp.section, label: tp.title + (it.red ? ', выделено красным' : ''), prompt: str(it.term) || 'Определение',
-      body: h('div', { class: 'col', style: 'gap:8px' }, h('p', { class: 'def-text pre' }, inlineText(defAnswer(it, tp.section))), thumbs(photoIds(it))),
-      hint: !byTeacher(tp) ? 'Скажи определение своими словами.' : str(it.sym).trim() ? 'Можно ответить словами или символами.' : 'Определение дословно: скажи слово в слово.' };
+      body: h('div', { class: 'col', style: 'gap:8px' }, defTextNode(defAnswer(it, tp.section)), thumbs(photoIds(it))),
+      hint: !defExact(tp, it) ? 'Скажи определение своими словами: главное — смысл.' : str(it.sym).trim() ? 'Можно ответить словами или символами.' : 'Определение дословно: скажи слово в слово.' };
   }
   const ts = qTopics(it);
   return { it: it, sec: tp.section, label: tp.title + (it.n ? ', вопрос №' + it.n : '') + (it.lvl === '45' ? ', на 4–5' : ''), prompt: str(it.text),
@@ -306,7 +306,7 @@ function tkLine(k) {
   const it = itemOf(k.tid, k.id);
   if (!it) return null;
   return it.kind === 'def'
-    ? { text: str(it.term) || 'Определение', sub: S.topics.get(k.tid) && !byTeacher(S.topics.get(k.tid)) ? 'определение' : 'определение дословно', it: it, answer: defAnswer(it, S.topics.get(k.tid) && S.topics.get(k.tid).section) }
+    ? { text: str(it.term) || 'Определение', sub: S.topics.get(k.tid) && defExact(S.topics.get(k.tid), it) ? 'определение дословно' : 'определение', it: it, answer: defAnswer(it, S.topics.get(k.tid) && S.topics.get(k.tid).section) }
     : { text: str(it.text), sub: it.lvl === '45' ? 'вопрос на 4–5' : 'вопрос' + (it.n ? ' №' + it.n : ''), it: it, answer: str(it.answer), art: it.art, hard: it.lvl === '45' };
 }
 function tkGrade(lines, marks) {
@@ -416,6 +416,8 @@ function viewTicket(arg) {
 /* ---------- новые виды проверки на странице темы ---------- */
 const QMODES = [['cards', 'Карточки'], ['pairs', 'Пары'], ['cloze', 'Пропуск'], ['sym', 'Символы']];
 const textDefs = (tid) => itemsOf(tid, 'def').filter((d) => str(d.term).trim() && str(d.text).trim());
+/* «Пропуск» проверяет слова дословно, поэтому в химии берёт только определения с «!» */
+const clozeDefs = (t) => textDefs(t.id).filter((d) => t.section !== 'chem' || d.exact === true);
 /* слова, которые можно спрятать: русские, от 5 букв, не внутри **жирного** */
 function clozeWords(text) {
   const out = [], re = /[А-Яа-яЁё]{5,}/g;
@@ -432,7 +434,7 @@ function clozeWords(text) {
 function qModesFor(t) {
   const defs = textDefs(t.id);
   const sec = topicList(t.section).reduce((a, x) => a.concat(itemsOf(x.id, 'def')), []);
-  const ok = { cards: true, pairs: defs.length >= 2, cloze: defs.some((d) => clozeWords(str(d.text)).length) && sec.length >= 2,
+  const ok = { cards: true, pairs: defs.length >= 2, cloze: clozeDefs(t).some((d) => clozeWords(str(d.text)).length) && sec.length >= 2,
     sym: t.section === 'math' && itemsOf(t.id, 'def').some((d) => str(d.sym).trim()) && sec.filter((d) => str(d.term).trim()).length >= 2 };
   return QMODES.filter((m) => ok[m[0]]);
 }
@@ -527,7 +529,7 @@ function pairsBox(t) {
     status, again);
 }
 function clozeBox(t) {
-  const defs = textDefs(t.id).filter((d) => clozeWords(str(d.text)).length);
+  const defs = clozeDefs(t).filter((d) => clozeWords(str(d.text)).length);
   let s = S.ui.cloze[t.id];
   const fresh = () => {
     const near = nearExams().get(t.id);
@@ -569,6 +571,7 @@ function clozeBox(t) {
     right ? h('button', { class: 'btn wide', onclick: () => { fresh(); render(); } }, 'Дальше') : null);
   function quizIfFirst(first, ok) { if (first) quizResult(t.id, d.id, ok); }
 }
+const symText = (s) => (MX_HINT.test(s) ? textPart(s) : inlineText(s));
 function symBox(t) {
   const mine = itemsOf(t.id, 'def').filter((d) => str(d.sym).trim() && str(d.term).trim());
   const all = topicList(t.section).reduce((a, x) => a.concat(itemsOf(x.id, 'def').map((d) => Object.assign({ tid: x.id }, d))), []).filter((d) => str(d.term).trim());
@@ -587,11 +590,11 @@ function symBox(t) {
   return h('div', { class: 'quiz' },
     d.red === true ? h('span', { class: 'tag', style: 'align-self:flex-start' }, 'выделено красным') : null,
     canRev ? h('div', { class: 'row', style: 'gap:8px' }, h('span', { class: 'sub' }, 'Показать:'), h('button', { class: 'chip', onclick: () => { fresh(!s.rev); render(); } }, s.rev ? 'слова → символы' : 'символы → слова')) : null,
-    h('div', { class: s.rev ? 'symq words' : 'symq' }, s.rev ? str(d.term) : str(d.sym)),
+    h('div', { class: s.rev ? 'symq words' : 'symq' }, s.rev ? str(d.term) : symText(str(d.sym))),
     h('p', { class: 'sub' }, s.rev ? 'Какая запись подходит?' : 'Что это за определение?'),
     h('div', { class: 'opts' + (s.rev ? ' symopts' : '') }, s.opts.map((id) => {
       const o = byId(id);
-      return o ? h('button', { class: s.pick === id ? (id === d.id ? 'ok' : 'no') : '', disabled: right, onclick: () => { const first = !s.pick; s.pick = id; if (first) quizResult(t.id, d.id, id === d.id); render(); } }, s.rev ? str(o.sym) || str(o.term) : str(o.term)) : null;
+      return o ? h('button', { class: s.pick === id ? (id === d.id ? 'ok' : 'no') : '', disabled: right, onclick: () => { const first = !s.pick; s.pick = id; if (first) quizResult(t.id, d.id, id === d.id); render(); } }, s.rev ? (str(o.sym) ? symText(str(o.sym)) : str(o.term)) : str(o.term)) : null;
     })),
     h('p', { class: 'sub', 'aria-live': 'polite' }, right ? 'Верно. Символами можно отвечать и на экзамене.' : s.pick ? 'Не то. Попробуй ещё.' : ''),
     right ? h('button', { class: 'btn wide', onclick: () => { fresh(s.rev); render(); } }, 'Дальше') : null);

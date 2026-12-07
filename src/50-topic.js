@@ -145,7 +145,7 @@ function defAnswer(d, sec) {
 }
 function topicPool(t) {
   const pool = [];
-  itemsOf(t.id, 'def').filter((d) => str(d.text).trim() || str(d.sym).trim()).forEach((d) => pool.push({ tid: t.id, id: d.id, label: (byTeacher(t) ? 'Определение дословно' : 'Определение') + (d.red ? ' · выделено красным' : ''), prompt: str(d.term) || 'Определение', answer: defAnswer(d, t.section), hint: str(d.sym).trim() && byTeacher(t) ? 'Можно ответить словами или символами.' : '', learned: d.learned === true }));
+  itemsOf(t.id, 'def').filter((d) => str(d.text).trim() || str(d.sym).trim()).forEach((d) => pool.push({ tid: t.id, id: d.id, label: (defExact(t, d) ? 'Определение дословно' : 'Определение') + (d.red ? ' · выделено красным' : ''), prompt: str(d.term) || 'Определение', answer: defAnswer(d, t.section), hint: str(d.sym).trim() && byTeacher(t) ? 'Можно ответить словами или символами.' : defExact(t, d) ? '' : 'Своими словами: главное — смысл.', learned: d.learned === true }));
   examQsFor(t.id).forEach((e) => pool.push({ tid: e.x.id, id: e.q.id, label: 'Вопрос: ' + exWord(e.x).toLowerCase() + (e.q.n ? ' №' + e.q.n : '') + (e.q.lvl === '45' ? ' · на 4–5' : ''), prompt: str(e.q.text), answer: str(e.q.answer), art: e.q.art, hint: str(e.q.answer) ? '' : 'Ответ ищи в «Главном» и в конспекте этой темы.', learned: e.q.learned === true }));
   itemsOf(t.id, 'question').forEach((q) => pool.push({ tid: t.id, id: q.id, label: 'Вопрос по теме', prompt: str(q.text), answer: str(q.answer), learned: q.learned === true }));
   return pool;
@@ -235,6 +235,8 @@ function topicRoute(t) {
 
 /* ---------- определения: в химии и математике — слова преподавателя, в физике — свои ---------- */
 const byTeacher = (t) => t.section !== 'phys';
+/* учить слово в слово: в математике все определения преподавателя, в химии — только отмеченные «!» в тетради (exact) */
+const defExact = (t, d) => t.section === 'math' || (t.section === 'chem' && d.exact === true);
 function topicDefs(t) {
   const defs = itemsOf(t.id, 'def');
   const teacher = byTeacher(t);
@@ -242,16 +244,17 @@ function topicDefs(t) {
     h('div', { class: 'defs', id: 'm-defs' },
       h('header', { class: 'defs-head' },
         h('h3', null, teacher ? 'Определения преподавателя' : 'Определения'),
-        h('p', { class: 'sub' }, teacher ? (t.section === 'math' ? 'Учить дословно. Выделенное красным и символьные записи обязательно, символами можно отвечать.' : 'Учить дословно, его словами') : 'Записывай так, как тебе удобно запомнить')),
+        h('p', { class: 'sub' }, teacher ? (t.section === 'math' ? 'Учить дословно. Выделенное красным и символьные записи обязательно, символами можно отвечать.' : 'С пометкой «дословно» (в тетради «!») — его словами. Остальные — знать смысл, можно своими словами.') : 'Записывай так, как тебе удобно запомнить')),
       defs.map((d) => {
         const hidden = !!S.ui.shown['h:' + d.id], words = str(d.text).trim(), sym = str(d.sym).trim(), text = words || sym, learned = d.learned === true;
         return h('div', { class: 'def' + (d.red ? ' red' : ''), 'data-k': 'd:' + d.id },
           h('b', null, str(d.term)),
           d.red ? h('span', { class: 'redtag' }, 'выделено красным в тетради') : null,
+          t.section === 'chem' && d.exact === true ? h('span', { class: 'exacttag' }, 'дословно') : null,
           !text ? h('p', { class: 'def-text none' }, teacher ? 'Ещё не записано. Нажми «Изменить» и впиши слова преподавателя.' : 'Ещё не записано. Нажми «Изменить» и впиши определение.')
             : hidden ? h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i'))
-            : [words ? h('p', { class: 'def-text pre' }, h('mark', null, inlineText(words))) : null,
-               sym ? h('div', { class: 'def-sym' }, h('span', null, teacher ? 'Символами:' : 'Формулой:'), h('p', { class: 'def-text pre' }, h('mark', null, inlineText(sym)))) : null],
+            : [words ? defTextNode(words, true) : null,
+               sym ? h('div', { class: 'def-sym' }, h('span', null, teacher ? 'Символами:' : 'Формулой:'), defTextNode(sym, true)) : null],
           str(d.source) ? h('span', { class: 'meta' }, 'Откуда: ' + str(d.source)) : null,
           hidden ? null : thumbs(photoIds(d)),
           h('div', { class: 'row' },
@@ -306,25 +309,168 @@ function whenNear(el, job) {
   nearJobs.set(el, job);
   nearObs.observe(el);
 }
-function inlineText(s) {
+function boldText(s) {
   return s.split(/\*\*([^*\n]+)\*\*/).map((p, i) => (i % 2 ? h('b', null, p) : p)).filter((p) => p !== '');
 }
+/* ---------- матрицы, определители, системы и таблицы ----------
+   В расшифровках тетради матрицы нарисованы скобками ⎛⎜⎝ ⎞⎟⎠ и пробелами (под моноширинный шрифт),
+   системы — скобкой ⎧⎨⎪⎩, определители — палочками | | в соседних строках, таблицы — | a | b | со строкой |---|.
+   Обычным шрифтом такие рисунки разъезжаются, поэтому здесь они собираются в настоящие матрицы и таблицы.
+   Однострочные ⎛ a b ; c d ⎞ и | a b ; c d | (строки через «;») рисуются прямо в тексте. */
+const MX_POS = { '⎛': 0, '⎜': 1, '⎝': 2, '⎧': 0, '⎨': 1, '⎪': 1, '⎩': 2 };
+const MX_HINT = /[⎛⎜⎝⎧⎨⎪⎩]|\n\s*\|/;
+function mxCells(inner) {
+  const t = inner.trim();
+  return t ? t.split(/\s{2,}/.test(t) ? /\s{2,}/ : /\s+/) : [];
+}
+function mxGrid(rows, kind, inline) {
+  const n = Math.max(1, ...rows.map((r) => r.length));
+  const g = h('span', { class: 'mxg', style: 'grid-template-columns:repeat(' + n + ',auto)' });
+  rows.forEach((r) => { for (let c = 0; c < n; c++) g.appendChild(r[c] === '|' ? h('span', { class: 'mxbar' }) : h('span', null, r[c] || '')); });
+  return h('span', { class: 'mx ' + kind + (inline ? ' in' : '') }, g);
+}
+function inlineText(s) {
+  const out = [], re = /⎛([^⎛⎞\n]*;[^⎛⎞\n]*)⎞|\|((?:[^|\n;]+ ; )+[^|\n;]+)\|/g;
+  let last = 0, m;
+  while ((m = re.exec(s))) {
+    const rows = (m[1] || m[2]).split(';').map(mxCells);
+    if (m[2] && rows.some((r) => r.length < 2 || r.length !== rows[0].length)) { re.lastIndex = m.index + 1; continue; }
+    out.push.apply(out, boldText(s.slice(last, m.index)));
+    out.push(mxGrid(rows, m[1] ? 'par' : 'det', true));
+    last = m.index + m[0].length;
+  }
+  out.push.apply(out, boldText(s.slice(last)));
+  return out;
+}
+const mxInside = (ps, i) => ps.some((p) => i >= p.a && i < p.b);
+/* куски одной строки: ряд матрицы ⎛…⎞, ряд системы ⎧…, ряд определителя |…| — с колонкой, где начинаются */
+function mxPieces(line) {
+  const out = [];
+  let m;
+  const pr = /[⎛⎜⎝]([^⎛⎜⎝⎞⎟⎠]*)[⎞⎟⎠]/g;
+  while ((m = pr.exec(line))) {
+    if (m[0][0] === '⎛' && m[1].indexOf(';') >= 0) continue;
+    out.push({ k: 'p', pos: MX_POS[m[0][0]], a: m.index, b: m.index + m[0].length, inner: m[1] });
+  }
+  for (let i = 0; i < line.length; i++) {
+    if (MX_POS[line[i]] === undefined || '⎧⎨⎪⎩'.indexOf(line[i]) < 0 || mxInside(out, i)) continue;
+    const gap = /\s{3,}|[⎧⎨⎪⎩]/.exec(line.slice(i + 1));
+    const e = gap ? i + 1 + gap.index : line.length;
+    out.push({ k: 'b', pos: MX_POS[line[i]], a: i, b: e, inner: line.slice(i + 1, e) });
+    i = e - 1;
+  }
+  const dr = /\|([^|]+)\|/g;
+  while ((m = dr.exec(line))) {
+    const c = mxCells(m[1]), end = m.index + m[0].length;
+    if (mxInside(out, m.index) || mxInside(out, end - 1) || c.length < 2 || /[<>≤≥=;]/.test(m[1]) || c.some((x) => /^[−+·×/±-]$/.test(x))) { dr.lastIndex = m.index + 1; continue; }
+    out.push({ k: 'd', pos: 1, a: m.index, b: end, inner: m[1] });
+  }
+  return out.sort((x, y) => x.a - y.a);
+}
+/* полоса строк, где стоят матрицы: начинается с ⎛ или ⎧ (или с определителя, который продолжается ниже),
+   идёт, пока следующие строки продолжают начатые скобки. Ряды одной матрицы находим по близкой колонке. */
+function mxBand(lines, i) {
+  const first = mxPieces(lines[i]);
+  if (!first.length) return null;
+  const next = i + 1 < lines.length ? mxPieces(lines[i + 1]) : [];
+  const starts = first.some((p) => (p.k === 'd' ? next.some((q) => q.k === 'd' && Math.abs(q.a - p.a) <= 3) : p.pos === 0));
+  if (!starts) return null;
+  const st = [], rows = [];
+  let j = i;
+  for (;;) {
+    const ps = j === i ? first : mxPieces(lines[j]);
+    const used = new Set(), pairs = [];
+    ps.forEach((p) => {
+      let s = null, best = Infinity;
+      if (p.k === 'd' || p.pos > 0) st.forEach((x) => {
+        const dc = Math.abs(x.a - p.a);
+        if (x.open && x.k === p.k && !used.has(x) && dc <= (p.k === 'd' ? 3 : 8) && dc < best) { best = dc; s = x; }
+      });
+      if (s) used.add(s);
+      pairs.push([p, s]);
+    });
+    if (j > i && !used.size) break;
+    const mine = [];
+    pairs.forEach(([p, s]) => {
+      if (!s) {
+        if (p.k !== 'd' && p.pos > 0) return;
+        s = { k: p.k, a: p.a, rows: [], open: true };
+        st.push(s);
+      }
+      s.rows.push(p);
+      if (p.k !== 'd' && p.pos === 2) s.open = false;
+      p.s = s;
+      mine.push(p);
+    });
+    st.forEach((x) => { if (x.k === 'd' && x.open && mine.indexOf(x.rows[x.rows.length - 1]) < 0) x.open = false; });
+    rows.push({ line: lines[j], ps: mine });
+    j++;
+    if (j >= lines.length || !st.some((x) => x.open)) break;
+  }
+  const real = st.filter((x) => x.rows.length >= 2).sort((x, y) => x.a - y.a);
+  if (!real.length) return null;
+  /* текст вокруг матриц: по колонке понимаем, между какими матрицами он стоит; строки одного промежутка — столбиком */
+  const gaps = real.map(() => []).concat([[]]);
+  rows.forEach((r) => {
+    const ps = r.ps.filter((p) => real.indexOf(p.s) >= 0);
+    let at = 0;
+    ps.concat([{ a: r.line.length, b: r.line.length }]).forEach((p) => {
+      const tx = r.line.slice(at, p.a), lead = tx.length - tx.trimStart().length;
+      if (tx.trim()) gaps[real.filter((x) => x.a <= at + lead).length].push(tx.trim());
+      at = p.b;
+    });
+  });
+  const kids = [];
+  const gapNode = (g) => (g.length === 1 ? h('span', { class: 'mxt' }, inlineText(g[0])) : h('span', { class: 'mxt stack' }, g.map((t) => h('span', null, inlineText(t)))));
+  /* подпись перед матрицей («A =», «⇔») держится вместе с ней, короткий хвост («= E») — с последней */
+  const tail = gaps[real.length], shortTail = tail.length && tail.join(' ').length <= 14;
+  real.forEach((x, n) => {
+    const unit = [gaps[n].length ? gapNode(gaps[n]) : null, x.k === 'b'
+      ? h('span', { class: 'mx sys' }, h('span', { class: 'mxs' }, x.rows.map((p) => h('span', null, inlineText(p.inner.trim())))))
+      : mxGrid(x.rows.map((p) => mxCells(p.inner)), x.k === 'p' ? 'par' : 'det')];
+    if (n === real.length - 1 && shortTail) unit.push(gapNode(tail));
+    kids.push(h('span', { class: 'mxu' }, unit));
+  });
+  if (tail.length && !shortTail) kids.push(gapNode(tail));
+  return { node: h('div', { class: 'mxl' }, kids), next: j };
+}
+function mxTable(lines, i) {
+  const row = /^\s*\|(.*)\|\s*$/;
+  if (!row.test(lines[i]) || i + 1 >= lines.length || !/^\s*\|[\s:|-]*-{3}[\s:|-]*$/.test(lines[i + 1])) return null;
+  const cells = (l) => row.exec(l)[1].split('|').map((c) => c.trim());
+  const head = cells(lines[i]), body = [];
+  let j = i + 2;
+  while (j < lines.length && row.test(lines[j])) body.push(cells(lines[j++]));
+  const tr = (r, tag) => h('tr', null, r.map((c) => h(tag, null, inlineText(c))));
+  return { node: h('div', { class: 'mxtab' }, h('table', null,
+    head.some(Boolean) ? h('thead', null, tr(head, 'th')) : null,
+    h('tbody', null, body.map((r) => tr(r, 'td'))))), next: j };
+}
 function textPart(s) {
-  const nodes = [];
+  const nodes = [], lines = s.split('\n');
   let buf = [];
   const flush = () => {
     const tx = buf.join('\n').replace(/^\n+|\n+$/g, '');
     if (tx) nodes.push(h('p', { class: 'pre' }, inlineText(tx)));
     buf = [];
   };
-  s.split('\n').forEach((line) => {
+  for (let i = 0; i < lines.length;) {
+    const line = lines[i];
+    const blk = mxTable(lines, i) || mxBand(lines, i);
+    if (blk) { flush(); nodes.push(blk.node); i = blk.next; continue; }
     const m = /^#{2,3} (.+)$/.exec(line), li = /^( *)[-•] (.+)$/.exec(line);
     if (m) { flush(); nodes.push(h('h3', { class: 'nh' }, inlineText(m[1]))); }
     else if (li) { flush(); const lvl = Math.min(3, Math.floor(li[1].length / 2)); nodes.push(h('div', { class: 'li', style: '--l:' + lvl }, inlineText(li[2]))); }
     else buf.push(line);
-  });
+    i++;
+  }
   flush();
   return nodes;
+}
+/* текст определения: обычный — строкой, с матрицами или системами — как конспект */
+function defTextNode(s, marked) {
+  if (MX_HINT.test(s)) return h('div', { class: 'def-text rich' }, textPart(s));
+  return h('p', { class: 'def-text pre' }, marked ? h('mark', null, inlineText(s)) : inlineText(s));
 }
 function noteFigure(n, kind, id, caption) {
   const cap = caption ? h('figcaption', null, caption) : null;
