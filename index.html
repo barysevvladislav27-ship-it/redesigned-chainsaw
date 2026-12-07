@@ -5910,7 +5910,7 @@ function viewTicket(arg) {
   if (st.step === 'pick') {
     if (st.last) a.push(h('div', { class: 'grade' }, h('strong', null, String(st.last.g)), h('div', null, h('b', null, 'Прошлый билет: «' + GRADE_NAME[st.last.g] + '»'), h('small', null, st.last.miss ? 'Что не получилось (' + st.last.miss + '), уже в «Сегодня повторить».' : 'Всё ответил, так держать.'))));
     if (xs.length > 1) a.push(h('div', { class: 'col', style: 'gap:8px' }, h('span', { class: 'sub' }, 'Экзамен'),
-      h('div', { class: 'tk-pick' }, xs.map((e) => h('button', { 'aria-pressed': String(e.id === st.xid), style: '--c:' + SEC[e.section].color, onclick: () => set({ xid: e.id }) }, e.title)))));
+      h('div', { class: 'tk-pick' }, xs.map((e) => h('button', { 'aria-pressed': String(e.id === st.xid), style: '--c:' + SEC[e.section].color, onclick: () => { if (S.route.arg) { S.route.arg = e.id; history.replaceState(null, '', '#ticket-' + e.id); } set({ xid: e.id }); } }, e.title)))));
     a.push(h('div', { class: 'col', style: 'gap:8px' }, h('span', { class: 'sub' }, 'Время на подготовку'),
       segmented([[20, '20 мин'], [30, '30 мин'], [45, '45 мин']], st.mins, (v) => set({ mins: v }), 'Сколько минут', 'tk-mins')));
     const qn = examQs(x).filter((q) => str(q.text).trim()).length;

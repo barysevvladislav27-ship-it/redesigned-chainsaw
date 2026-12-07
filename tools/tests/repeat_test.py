@@ -104,6 +104,11 @@ try:
         # билет
         pg.evaluate("location.hash = 'ticket-x1'"); wait(800)
         check('ticket: time choice and draw button', pg.get_by_role('button', name='Тянуть билет').count() == 1 and '30 мин' in text())
+        # пришёл со страницы экзамена (#ticket-x1) — другой экзамен всё равно выбирается нажатием
+        pg.locator('.tk-pick button', has_text='Электричество').click(); wait()
+        check('ticket: pick another exam from #ticket-<id>', pg.locator('.tk-pick button[aria-pressed=true]').inner_text().find('Электричество') >= 0 and pg.evaluate('location.hash') == '#ticket-x2', pg.evaluate('location.hash'))
+        pg.locator('.tk-pick button', has_text='химии').click(); wait()
+        check('ticket: pick back', 'химии' in pg.locator('.tk-pick button[aria-pressed=true]').inner_text() and pg.evaluate('location.hash') == '#ticket-x1')
         pg.get_by_role('button', name='Тянуть билет').click(); wait()
         lis = pg.locator('.tk li')
         subs = [lis.nth(i).inner_text() for i in range(lis.count())]
