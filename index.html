@@ -6090,7 +6090,7 @@ function clozeBox(t) {
     const hide = pickSome((free.length ? free : all).slice(0, 6), 1)[0], lw = hide.w.toLowerCase();
     const src = new Map();
     topicList(t.section).forEach((x) => itemsOf(x.id, 'def').forEach((o) => {
-      if (o.id === d.id) return;
+      if (x.id === t.id && o.id === d.id) return;
       clozeWords(str(o.text)).forEach((w) => { const k = w.w.toLowerCase(); if (k !== lw) src.set(k, Math.min(src.has(k) ? src.get(k) : 9, x.id === t.id ? 0 : 1)); });
     }));
     const uniq = Array.from(src.keys());
@@ -6121,27 +6121,31 @@ function clozeBox(t) {
 const symText = (s) => (MX_HINT.test(s) ? textPart(s) : inlineText(s));
 function symBox(t) {
   const mine = itemsOf(t.id, 'def').filter((d) => str(d.sym).trim() && str(d.term).trim());
-  const all = topicList(t.section).reduce((a, x) => a.concat(itemsOf(x.id, 'def').map((d) => Object.assign({ tid: x.id }, d))), []).filter((d) => str(d.term).trim());
+  const chap = str(t.chapter).trim();
+  const all = topicList(t.section).reduce((a, x) => a.concat(itemsOf(x.id, 'def').map((d) => Object.assign({}, d, {
+    tid: x.id, key: x.id + '/' + d.id, near: x.id === t.id ? 0 : chap && str(x.chapter).trim() === chap ? 1 : 2 }))), []).filter((d) => str(d.term).trim());
+  const myKey = (d) => t.id + '/' + d.id;
   let s = S.ui.sym[t.id];
   const fresh = (rev) => {
     const d = pickSome(mine, 1)[0];
-    const pool = all.filter((o) => o.id !== d.id && (rev ? str(o.sym).trim() : true) && str(o.term).trim() !== str(d.term).trim());
-    S.ui.sym[t.id] = { id: d.id, rev: rev, opts: pickSome([d.id].concat(pickSome(pool, 2).map((o) => o.id)), 3), pick: '' };
+    const pool = all.filter((o) => o.key !== myKey(d) && (rev ? str(o.sym).trim() : true) && str(o.term).trim() !== str(d.term).trim());
+    const fake = [0, 1, 2].reduce((a, n) => a.concat(pickSome(pool.filter((o) => o.near === n), pool.length)), []).slice(0, 2);
+    S.ui.sym[t.id] = { id: d.id, rev: rev, opts: pickSome([myKey(d)].concat(fake.map((o) => o.key)), 3), pick: '' };
     return S.ui.sym[t.id];
   };
-  if (!s || !mine.some((d) => d.id === s.id)) s = fresh(false);
+  if (!s || !mine.some((d) => d.id === s.id) || !s.opts.every((k) => all.some((o) => o.key === k))) s = fresh(false);
   if (s.rev && all.filter((o) => str(o.sym).trim()).length < 2) s = fresh(false);
-  const d = mine.find((x) => x.id === s.id), byId = (id) => all.find((o) => o.id === id);
-  const right = s.pick === d.id;
+  const d = mine.find((x) => x.id === s.id), dk = myKey(d), byKey = (k) => all.find((o) => o.key === k);
+  const right = s.pick === dk;
   const canRev = all.filter((o) => str(o.sym).trim()).length >= 2;
   return h('div', { class: 'quiz' },
     d.red === true ? h('span', { class: 'tag', style: 'align-self:flex-start' }, 'выделено красным') : null,
     canRev ? h('div', { class: 'row', style: 'gap:8px' }, h('span', { class: 'sub' }, 'Показать:'), h('button', { class: 'chip', onclick: () => { fresh(!s.rev); render(); } }, s.rev ? 'слова → символы' : 'символы → слова')) : null,
     h('div', { class: s.rev ? 'symq words' : 'symq' }, s.rev ? str(d.term) : symText(str(d.sym))),
     h('p', { class: 'sub' }, s.rev ? 'Какая запись подходит?' : 'Что это за определение?'),
-    h('div', { class: 'opts' + (s.rev ? ' symopts' : '') }, s.opts.map((id) => {
-      const o = byId(id);
-      return o ? h('button', { class: s.pick === id ? (id === d.id ? 'ok' : 'no') : '', disabled: right, onclick: () => { const first = !s.pick; s.pick = id; if (first) quizResult(t.id, d.id, id === d.id); render(); } }, s.rev ? (str(o.sym) ? symText(str(o.sym)) : str(o.term)) : str(o.term)) : null;
+    h('div', { class: 'opts' + (s.rev ? ' symopts' : '') }, s.opts.map((k) => {
+      const o = byKey(k);
+      return o ? h('button', { class: s.pick === k ? (k === dk ? 'ok' : 'no') : '', disabled: right, onclick: () => { const first = !s.pick; s.pick = k; if (first) quizResult(t.id, d.id, k === dk); render(); } }, s.rev ? (str(o.sym) ? symText(str(o.sym)) : str(o.term)) : str(o.term)) : null;
     })),
     h('p', { class: 'sub', 'aria-live': 'polite' }, right ? 'Верно. Символами можно отвечать и на экзамене.' : s.pick ? 'Не то. Попробуй ещё.' : ''),
     right ? h('button', { class: 'btn wide', onclick: () => { fresh(s.rev); render(); } }, 'Дальше') : null);

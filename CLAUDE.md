@@ -47,7 +47,7 @@ cp src/dist-github/index.html index.html
 
 Запуск: Playwright из pip может не совпасть с версией встроенного браузера — тогда запускать через обёртку, которая подставляет `executable_path='/opt/pw-browsers/chromium'` в `chromium.launch`. Тесты сами поднимают сервер на портах 8765–8767: не держи там свой.
 
-Основные: `app_test`, `sem_test`, `move_zoom_test`, `anchor_test`, `exam_test`, `gh_test`, `pack_test_m`, `pack_test_p`, `home_ex_test`, `map_new_test`, `repeat_test`, `pack_test_m2`, `layout_test`, `map3d_test`.
+Основные: `app_test`, `sem_test`, `move_zoom_test`, `anchor_test`, `exam_test`, `gh_test`, `pack_test_m`, `pack_test_p`, `home_ex_test`, `map_new_test`, `repeat_test`, `pack_test_m2`, `layout_test`, `map3d_test`, `sym_test` (квиз «Символы»: одинаковые номера определений в разных темах).
 
 `map3d_test` берёт three.js из `check/three.min.js` (файл `build/three.min.js` из npm-пакета `three@0.160.0`, достать: `npm pack three@0.160.0`), WebGL — через swiftshader (флаги в самом тесте). Для `fig_test` картинка `lec1/pages/p-01.jpg` должна быть шириной 1240.
 
