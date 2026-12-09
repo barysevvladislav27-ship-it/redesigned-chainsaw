@@ -940,13 +940,13 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
 .wb i{display:block;height:100%;background:var(--c);box-shadow:0 0 8px var(--c)}
 .wn{color:var(--tx2);text-align:right}
 .wklink .tk-ic{color:var(--hot2)}
-.sheet{background:#FBF6EC;color:#1d140e;border-radius:8px;padding:16px;font-size:12.5px;line-height:1.42;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.sheet.dark{background:var(--s1);color:var(--tx);border:1px solid var(--ln);box-shadow:none}
-.sheet h4{margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:800 28px/.9 var(--disp);text-transform:uppercase}
-.sheet h4 small{font:500 11.5px var(--body);text-transform:none;opacity:.6;white-space:nowrap}
-.sheet h5{margin:10px 0 4px;font-size:12.5px;font-weight:700;color:#B4560A;border-bottom:1px solid currentColor;padding-bottom:1px;break-after:avoid}
-.sheet.dark h5{color:var(--acc)}
-.sheet .sub{color:inherit;opacity:.7}
+.crib{background:#FBF6EC;color:#1d140e;border-radius:8px;padding:16px;font-size:12.5px;line-height:1.42;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.crib.dark{background:var(--s1);color:var(--tx);border:1px solid var(--ln);box-shadow:none}
+.crib h4{margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:800 28px/.9 var(--disp);text-transform:uppercase}
+.crib h4 small{font:500 11.5px var(--body);text-transform:none;opacity:.6;white-space:nowrap}
+.crib h5{margin:10px 0 4px;font-size:12.5px;font-weight:700;color:#B4560A;border-bottom:1px solid currentColor;padding-bottom:1px;break-after:avoid}
+.crib.dark h5{color:var(--acc)}
+.crib .sub{color:inherit;opacity:.7}
 .sh-l{margin:0 0 3px}
 .sh-l p{margin:0}
 .sh-d p{margin:0 0 3px;font-style:italic}
@@ -956,9 +956,9 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
   html,body{background:#fff!important}
   body::before,body > :not(#app),.sheet-page .ncol-a,.sheet-page .ncol-t,.stick{display:none!important}
   .sheet-page,.sheet-page .wrap{padding:0!important;margin:0!important;max-width:none!important;display:block!important}
-  .sheet,.sheet.dark{background:#fff!important;color:#000!important;box-shadow:none;border:0;border-radius:0;padding:0;font-size:8.6pt;line-height:1.3}
-  .sheet h4{font-size:18pt}
-  .sheet h5,.sheet.dark h5{color:#000;font-size:8.6pt}
+  .crib,.crib.dark{background:#fff!important;color:#000!important;box-shadow:none;border:0;border-radius:0;padding:0;font-size:8.6pt;line-height:1.3}
+  .crib h4{font-size:18pt}
+  .crib h5,.crib.dark h5{color:#000;font-size:8.6pt}
   .sh-cols{columns:2;column-gap:6mm}
 }
 .rx-card{gap:12px}
@@ -1020,6 +1020,11 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
 .rx-list .rrow:last-child{border-bottom:1px solid var(--ln)}
 .rx-list .rrow.cur b{color:var(--acc)}
 .rx-list .rrow b{white-space:normal}
+.fixnote{display:flex;flex-direction:column;gap:8px}
+.fixline{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:36px;font-size:13px;color:var(--tx2);text-decoration:none}
+.fixchev{font-size:11px}
+.fixbox{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;border:1px dashed var(--ln);font-size:13.5px;color:var(--tx2)}
+.fixbox .sub{margin:0;font-size:12.5px}
 </style>
 <style>
 #map{position:fixed;inset:0;z-index:2;overflow:hidden;color:var(--cream)}
@@ -1548,6 +1553,7 @@ function itemsOf(tid, kind) {
   const m = S.content.get(tid) || {};
   return Object.keys(m).map((id) => Object.assign({}, m[id], { id: id })).filter((x) => !kind || x.kind === kind).sort(byAge);
 }
+const isFixNote = (x) => !!x && x.kind === 'note' && /^исправлено по учебнику/i.test(str(x.title).trim());
 const itemOf = (tid, iid) => itemsOf(tid).find((x) => x.id === iid) || null;
 const photoIds = (it) => (it && Array.isArray(it.photos) ? it.photos.filter(goodId) : []);
 const photoUrl = (id) => (S.assets && S.assets.urlFor && S.assets.urlFor(id)) || S.urls[id] || '/_blob/' + id;
@@ -1571,7 +1577,7 @@ function stats(tid) {
   const of = (k) => all.filter((x) => x.kind === k);
   return {
     def: of('def').length, defLearned: of('def').filter((x) => x.learned === true).length,
-    note: of('note').length, video: of('video').length, breakdown: of('breakdown').length,
+    note: of('note').filter((x) => !isFixNote(x)).length, video: of('video').length, breakdown: of('breakdown').length,
     hw: of('hw').length, hwOpen: of('hw').filter((x) => x.done !== true).length,
     question: of('question').length, qLearned: of('question').filter((x) => x.learned === true).length
   };
@@ -5061,7 +5067,7 @@ function topicGlass(t) {
 
 function themeSteps(t) {
   const items = itemsOf(t.id);
-  const count = (kinds) => items.filter((x) => kinds.indexOf(x.kind) >= 0).length;
+  const count = (kinds) => items.filter((x) => kinds.indexOf(x.kind) >= 0 && !isFixNote(x)).length;
   return STEPS.map((st) => {
     const n = count(st.kinds);
     let sub = 'пока пусто';
@@ -5437,8 +5443,20 @@ function noteBody(n) {
   nodes.push.apply(nodes, textPart(text.slice(last)));
   return nodes;
 }
+function fixNotes(t, list) {
+  return list.map((n) => {
+    const key = 'fix:' + n.id, open = !!S.ui.open[key], k = str(n.text).split('\n').filter((l) => /^\s*[-•]\s/.test(l)).length;
+    return h('div', { class: 'fixnote', 'data-k': 'n:' + n.id },
+      h('button', { class: 'linkbtn fixline', 'aria-expanded': String(open), onclick: () => { S.ui.open[key] = !open; render(); } },
+        str(n.title) + (k ? ': ' + k : ''), h('span', { class: 'fixchev', 'aria-hidden': 'true' }, open ? '▴' : '▾')),
+      open ? h('div', { class: 'fixbox' },
+        h('p', { class: 'sub' }, 'Что было в тетради и как исправлено (в тексте лекции уже исправлено).'),
+        h('div', { class: 'nbody' }, noteBody(n)),
+        h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'note', n.id) }, 'Изменить')) : null);
+  });
+}
 function topicNotes(t) {
-  const notes = itemsOf(t.id, 'note');
+  const all = itemsOf(t.id, 'note'), notes = all.filter((n) => !isFixNote(n)), fixes = all.filter(isFixNote);
   return h('div', { class: 'col tnotes', id: 'm-notes' },
     notes.map((n) => {
       const text = str(n.text), open = !!S.ui.open[n.id];
@@ -5455,6 +5473,7 @@ function topicNotes(t) {
           } }, open ? 'Свернуть' : 'Читать целиком') : null,
           h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'note', n.id) }, 'Изменить')));
     }),
+    fixNotes(t, fixes),
     h('button', { class: 'btn wide', onclick: () => openItemForm(t.id, 'note') }, '+ Конспект'));
 }
 
@@ -6527,7 +6546,7 @@ function viewSheet(xid) {
     h('p', { class: 'sub' }, groups.length ? 'Примерно ' + plural(pages, 'лист', 'листа', 'листов') + ' А4 в две колонки.' : 'Ничего не выбрано.'),
     h('button', { class: 'btn', disabled: !groups.length, onclick: () => { document.body.classList.add('printing-sheet'); try { window.print(); } finally { setTimeout(() => document.body.classList.remove('printing-sheet'), 500); } } }, 'Сохранить PDF')));
   a.push(h('p', { class: 'sub' }, 'Берётся «Главное» и определения из всех тем ' + exOf(x) + '. Строки со знаком «=» идут в формулы. В окне печати выбери «Сохранить как PDF».'));
-  const paper = h('article', { class: 'sheet' + (o.light ? '' : ' dark') },
+  const paper = h('article', { class: 'crib' + (o.light ? '' : ' dark') },
     h('h4', null, h('span', null, x.title), h('small', null, (x.date ? longDate(x.date) + ', ' : '') + plural(pages, 'лист', 'листа', 'листов'))),
     groups.length ? h('div', { class: 'sh-cols' }, groups) : h('p', { class: 'sub' }, 'Включи хотя бы один пункт сверху.'));
   return h('div', { class: 'page npage tpage sheet-page' }, npCols(null, a, [paper]));
@@ -7288,6 +7307,7 @@ function findAll(query) {
   topicList().forEach((t) => {
     if ((t.title + '\n' + t.about).toLowerCase().includes(q)) out.push({ t: t, main: t.title, kind: 'тема' });
     itemsOf(t.id).forEach((x) => {
+      if (isFixNote(x)) return;
       const all = [x.term, x.title, x.text, x.task, x.comment, x.unclear, x.answer, x.source].map(str).join('\n');
       if (all.toLowerCase().includes(q)) out.push({ t: t, main: str(x.term) || str(x.title) || str(x.text).slice(0, 90), kind: KIND_NAME[x.kind] });
     });

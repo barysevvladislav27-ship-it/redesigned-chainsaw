@@ -71,6 +71,8 @@ function itemsOf(tid, kind) {
   const m = S.content.get(tid) || {};
   return Object.keys(m).map((id) => Object.assign({}, m[id], { id: id })).filter((x) => !kind || x.kind === kind).sort(byAge);
 }
+/* список правок «Исправлено по учебнику» (что было в тетради → что стало): не конспект, на странице темы он свёрнут внизу */
+const isFixNote = (x) => !!x && x.kind === 'note' && /^исправлено по учебнику/i.test(str(x.title).trim());
 const itemOf = (tid, iid) => itemsOf(tid).find((x) => x.id === iid) || null;
 const photoIds = (it) => (it && Array.isArray(it.photos) ? it.photos.filter(goodId) : []);
 const photoUrl = (id) => (S.assets && S.assets.urlFor && S.assets.urlFor(id)) || S.urls[id] || '/_blob/' + id;
@@ -94,7 +96,7 @@ function stats(tid) {
   const of = (k) => all.filter((x) => x.kind === k);
   return {
     def: of('def').length, defLearned: of('def').filter((x) => x.learned === true).length,
-    note: of('note').length, video: of('video').length, breakdown: of('breakdown').length,
+    note: of('note').filter((x) => !isFixNote(x)).length, video: of('video').length, breakdown: of('breakdown').length,
     hw: of('hw').length, hwOpen: of('hw').filter((x) => x.done !== true).length,
     question: of('question').length, qLearned: of('question').filter((x) => x.learned === true).length
   };

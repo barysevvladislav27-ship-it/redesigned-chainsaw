@@ -16,6 +16,7 @@ seed = {
   'topics/t1': T('Химическая термодинамика', 'chem'),
   'content/t1': {'items': {
     'main': {'kind': 'note', 'title': 'Главное', 'text': MAIN, 'created': 1},
+    'fixed': {'kind': 'note', 'title': 'Исправлено по учебнику', 'text': '- Стр. 2: «ΔS в Дж/моль» → «Дж/K».\n- Стр. 3: опечатка бурундук → энтальпия.', 'created': 0},
     'd1': {'kind': 'def', 'term': 'Энтальпия', 'text': 'Функция состояния, равная сумме внутренней энергии и произведения давления на объём.', 'exact': True, 'learned': False,
            'rep': {'step': 0, 'last': D(-1), 'due': D(-1), 'miss': [[D(-5), 'r'], [D(-3), 'q'], [D(-1), 'r']], 'ok': 0}, 'created': 2},
     'd2': {'kind': 'def', 'term': 'Энтропия', 'text': 'Мера неупорядоченности системы.', 'learned': True, 'rep': {'step': 1, 'last': D(-20), 'due': D(5), 'miss': [[D(-20), 'r']], 'ok': 1}, 'created': 3},
@@ -151,22 +152,39 @@ try:
         # ---------- шпаргалка ----------
         goto('topic-x1', 1200)
         pg.locator('a.tg-link').click(); wait(900)
-        sh = pg.locator('.sheet')
+        sh = pg.locator('.crib')
         check('sheet: opens from the exam', 'ШПАРГАЛКА' in text().upper() and sh.count() == 1)
         check('sheet: formula lines', 'ΔG = ΔH − TΔS' in sh.inner_text() and 'ΔG° = −RT ln K' in sh.inner_text(), sh.inner_text())
         check('sheet: main points without formulas', 'Функции состояния зависят' in sh.inner_text())
         check('sheet: only verbatim definitions', 'Энтальпия' in sh.inner_text() and 'Энтропия' not in sh.inner_text())
         check('sheet: pages estimate', re.search(r'Примерно \d+ лист', text()) is not None)
         pg.locator('.pswitch', has_text='Формулы').locator('input').click(); wait()
-        check('sheet: formulas switch', 'ΔG = ΔH' not in pg.locator('.sheet').inner_text() and 'Функции состояния' in pg.locator('.sheet').inner_text())
+        check('sheet: formulas switch', 'ΔG = ΔH' not in pg.locator('.crib').inner_text() and 'Функции состояния' in pg.locator('.crib').inner_text())
         pg.locator('.pswitch', has_text='Формулы').locator('input').click(); wait()
         pg.locator('.pswitch', has_text='Светлый').locator('input').click(); wait()
-        check('sheet: dark paper for the phone', pg.locator('.sheet.dark').count() == 1)
+        check('sheet: dark paper for the phone', pg.locator('.crib.dark').count() == 1)
         pg.locator('.pswitch', has_text='Светлый').locator('input').click(); wait()
         pg.screenshot(path=str(root / 'check/tools-sheet.png'), full_page=True)
         pg.emulate_media(media='print'); wait(200)
-        check('sheet: print shows only the paper', pg.locator('.sheet').is_visible() and not pg.locator('.pswitch').first.is_visible() and not pg.locator('nav.nav').is_visible())
+        check('sheet: print shows only the paper', pg.locator('.crib').is_visible() and not pg.locator('.pswitch').first.is_visible() and not pg.locator('nav.nav').is_visible())
         pg.emulate_media(media='screen'); wait(200)
+
+        # ---------- свёрнутые правки по учебнику ----------
+        goto('topic-t1', 1200)
+        fl = pg.locator('.fixline')
+        check('fixes: one quiet line with count, list hidden', fl.count() == 1 and 'Исправлено по учебнику: 2' in fl.inner_text() and 'бурундук' not in text(), fl.all_inner_texts())
+        notes = pg.locator('#m-notes article.note').all_inner_texts()
+        check('fixes: not among the notes, line at the bottom', not any('Исправлено' in n for n in notes) and pg.evaluate("(() => { const a = [...document.querySelectorAll('#m-notes > *')]; return a.indexOf(document.querySelector('#m-notes .fixnote')) > a.indexOf([...document.querySelectorAll('#m-notes article.note')].pop()); })()"))
+        fl.click(); wait()
+        check('fixes: opens on tap', 'бурундук' in pg.locator('.fixbox').inner_text())
+        pg.get_by_role('button', name='Поиск').count()
+        goto('', 900)
+        pg.get_by_role('button', name='Поиск').click(); wait()
+        pg.locator('#search-q').fill('бурундук'); wait()
+        dlg = pg.locator('[role=dialog]').last
+        check('fixes: not found by search', 'Химическая термодинамика' not in dlg.inner_text(), dlg.inner_text()[:200])
+        check('dialogs keep the dark style', pg.evaluate("(() => { const d = [...document.querySelectorAll('[role=dialog]')].pop(); const c = getComputedStyle(d); return c.backgroundColor !== 'rgb(251, 246, 236)' && parseFloat(c.fontSize) >= 14; })()"))
+        pg.keyboard.press('Escape'); wait()
 
         # ---------- реакции ----------
         goto('section-chem', 1000)

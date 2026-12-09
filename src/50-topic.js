@@ -111,7 +111,7 @@ function topicGlass(t) {
 /* ---------- маршрут: светящаяся линия ---------- */
 function themeSteps(t) {
   const items = itemsOf(t.id);
-  const count = (kinds) => items.filter((x) => kinds.indexOf(x.kind) >= 0).length;
+  const count = (kinds) => items.filter((x) => kinds.indexOf(x.kind) >= 0 && !isFixNote(x)).length;
   return STEPS.map((st) => {
     const n = count(st.kinds);
     let sub = 'пока пусто';
@@ -511,8 +511,21 @@ function noteBody(n) {
   nodes.push.apply(nodes, textPart(text.slice(last)));
   return nodes;
 }
+/* «Исправлено по учебнику» — одна тихая строчка внизу конспекта, список открывается по нажатию */
+function fixNotes(t, list) {
+  return list.map((n) => {
+    const key = 'fix:' + n.id, open = !!S.ui.open[key], k = str(n.text).split('\n').filter((l) => /^\s*[-•]\s/.test(l)).length;
+    return h('div', { class: 'fixnote', 'data-k': 'n:' + n.id },
+      h('button', { class: 'linkbtn fixline', 'aria-expanded': String(open), onclick: () => { S.ui.open[key] = !open; render(); } },
+        str(n.title) + (k ? ': ' + k : ''), h('span', { class: 'fixchev', 'aria-hidden': 'true' }, open ? '▴' : '▾')),
+      open ? h('div', { class: 'fixbox' },
+        h('p', { class: 'sub' }, 'Что было в тетради и как исправлено (в тексте лекции уже исправлено).'),
+        h('div', { class: 'nbody' }, noteBody(n)),
+        h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'note', n.id) }, 'Изменить')) : null);
+  });
+}
 function topicNotes(t) {
-  const notes = itemsOf(t.id, 'note');
+  const all = itemsOf(t.id, 'note'), notes = all.filter((n) => !isFixNote(n)), fixes = all.filter(isFixNote);
   return h('div', { class: 'col tnotes', id: 'm-notes' },
     notes.map((n) => {
       const text = str(n.text), open = !!S.ui.open[n.id];
@@ -529,6 +542,7 @@ function topicNotes(t) {
           } }, open ? 'Свернуть' : 'Читать целиком') : null,
           h('button', { class: 'linkbtn', onclick: () => openItemForm(t.id, 'note', n.id) }, 'Изменить')));
     }),
+    fixNotes(t, fixes),
     h('button', { class: 'btn wide', onclick: () => openItemForm(t.id, 'note') }, '+ Конспект'));
 }
 

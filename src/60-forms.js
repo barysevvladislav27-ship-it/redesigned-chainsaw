@@ -383,6 +383,7 @@ function findAll(query) {
   topicList().forEach((t) => {
     if ((t.title + '\n' + t.about).toLowerCase().includes(q)) out.push({ t: t, main: t.title, kind: 'тема' });
     itemsOf(t.id).forEach((x) => {
+      if (isFixNote(x)) return;
       const all = [x.term, x.title, x.text, x.task, x.comment, x.unclear, x.answer, x.source].map(str).join('\n');
       if (all.toLowerCase().includes(q)) out.push({ t: t, main: str(x.term) || str(x.title) || str(x.text).slice(0, 90), kind: KIND_NAME[x.kind] });
     });

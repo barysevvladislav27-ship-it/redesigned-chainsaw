@@ -846,13 +846,13 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
 .wn{color:var(--tx2);text-align:right}
 .wklink .tk-ic{color:var(--hot2)}
 /* шпаргалка */
-.sheet{background:#FBF6EC;color:#1d140e;border-radius:8px;padding:16px;font-size:12.5px;line-height:1.42;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.sheet.dark{background:var(--s1);color:var(--tx);border:1px solid var(--ln);box-shadow:none}
-.sheet h4{margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:800 28px/.9 var(--disp);text-transform:uppercase}
-.sheet h4 small{font:500 11.5px var(--body);text-transform:none;opacity:.6;white-space:nowrap}
-.sheet h5{margin:10px 0 4px;font-size:12.5px;font-weight:700;color:#B4560A;border-bottom:1px solid currentColor;padding-bottom:1px;break-after:avoid}
-.sheet.dark h5{color:var(--acc)}
-.sheet .sub{color:inherit;opacity:.7}
+.crib{background:#FBF6EC;color:#1d140e;border-radius:8px;padding:16px;font-size:12.5px;line-height:1.42;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.crib.dark{background:var(--s1);color:var(--tx);border:1px solid var(--ln);box-shadow:none}
+.crib h4{margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:800 28px/.9 var(--disp);text-transform:uppercase}
+.crib h4 small{font:500 11.5px var(--body);text-transform:none;opacity:.6;white-space:nowrap}
+.crib h5{margin:10px 0 4px;font-size:12.5px;font-weight:700;color:#B4560A;border-bottom:1px solid currentColor;padding-bottom:1px;break-after:avoid}
+.crib.dark h5{color:var(--acc)}
+.crib .sub{color:inherit;opacity:.7}
 .sh-l{margin:0 0 3px}
 .sh-l p{margin:0}
 .sh-d p{margin:0 0 3px;font-style:italic}
@@ -862,9 +862,9 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
   html,body{background:#fff!important}
   body::before,body > :not(#app),.sheet-page .ncol-a,.sheet-page .ncol-t,.stick{display:none!important}
   .sheet-page,.sheet-page .wrap{padding:0!important;margin:0!important;max-width:none!important;display:block!important}
-  .sheet,.sheet.dark{background:#fff!important;color:#000!important;box-shadow:none;border:0;border-radius:0;padding:0;font-size:8.6pt;line-height:1.3}
-  .sheet h4{font-size:18pt}
-  .sheet h5,.sheet.dark h5{color:#000;font-size:8.6pt}
+  .crib,.crib.dark{background:#fff!important;color:#000!important;box-shadow:none;border:0;border-radius:0;padding:0;font-size:8.6pt;line-height:1.3}
+  .crib h4{font-size:18pt}
+  .crib h5,.crib.dark h5{color:#000;font-size:8.6pt}
   .sh-cols{columns:2;column-gap:6mm}
 }
 /* тренажёр реакций */
@@ -927,4 +927,9 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
 .rx-list .rrow:last-child{border-bottom:1px solid var(--ln)}
 .rx-list .rrow.cur b{color:var(--acc)}
 .rx-list .rrow b{white-space:normal}
+.fixnote{display:flex;flex-direction:column;gap:8px}
+.fixline{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:36px;font-size:13px;color:var(--tx2);text-decoration:none}
+.fixchev{font-size:11px}
+.fixbox{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;border:1px dashed var(--ln);font-size:13.5px;color:var(--tx2)}
+.fixbox .sub{margin:0;font-size:12.5px}
 </style>

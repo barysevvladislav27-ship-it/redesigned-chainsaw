@@ -243,7 +243,7 @@ function viewSheet(xid) {
     h('p', { class: 'sub' }, groups.length ? 'Примерно ' + plural(pages, 'лист', 'листа', 'листов') + ' А4 в две колонки.' : 'Ничего не выбрано.'),
     h('button', { class: 'btn', disabled: !groups.length, onclick: () => { document.body.classList.add('printing-sheet'); try { window.print(); } finally { setTimeout(() => document.body.classList.remove('printing-sheet'), 500); } } }, 'Сохранить PDF')));
   a.push(h('p', { class: 'sub' }, 'Берётся «Главное» и определения из всех тем ' + exOf(x) + '. Строки со знаком «=» идут в формулы. В окне печати выбери «Сохранить как PDF».'));
-  const paper = h('article', { class: 'sheet' + (o.light ? '' : ' dark') },
+  const paper = h('article', { class: 'crib' + (o.light ? '' : ' dark') },
     h('h4', null, h('span', null, x.title), h('small', null, (x.date ? longDate(x.date) + ', ' : '') + plural(pages, 'лист', 'листа', 'листов'))),
     groups.length ? h('div', { class: 'sh-cols' }, groups) : h('p', { class: 'sub' }, 'Включи хотя бы один пункт сверху.'));
   return h('div', { class: 'page npage tpage sheet-page' }, npCols(null, a, [paper]));
