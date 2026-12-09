@@ -94,14 +94,22 @@ function repGaps(it) {
   const s = it.learned === true ? repOf(it).step : 0;
   return [LADDER[Math.min(s, LADDER.length - 1)], LADDER[Math.min(s + 1, LADDER.length - 1)]];
 }
-/* r: 0 — не помню, 1 — с трудом, 2 — помню */
-function rateItem(tid, iid, r) {
+/* промахи для «Слабых мест»: miss — последние «не помню» [день, откуда: r — повтор, t — билет, q — квиз],
+   ok — сколько раз подряд после этого вспомнил («Помню»). Вспомнил 3 раза подряд — пункт уходит из слабых */
+function missLog(was, r, src, t) {
+  const miss = (Array.isArray(was.miss) ? was.miss : []).filter((m) => Array.isArray(m) && isoDay(m[0]));
+  let ok = Number.isInteger(was.ok) ? was.ok : 0;
+  if (r === 0) { miss.push([t, src === 't' || src === 'q' ? src : 'r']); ok = 0; } else if (r === 2) ok++;
+  return miss.length ? { miss: miss.slice(-8), ok: ok } : {};
+}
+/* r: 0 — не помню, 1 — с трудом, 2 — помню; src — откуда оценка (для «Слабых мест») */
+function rateItem(tid, iid, r, src) {
   const it = itemOf(tid, iid);
   if (!it) return Promise.resolve(false);
   const t = today(), was = obj(it.rep);
   /* first — день, когда карточку начал учить: по нему считается дневной лимит новых */
   const first = isoDay(was.first) ? was.first : it.learned !== true && !repOf(it).last ? t : '';
-  const keep = first ? { first: first } : {};
+  const keep = Object.assign(first ? { first: first } : {}, missLog(was, r, src, t));
   if (r === 0) return patchItem(tid, iid, { learned: false, rep: Object.assign({ step: 0, last: t, due: t }, keep) });
   const s = it.learned === true ? repOf(it).step : 0, gap = repGaps(it)[r - 1];
   return patchItem(tid, iid, { learned: true, rep: Object.assign({ step: r === 2 ? s + 1 : s, last: t, due: addDays(t, gap) }, keep) });
@@ -409,7 +417,7 @@ function viewTicket(arg) {
       const m = st.marks[i];
       if (m < 2) miss++;
       if (st.items[i].kind === 'task') await patchItem(st.items[i].tid, st.items[i].id, { solved: m === 2 });
-      else await rateItem(st.items[i].tid, st.items[i].id, m === 2 ? 2 : m === 1 ? 1 : 0);
+      else await rateItem(st.items[i].tid, st.items[i].id, m === 2 ? 2 : m === 1 ? 1 : 0, 't');
     }
     Object.keys(S.ui.open).forEach((k) => { if (k.indexOf('tk:') === 0) delete S.ui.open[k]; });
     set({ step: 'pick', items: [], marks: {}, last: { g: g, miss: miss } });
@@ -456,9 +464,9 @@ function qModesFor(t) {
 function quizResult(tid, iid, right) {
   const it = itemOf(tid, iid);
   if (!it) return;
-  if (!right) { rateItem(tid, iid, 0); return; }
+  if (!right) { rateItem(tid, iid, 0, 'q'); return; }
   const st = repState(it, nearExams().get(tid));
-  if (st !== 'ok') rateItem(tid, iid, 1);
+  if (st !== 'ok') rateItem(tid, iid, 1, 'q');
 }
 function topicCheck(t) {
   const modes = qModesFor(t);

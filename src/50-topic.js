@@ -173,7 +173,7 @@ function quizBox(key, pool, empty) {
   const mark = (r) => {
     st.reveal = false; st.current = null;
     st.skip = st.skip.filter((id) => id !== cur.id);
-    rateItem(cur.tid, cur.id, r);
+    rateItem(cur.tid, cur.id, r, 'q');
     if (r === 0) st.skip.push(cur.id);
     render();
   };
@@ -693,7 +693,7 @@ function examProblemsBlock(x, probs) {
 /* страница экзамена/коллоквиума: витрина со звездой, дата, что уже есть, темы, вопросы, задачи, проверка */
 function viewExamPage(x) {
   const probs = examProblems(x), nP = probs.reduce((n, g) => n + g.ps.length, 0);
-  const qs = examQs(x), c = examStats(x), f = S.ui.examFilter, tab = S.ui.examTab === 'c' ? 'c' : S.ui.examTab === 'p' && nP ? 'p' : 'q';
+  const qs = examQs(x), c = examStats(x), f = S.ui.examFilter, tab = S.ui.examTab === 'c' ? 'c' : S.ui.examTab === 'n' ? 'n' : S.ui.examTab === 'p' && nP ? 'p' : 'q';
   const ts = examTopicStats(x);
   const d = daysTo(x.date), n45 = qs.filter((q) => q.lvl === '45').length;
   const until = !x.date ? 'дата не указана' : d < 0 ? 'дата прошла' : d === 0 ? 'сегодня' : d === 1 ? 'завтра' : 'через ' + plural(d, 'день', 'дня', 'дней');
@@ -710,9 +710,11 @@ function viewExamPage(x) {
     d !== null && d >= 0 && d <= 3 && c.q ? h('p', { class: 'tg-about' }, 'До ' + exOf(x) + ' меньше 3 дней: все его вопросы снова в повторе.') : null,
     c.q ? h('div', { class: 'tg-acts' },
       h('a', { class: 'btn line', href: '#ticket-' + x.id }, 'Пробный билет'),
-      h('button', { class: 'btn', onclick: () => { S.ui.examTab = 'c'; render(); scrollToId('ex-check'); } }, 'Учить вопросы')) : null);
+      h('button', { class: 'btn', onclick: () => { S.ui.examTab = 'c'; render(); scrollToId('ex-check'); } }, 'Учить вопросы')) : null,
+    c.q ? h('a', { class: 'tg-link', href: '#sheet-' + x.id }, 'Шпаргалка на лист', art(GO_CHEV)) : null);
   let body;
   if (tab === 'p') body = examProblemsBlock(x, probs);
+  else if (tab === 'n') body = planBlock(x);
   else if (tab === 'c') {
     const pool = qs.map((q) => {
       const qt = qTopics(q);
@@ -728,6 +730,7 @@ function viewExamPage(x) {
         h('span', { class: 'tk-ic', 'aria-hidden': 'true' }, '№'),
         h('span', { class: 'grow' }, h('b', null, 'Пробный билет'), h('small', null, '5 вопросов' + (nP ? ' и задача' : '') + ' на время, потом сам оцениваешь ответы')),
         h('span', { class: 'rep-go', 'aria-hidden': 'true' }, '→')) : null,
+      examWeakLink(x),
       quizBox('x:' + x.id, pool, emptyBox('Вопросов пока нет', 'Добавь вопросы списком на вкладке «Вопросы».')));
   } else {
     const coverF = f === 'full' || f === 'part' || f === 'none';
@@ -762,7 +765,7 @@ function viewExamPage(x) {
       h('div', { class: 'tcol-a' },
         h('div', { class: 'ttop' },
           h('button', { class: 'round', 'aria-label': 'Назад к карте', onclick: () => go('map') }, art(ICON.back)),
-          segmented([['q', 'Вопросы']].concat(nP ? [['p', 'Задачи']] : [], [['c', 'Проверка']]), tab, (v) => { S.ui.examTab = v; render(); }, 'Что показать', nP ? 'seg3' : ''),
+          segmented([['q', 'Вопросы']].concat(nP ? [['p', 'Задачи']] : [], [['n', 'План'], ['c', 'Проверка']]), tab, (v) => { S.ui.examTab = v; render(); }, 'Что показать', nP ? 'seg3 seg4' : 'seg3'),
           h('button', { class: 'btn line small tomap', 'aria-label': 'На карте', onclick: () => { MapView.focusTopic(x.id); go('map'); } }, h('span', { class: 'tm-t' }, 'На карте'), h('span', { class: 'tm-i' }, art(ICON.map)))),
         topicStage(x),
         glass),

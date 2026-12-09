@@ -475,7 +475,8 @@ function listen(name) {
 /* ---------- переходы между экранами ---------- */
 function parseHash(raw) {
   let m;
-  if (raw === 'map' || raw === 'exam' || raw === 'repeat' || raw === 'ticket') return { view: raw, arg: '' };
+  if (raw === 'map' || raw === 'exam' || raw === 'repeat' || raw === 'ticket' || raw === 'weak' || raw === 'reactions') return { view: raw, arg: '' };
+  if ((m = /^sheet-([A-Za-z0-9]{1,60})$/.exec(raw))) return { view: 'sheet', arg: m[1] };
   if ((m = /^ticket-([A-Za-z0-9]{1,60})$/.exec(raw))) return { view: 'ticket', arg: m[1] };
   if ((m = /^section-(chem|math|phys)$/.exec(raw))) return { view: 'section', arg: m[1] };
   if ((m = /^topic-([A-Za-z0-9]{1,60})$/.exec(raw))) return { view: 'topic', arg: m[1] };
@@ -551,6 +552,9 @@ function render() {
     : r.view === 'topic' ? viewTopic(r.arg)
     : r.view === 'repeat' ? viewRepeat()
     : r.view === 'ticket' ? viewTicket(r.arg)
+    : r.view === 'weak' ? viewWeak()
+    : r.view === 'sheet' ? viewSheet(r.arg)
+    : r.view === 'reactions' ? viewReactions()
     : viewHome();
   app.replaceChildren(node);
   fitWords(app);

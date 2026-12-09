@@ -186,7 +186,8 @@ function homeExCard(x) {
       c.q ? npBar([[c.learned, 'k'], [c.q - c.learned, '']]) : null,
       h('span', { class: 'hx-facts' },
         c.q ? h('span', null, 'Выучено ', h('b', null, c.learned + ' из ' + c.q)) : h('span', null, 'Вопросы ещё не добавлены'),
-        c.q ? h('span', null, c.none ? 'нет конспекта: ' + c.none : c.part ? 'частично: ' + c.part : 'конспект есть ко всем') : null)));
+        c.q ? h('span', null, c.none ? 'нет конспекта: ' + c.none : c.part ? 'частично: ' + c.part : 'конспект есть ко всем') : null),
+      planLine(x) ? h('span', { class: 'hx-plan' }, planLine(x)) : null));
 }
 function homeExams() {
   const xs = examsByDate().filter((x) => examQs(x).length || x.date);
@@ -235,7 +236,7 @@ function viewHome() {
   }
   const b = [];
   if (ready()) {
-    a.push(homeExams(), homeRepeat(), homeTicket());
+    a.push(homeExams(), homeRepeat(), homeWeak(), homeTicket());
     b.push(h('section', { class: 'rdlist' }, h('h2', { class: 'ptitle sm' }, 'Готовность'), SEC_IDS.map(readiness)));
   }
   const last = S.topics.get(lsGet('last') || '');
@@ -310,7 +311,7 @@ function viewSection(sec) {
   };
   fill();
   const top = npTop('home', 'Назад на главную',
-    segmented([['t', 'Темы'], ['x', 'Экзамен']], 't', (v) => { if (v !== 'x') return; const ex = examsByDate(sec)[0]; if (ex) go('topic-' + ex.id); else { S.ui.exam.sec = sec; go('exam'); } }, 'Что показать'),
+    segmented([['t', 'Темы'], ['x', 'Экзамен']].concat(sec === 'chem' ? [['r', 'Реакции']] : []), 't', (v) => { if (v === 'r') { go('reactions'); return; } if (v !== 'x') return; const ex = examsByDate(sec)[0]; if (ex) go('topic-' + ex.id); else { S.ui.exam.sec = sec; go('exam'); } }, 'Что показать', sec === 'chem' ? 'seg4' : ''),
     h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(sec); go('map'); } }, 'На карте'));
   const sems = Array.from(new Set(topics.map((t) => t.sem || 1))).sort();
   const stage = npStage({ sec: sec, title: SEC[sec].name, back: 'home', kind: sec === 'chem' ? 'star' : 'spiral',
