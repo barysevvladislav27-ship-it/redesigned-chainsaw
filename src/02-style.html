@@ -873,6 +873,12 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
 .sg-read{margin:0;font-size:15px;line-height:1.5}
 .sg-nav{margin-top:4px}
 .sg-nav .chip{font-size:13px;text-decoration:none}
+.sg-card-shut{flex-direction:row;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--tx);cursor:pointer}
+.sg-card-shut b{display:block;font-size:15.5px;font-weight:600}
+.sg-card-shut small{display:block;margin-top:2px;font-size:13px;color:var(--tx2)}
+.sg-chev{flex:none;font-size:26px;line-height:1;color:var(--acc)}
+.sg-fold{min-height:32px}
+@media (max-width:999px){.sg-nav{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;scrollbar-width:none}.sg-nav::-webkit-scrollbar{display:none}.sg-nav .chip{flex:none;white-space:nowrap}}
 .sg-list{display:flex;flex-direction:column}
 .npage .sg-grp{margin:22px 0 4px;font:700 30px/.95 var(--disp);color:var(--bone);scroll-margin-top:80px}
 .npage .sg-grp:first-child{margin-top:4px}

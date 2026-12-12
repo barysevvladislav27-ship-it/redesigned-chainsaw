@@ -79,6 +79,18 @@ try:
             else:
                 pg.screenshot(path=str(root / 'check/signs-1280.png'), full_page=False)
 
+            # поиск наверху: выше карточки примеров и выше списка
+            ys = pg.evaluate("['.sg-page .nsearch', '.sg-card', '.sg-list'].map((q) => document.querySelector(q).getBoundingClientRect().top)")
+            check('поиск выше карточки (на телефоне и выше списка)' + sfx, ys[0] < ys[1] and (w > 999 or ys[1] < ys[2]), ys)
+            if w == 390:
+                check('на телефоне поиск на первом экране' + sfx, ys[0] < 500, ys)
+                check('на телефоне карточка примеров свёрнута' + sfx, pg.locator('.sg-card-shut').count() == 1 and pg.locator('.sg-read').count() == 0)
+                check('на телефоне список начинается на первом экране' + sfx, ys[2] < 860, ys)
+                pg.locator('.sg-card-shut').click(); wait(300)
+                check('карточка раскрывается' + sfx, pg.locator('.sg-read').count() == 1)
+            else:
+                check('на компьютере карточка открыта сразу' + sfx, pg.locator('.sg-read').count() == 1)
+
             # «Как прочитать вслух»: листается
             r0 = pg.locator('.sg-read').inner_text()
             pg.locator('.sg-card .btn', has_text='Следующий').click(); wait(300)
@@ -96,9 +108,15 @@ try:
             inp.fill('предел'); wait(300)
             heads = pg.locator('.sg-row .sg-s').all_inner_texts()
             check('поиск по слову «предел»' + sfx, 'lim' in heads, heads)
+            check('группы прячутся при поиске' + sfx, not pg.locator('.sg-nav').is_visible())
+            inp.fill('вектор'); wait(300)
+            heads = pg.locator('.sg-row .sg-s').all_inner_texts()
+            check('«вектор»: сначала то, где слово в названии' + sfx, heads[:2] == ['ā, ĀB̄', '|ā|'] and heads.index('↔') > heads.index('ā × b̄'), heads)
+            check('найдено: N' + sfx, pg.locator('.sg-grp').first.inner_text().startswith('Найдено: '))
             inp.fill('ъъъ'); wait(300)
             check('ничего не найдено — подсказка' + sfx, pg.locator('.sg-list .sub').count() == 1 and pg.locator('.sg-row').count() == 0)
             inp.fill(''); wait(300)
+            check('без поиска снова 9 групп' + sfx, pg.locator('.sg-grp').count() == 9 and pg.locator('.sg-nav').is_visible())
 
             # строка раскрывается: пример и темы
             row = pg.locator('.sg-row').filter(has=pg.locator('.sg-s', has_text='∀')).first

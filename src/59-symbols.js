@@ -224,44 +224,65 @@ function signRow(sg) {
       ts.length ? h('div', { class: 'chips' }, h('span', { class: 'sub' }, 'Встречается в темах:'), ts.slice(0, 10).map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title)))
         : h('p', { class: 'sub' }, 'В твоих темах пока не встречается.')) : null);
 }
+/* насколько значок подходит к поиску: 4 — сам значок, 3 — в названии, 2 — в названии группы, 1 — в описании или примере */
+function signScore(sg, raw) {
+  const q = raw.trim().toLowerCase();
+  if (!q) return 1;
+  if (sg.s.toLowerCase().indexOf(q) >= 0 || signHas(sg, raw.trim()) && q.length < 4) return 4;
+  if (sg.n.toLowerCase().indexOf(q) >= 0) return 3;
+  const g = SIGN_GROUPS.find((x) => x[0] === sg.g);
+  if (g && g[1].toLowerCase().indexOf(q) >= 0) return 2;
+  return (sg.d + ' ' + (sg.ex || '')).toLowerCase().indexOf(q) >= 0 ? 1 : 0;
+}
 function viewSymbols() {
   document.body.dataset.sec = 'math';
-  const ui = S.ui.signs || (S.ui.signs = { q: '', ex: 0 });
+  const ui = S.ui.signs || (S.ui.signs = { q: '', ex: 0, card: null });
+  const wide = window.matchMedia && window.matchMedia('(min-width:1000px)').matches;
+  const cardOpen = ui.card === null || ui.card === undefined ? wide : ui.card;
   const top = npTop('home', 'Назад на главную',
     segmented([['t', 'Темы'], ['x', 'Экзамен'], ['s', 'Символы']], 's', (v) => {
       if (v === 't') go('section-math');
       else if (v === 'x') { const ex = examsByDate('math')[0]; if (ex) go('topic-' + ex.id); else { S.ui.exam.sec = 'math'; go('exam'); } }
     }, 'Что показать', 'seg4'));
   const list = h('div', { class: 'sg-list' });
+  const nav = h('nav', { class: 'chips sg-nav', 'aria-label': 'Группы значков' }, SIGN_GROUPS.map((g) => h('a', { class: 'chip', href: '#symbols', onclick: (e) => { e.preventDefault(); const el = document.getElementById('sg-' + g[0]); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, g[1])));
   const fill = () => {
-    const q = ui.q.trim().toLowerCase();
-    const found = SIGNS.filter((sg) => !q || (sg.s + ' ' + sg.n + ' ' + sg.d + ' ' + (sg.ex || '')).toLowerCase().indexOf(q) >= 0 || signHas(sg, ui.q.trim()));
+    const q = ui.q.trim();
     const kids = [];
-    SIGN_GROUPS.forEach((g) => {
-      const rows = found.filter((sg) => sg.g === g[0]);
-      if (!rows.length) return;
-      kids.push(h('h2', { class: 'xgrp sg-grp', id: 'sg-' + g[0] }, g[1]));
-      rows.forEach((sg) => kids.push(signRow(sg)));
-    });
+    nav.hidden = !!q;
+    if (q) {
+      const found = SIGNS.map((sg, i) => ({ sg: sg, i: i, sc: signScore(sg, q) })).filter((x) => x.sc > 0).sort((x, y) => y.sc - x.sc || x.i - y.i);
+      if (found.length) {
+        kids.push(h('h2', { class: 'xgrp sg-grp' }, 'Найдено: ' + found.length));
+        found.forEach((x) => kids.push(signRow(x.sg)));
+      }
+    } else {
+      SIGN_GROUPS.forEach((g) => {
+        kids.push(h('h2', { class: 'xgrp sg-grp', id: 'sg-' + g[0] }, g[1]));
+        SIGNS.filter((sg) => sg.g === g[0]).forEach((sg) => kids.push(signRow(sg)));
+      });
+    }
     if (!kids.length) kids.push(h('p', { class: 'sub' }, 'Такого значка в словаре нет. Попробуй вставить сам значок или слово, например «предел».'));
     list.replaceChildren.apply(list, kids);
   };
   fill();
   const ex = SIGN_READ[ui.ex % SIGN_READ.length], exT = S.topics.get(ex.t);
-  const card = h('div', { class: 'tglass sg-card' },
-    h('div', { class: 'rx-top' }, h('span', { class: 'sub' }, 'Как прочитать вслух'), h('span', { class: 'sub' }, (ui.ex % SIGN_READ.length + 1) + ' из ' + SIGN_READ.length)),
+  const card = cardOpen ? h('div', { class: 'tglass sg-card' },
+    h('div', { class: 'rx-top' }, h('span', { class: 'sub' }, 'Как прочитать вслух'),
+      wide ? h('span', { class: 'sub' }, (ui.ex % SIGN_READ.length + 1) + ' из ' + SIGN_READ.length)
+        : h('button', { class: 'linkbtn sg-fold', 'aria-expanded': 'true', onclick: () => { ui.card = false; render(); } }, 'Свернуть')),
     defTextNode(ex.s, false),
     h('p', { class: 'sg-read' }, ex.r),
     exT ? h('a', { class: 'linkbtn', href: '#topic-' + ex.t }, 'Тема: ' + exT.title) : null,
     h('div', { class: 'tg-acts' },
       h('button', { class: 'btn line', onclick: () => { ui.ex = (ui.ex + SIGN_READ.length - 1) % SIGN_READ.length; render(); } }, 'Назад'),
-      h('button', { class: 'btn', onclick: () => { ui.ex = (ui.ex + 1) % SIGN_READ.length; render(); } }, 'Следующий')));
+      h('button', { class: 'btn', onclick: () => { ui.ex = (ui.ex + 1) % SIGN_READ.length; render(); } }, 'Следующий')))
+    : h('button', { class: 'tglass sg-card sg-card-shut', 'aria-expanded': 'false', onclick: () => { ui.card = true; render(); } },
+      h('span', { class: 'grow' }, h('b', null, 'Как прочитать вслух'), h('small', null, 'Определения значками и словами: ' + SIGN_READ.length + ' примеров')),
+      h('span', { class: 'sg-chev', 'aria-hidden': 'true' }, '›'));
   const a = [top, h('h1', { class: 'ptitle' }, 'Символы'),
-    h('p', { class: 'lead' }, 'Все значки из определений и лекций по математике: как читать и что значат. Нажми на строку — будет пример и темы, где значок встречается.'),
-    card,
-    h('nav', { class: 'chips sg-nav', 'aria-label': 'Группы значков' }, SIGN_GROUPS.map((g) => h('a', { class: 'chip', href: '#symbols', onclick: (e) => { e.preventDefault(); const el = document.getElementById('sg-' + g[0]); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, g[1])))];
-  const b = [
+    h('p', { class: 'lead' }, 'Значки из определений и лекций по математике: как читать и что значат. Нажми на строку — будет пример и темы.'),
     h('label', { class: 'nsearch' }, art(ICON.search), h('input', { type: 'search', placeholder: 'Найти значок или слово', 'aria-label': 'Найти значок', value: ui.q, oninput: (e) => { ui.q = e.target.value; fill(); } })),
-    list];
-  return h('div', { class: 'page npage tpage sg-page' }, npCols(null, a, b));
+    nav, card];
+  return h('div', { class: 'page npage tpage sg-page' }, npCols(null, a, [list]));
 }
