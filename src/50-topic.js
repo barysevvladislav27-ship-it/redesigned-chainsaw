@@ -254,7 +254,8 @@ function topicDefs(t) {
           !text ? h('p', { class: 'def-text none' }, teacher ? 'Ещё не записано. Нажми «Изменить» и впиши слова преподавателя.' : 'Ещё не записано. Нажми «Изменить» и впиши определение.')
             : hidden ? h('div', { class: 'bars', role: 'img', 'aria-label': 'Определение скрыто' }, h('i'), h('i'))
             : [words ? defTextNode(words, true) : null,
-               sym ? h('div', { class: 'def-sym' }, h('span', null, teacher ? 'Символами:' : 'Формулой:'), defTextNode(sym, true)) : null],
+               sym ? h('div', { class: 'def-sym' }, h('span', null, teacher ? 'Символами:' : 'Формулой:'), defTextNode(sym, true)) : null,
+               t.section === 'math' ? signLegend(d.id, words + '\n' + sym) : null],
           str(d.source) ? h('span', { class: 'meta' }, 'Откуда: ' + str(d.source)) : null,
           hidden ? null : thumbs(photoIds(d)),
           h('div', { class: 'row' },

@@ -311,7 +311,7 @@ function viewSection(sec) {
   };
   fill();
   const top = npTop('home', 'Назад на главную',
-    segmented([['t', 'Темы'], ['x', 'Экзамен']].concat(sec === 'chem' ? [['r', 'Реакции']] : []), 't', (v) => { if (v === 'r') { go('reactions'); return; } if (v !== 'x') return; const ex = examsByDate(sec)[0]; if (ex) go('topic-' + ex.id); else { S.ui.exam.sec = sec; go('exam'); } }, 'Что показать', sec === 'chem' ? 'seg4' : ''),
+    segmented([['t', 'Темы'], ['x', 'Экзамен']].concat(sec === 'chem' ? [['r', 'Реакции']] : sec === 'math' ? [['s', 'Символы']] : []), 't', (v) => { if (v === 'r') { go('reactions'); return; } if (v === 's') { go('symbols'); return; } if (v !== 'x') return; const ex = examsByDate(sec)[0]; if (ex) go('topic-' + ex.id); else { S.ui.exam.sec = sec; go('exam'); } }, 'Что показать', sec === 'chem' || sec === 'math' ? 'seg4' : ''),
     h('button', { class: 'btn line small', onclick: () => { MapView.focusZone(sec); go('map'); } }, 'На карте'));
   const sems = Array.from(new Set(topics.map((t) => t.sem || 1))).sort();
   const stage = npStage({ sec: sec, title: SEC[sec].name, back: 'home', kind: sec === 'chem' ? 'star' : 'spiral',
