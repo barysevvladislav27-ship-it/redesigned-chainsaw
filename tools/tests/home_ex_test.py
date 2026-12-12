@@ -3,7 +3,11 @@ from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
 q = lambda n: {'kind': 'question', 'n': n, 'text': 'Вопрос %d' % n, 'topics': [], 'cover': 'full', 'answer': 'ответ', 'created': 1796000000000 + n}
 seed = {}
-for i, (id_, sec, et, date, title) in enumerate([('xchem', 'chem', '', '2027-01-21', 'Экзамен по химии'), ('xmech', 'phys', 'colloq', '2026-12-10', 'Коллоквиум «Механика»'), ('xzach', 'math', 'zachet', '', 'Зачёт по математике')]):
+# даты всегда впереди и зимние: ближайшее 20 декабря и 21 января после него
+import datetime
+_t = datetime.date.today(); _y = _t.year if datetime.date(_t.year, 12, 20) > _t else _t.year + 1
+COLLOQ, EXAM = '%d-12-20' % _y, '%d-01-21' % (_y + 1)
+for i, (id_, sec, et, date, title) in enumerate([('xchem', 'chem', '', EXAM, 'Экзамен по химии'), ('xmech', 'phys', 'colloq', COLLOQ, 'Коллоквиум «Механика»'), ('xzach', 'math', 'zachet', '', 'Зачёт по математике')]):
     seed['topics/' + id_] = {'kind': 'exam', 'etype': et, 'date': date, 'section': sec, 'sem': 1, 'title': title, 'about': '', 'slot': 0, 'links': {}, 'steps': {}, 'created': 1796000000000 + i}
     seed['content/' + id_] = {'items': {'q1': q(1), 'q2': q(2)}}
 port = 8769
