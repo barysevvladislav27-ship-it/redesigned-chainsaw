@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-toEyoMCARCvWlh4isX1SHR6XbJJDs4ojmUPxOqOHKPY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://obtbqlkbywtkkcdnjbvh.supabase.co; font-src 'self'; connect-src 'self' https://obtbqlkbywtkkcdnjbvh.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jX+SODZlC/W2enTM50Eeeo1Jca3iGWpf1ldghpL5pZA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://obtbqlkbywtkkcdnjbvh.supabase.co; font-src 'self'; connect-src 'self' https://obtbqlkbywtkkcdnjbvh.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FF8A0A">
@@ -665,7 +665,11 @@ body:not(.on-wave)::before{content:'';position:fixed;left:50%;top:-260px;width:m
 .exam-page .extext b{color:var(--tx2);font-weight:600}
 .exam-page .extext b.star{color:var(--acc)}
 .exam-page .exq.ok .extext{color:var(--tx2)}
-.exq-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px}
+.exq-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:13px}
+.exq-tops{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;flex:1;min-width:0;min-height:40px}
+.exq-tops .chip{max-width:100%;min-width:0}
+.exq-tops .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exq-meta .ans{flex:none;justify-content:flex-end}
 .ctag{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2)}
 .ctag::before{content:"";width:7px;height:7px;border-radius:50%}
 .ctag.part{color:#F2B84B}
@@ -679,7 +683,7 @@ body:not(.on-wave)::before{content:'';position:fixed;left:50%;top:-260px;width:m
 .ttop .seg::-webkit-scrollbar{display:none}
 .ttop .seg button{flex:1 1 auto;white-space:nowrap}
 @media (max-width:380px){.ttop{gap:6px}.ttop .seg button{padding:0 10px}.ttop .btn.small{padding:0 11px}}
-@media (max-width:340px){.ttop .seg button{padding:0 8px;font-size:13px}.ttop .btn.small{padding:0 9px;font-size:13px}}
+@media (max-width:340px){.ttop .seg button{padding:0 7px;font-size:12.5px}.ttop .btn.small{padding:0 9px;font-size:13px}}
 .page:not(.tpage) .defs{border:1px solid var(--ln);border-radius:22px;box-shadow:none}
 
 .ptitle{margin:0;max-width:100%;font:800 76px/.84 var(--disp);text-transform:uppercase;letter-spacing:0;color:var(--bone);overflow-wrap:break-word;hyphens:manual}
@@ -1003,6 +1007,9 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
 .pg-head b{flex:1;font-size:15px;font-weight:600;min-width:0}
 .pg-head small{color:var(--tx2);font-size:13px;white-space:nowrap}
 .pgroup .pq{padding:8px 0 8px 17px;font-size:14px;line-height:1.35}
+.pg-head[href]{color:inherit;text-decoration:none;min-height:40px}
+.pgroup .pq.one{width:100%;min-height:44px;background:none;border:0;border-top:1px solid var(--ln);font:inherit;font-size:14px;line-height:1.35;text-align:left}
+.pq.one[aria-expanded=false] .grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .pg-more{padding-left:17px;color:var(--tx2);font-size:13px}
 .pchips{display:flex;flex-wrap:wrap;gap:6px}
 .pchip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 12px;border-radius:999px;background:var(--s1);border:1px solid var(--ln);color:var(--tx);font-size:13px;text-decoration:none}
@@ -1278,6 +1285,10 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
   .tcol-b{grid-row:1 / span 2}
   .tcol-c{grid-column:3;grid-row:1 / span 2;padding-top:6px}
 }
+@media (max-width:460px){.ttop .seg:not(.seg5):has(button:nth-child(5)) button{padding:0 calc((100vw - 322px) / 10);font-size:13px}}
+@media (max-width:360px){.ttop .seg:not(.seg5):has(button:nth-child(5)) button{padding:0 max(2px,calc((100vw - 310px) / 10));font-size:12px}}
+@media (max-width:350px){.ttop .seg:not(.seg5):has(button:nth-child(5)) button{font-size:11.5px}
+  .hx .hx-kick{font-size:12px;gap:6px}.hx .tg-chip.ssn{font-size:11px;padding:3px 7px 3px 6px}.hx .hx-name.long{font-size:28px}}
 </style>
 <style>
 #map{position:fixed;inset:0;z-index:2;overflow:hidden;color:var(--cream)}
@@ -1336,7 +1347,10 @@ body.panning .exnode{animation-play-state:paused}
 .chlabel{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.15em;max-width:11em;color:var(--c);font-family:var(--head);font-size:calc(var(--lab) * 1.25);line-height:1.15;text-align:center;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 .5em var(--c);pointer-events:none;opacity:.6;white-space:nowrap}
 .chlabel small{display:none;font-family:var(--body);font-size:.62em;font-weight:600;letter-spacing:.02em;text-transform:none;white-space:normal;opacity:.9;text-shadow:none}
 .world.labels .chlabel small{display:block}
-.world.far .chlabel{font-size:calc(var(--lab) * .8);white-space:normal;max-width:8em;line-height:1}
+.chlabel b{font-weight:inherit}
+.world.far .chlabel{z-index:1;opacity:1;color:color-mix(in srgb,var(--c) 45%,#fff);font-family:var(--disp);font-weight:800;letter-spacing:.02em;font-size:var(--lab);white-space:normal;max-width:8em;line-height:1;text-shadow:0 0 .12em #0B0502,0 0 .3em #0B0502,0 0 .5em #0B0502}
+.world.far .chlabel b{font-size:1.35em}
+.world.far .chw{display:none}
 .info{position:absolute;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:460px;max-height:40%;overflow:auto;margin:0 auto;padding:14px 52px 16px 18px;border-radius:10px 26px 12px 28px;background:var(--ink);border:2px solid var(--yellow);display:flex;flex-direction:column;gap:6px}
 .info em{font-style:normal;font-size:12px;font-weight:600;color:var(--yellow)}
 .info h2{font:400 17px/1.35 var(--head)}
@@ -1378,7 +1392,8 @@ body.panning .exnode::before{animation-play-state:paused}
 #semname b{font-size:13.5px;white-space:nowrap}
 #semname small{font-size:11px;color:var(--yellow);font-weight:600}
 .eye-wrap{top:calc(60px + env(safe-area-inset-top,0px))}
-.place{top:calc(188px + env(safe-area-inset-top,0px))}
+.place{top:calc(188px + env(safe-area-inset-top,0px));left:70px;right:70px}
+@media (max-width:360px){.place{left:58px;right:62px}.place span{padding:6px 7px;font-size:10.5px}.world.far .chlabel{font-size:calc(var(--lab) * .75)}}
 .portal{position:absolute;width:calc(var(--dot) * 2.2);height:calc(var(--dot) * 2.2);margin:calc(var(--dot) * -1.1) 0 0 calc(var(--dot) * -1.1);padding:0;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle,#FFFFFF 0,rgba(255,236,190,.95) 9%,rgba(255,190,110,.35) 26%,rgba(0,0,0,0) 52%),conic-gradient(from 0deg,rgba(255,200,120,0),rgba(255,200,120,.65),rgba(255,200,120,0) 22%,rgba(200,170,255,.55) 40%,rgba(200,170,255,0) 55%,rgba(255,200,120,.6) 72%,rgba(255,200,120,0) 90%);-webkit-mask:radial-gradient(circle,#000 38%,rgba(0,0,0,.6) 55%,transparent 70%);mask:radial-gradient(circle,#000 38%,rgba(0,0,0,.6) 55%,transparent 70%);animation:galaxy 14s linear infinite;z-index:1}
 @keyframes galaxy{to{transform:rotate(360deg)}}
 body.panning .portal{animation-play-state:paused}
@@ -2544,7 +2559,7 @@ function homeExCard(x) {
   return h('a', { class: 'hx ssn-' + season, href: '#topic-' + x.id, style: '--c:' + color },
     beadArt(320, 250, color, shares, 'star', season, x.id),
     h('span', { class: 'hx-ttl' },
-      h('span', { class: 'hx-kick' }, h('span', null, h('span', { class: 'exbadge' }, exWord(x)), ', ' + SEC[x.section].name.toLowerCase()), seasonChip(x)),
+      h('span', { class: 'hx-kick' }, h('span', null, h('span', { class: 'exbadge' }, exWord(x)), ', ' + (x.section === 'graph' ? SEC_SHORT.graph : SEC[x.section].name).toLowerCase()), seasonChip(x)),
       h('span', { class: 'hx-name' + size }, name)),
     h('span', { class: 'hx-glass' },
       h('span', { class: 'hx-row' },
@@ -3074,9 +3089,9 @@ const MapView = (function () {
         const ps = c.topics.map((t) => pos.get(t.id)).filter(Boolean);
         if (!ps.length) return;
         const p = { x: ps.reduce((a, q) => a + q.x, 0) / ps.length, y: ps.reduce((a, q) => a + q.y, 0) / ps.length - (ps.length < 3 ? 90 : 0) };
-        const m = /^(Глава\s+[IVXL]+)\.?\s*(.*)$/i.exec(c.ch);
+        const m = /^(Глава\s+)([IVXL]+)\.?\s*(.*)$/i.exec(c.ch);
         nodes.appendChild(h('span', { class: 'chlabel', 'aria-hidden': 'true', style: 'left:' + Math.round(p.x) + 'px;top:' + Math.round(p.y) + 'px;--c:' + SEC[sec].color },
-          m ? m[1] : c.ch, m && m[2] ? h('small', null, m[2]) : null));
+          m ? h('b', null, h('span', { class: 'chw' }, m[1]), m[2]) : c.ch, m && m[3] ? h('small', null, m[3]) : null));
       });
     });
     exams = semExams().map((x) => ({ x: x, p: pos.get(x.id) }));
@@ -3557,7 +3572,7 @@ const MapView = (function () {
       : here ? 'Ты здесь: ' + SEC[here].name
       : near ? 'Между разделами'
       : moving ? 'Режим передвижения'
-      : S.topics.size ? 'Вся карта · приблизь, чтобы видеть названия' : 'Вся карта';
+      : S.topics.size ? 'Приблизь, чтобы видеть названия' : 'Вся карта';
     if ($('place').textContent !== say) $('place').textContent = say;
     if (is3d) return;
     const p = id ? pos.get(id) : focusX ? pos.get(focusX) : null;
@@ -7197,8 +7212,8 @@ function examRow(x, q) {
     h('div', { class: 'grow col exq-body' },
       h('p', { class: 'extext' }, q.n ? h('b', { class: q.lvl === '45' ? 'star' : null, 'aria-label': q.lvl === '45' ? 'на 4–5, № ' + q.n : null }, (q.lvl === '45' ? '★' : '') + q.n + '. ') : (q.lvl === '45' ? h('b', { class: 'star' }, '★ ') : null), inlineText(str(q.text))),
       h('div', { class: 'exq-meta' },
-        h('span', { class: 'ctag ' + cov }, COVER_NAME[cov]),
-        ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title)),
+        h('span', { class: 'exq-tops' }, cov === 'full' ? null : h('span', { class: 'ctag ' + cov }, COVER_NAME[cov]),
+          ts.map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, h('span', null, t.title)))),
         str(q.answer) ? h('button', { class: 'linkbtn ans', 'aria-expanded': String(open), onclick: () => {
           S.ui.open['qa:' + q.id] = !open; render();
           const el = open ? $('q-' + q.id) : null;
@@ -7393,14 +7408,22 @@ function repItems(sec) {
 }
 const REP_RANK = { forgot: 0, due: 1, new: 2 };
 const NEW_PER_DAY = 30;
+function newForToday(list, left) {
+  const groups = new Map();
+  list.forEach((r) => { if (r.st === 'new') groups.set(r.near, (groups.get(r.near) || []).concat([r])); });
+  const line = [];
+  groups.forEach((rs, near) => rs.forEach((r, i) => line.push({ r: r, day: near ? (i + 1) / rs.length * Math.max(1, daysTo(near)) : 1e6 + i })));
+  return new Set(line.sort((a, b) => a.day - b.day).slice(0, left).map((o) => o.r));
+}
 function toRepeat(sec) {
   const k = (r) => REP_RANK[r.st] * 10 + (r.st === 'new' && !r.red ? 1 : 0);
   const soon = (r) => (r.near ? daysTo(r.near) : 999);
   const all = repItems(), t = today();
-  let left = Math.max(0, NEW_PER_DAY - all.filter((r) => obj(r.it.rep).first === t).length), waiting = 0;
-  const out = all.filter((r) => r.st !== 'ok').sort((a, b) => k(a) - k(b) || soon(a) - soon(b)).filter((r) => {
-    if (r.st !== 'new') return true;
-    if (left > 0) { left--; return true; }
+  const left = Math.max(0, NEW_PER_DAY - all.filter((r) => obj(r.it.rep).first === t).length);
+  let waiting = 0;
+  const list = all.filter((r) => r.st !== 'ok').sort((a, b) => k(a) - k(b) || soon(a) - soon(b)), take = newForToday(list, left);
+  const out = list.filter((r) => {
+    if (r.st !== 'new' || take.has(r)) return true;
     if (!sec || r.sec === sec) waiting++;
     return false;
   }).filter((r) => !sec || r.sec === sec);
@@ -8102,9 +8125,12 @@ function planGroups(sp, max) {
   return sp.exams.filter((e) => e.todayLeft).map((e) => {
     const shown = max ? e.todayList.slice(0, max) : e.todayList, more = e.todayList.length - shown.length;
     return h('div', { class: 'pgroup', style: '--c:' + SEC[e.x.section].color },
-      h('div', { class: 'pg-head' }, h('i', { class: 'dot', 'aria-hidden': 'true' }), h('b', null, e.x.title), h('small', null, e.todayLeft + ' · ' + shortDate(e.x.date))),
-      h('div', { class: 'plist' }, shown.map((q) => h('a', { class: 'pq', href: '#topic-' + e.x.id },
-        h('span', { class: 'grow' }, (q.lvl === '45' ? '★' : '') + (q.n ? q.n + '. ' : ''), inlineText(str(q.text)))))),
+      h(max ? 'a' : 'div', { class: 'pg-head', href: max ? '#topic-' + e.x.id : null }, h('i', { class: 'dot', 'aria-hidden': 'true' }), h('b', null, e.x.title), h('small', null, e.todayLeft + ' · ' + shortDate(e.x.date))),
+      h('div', { class: 'plist' }, shown.map((q) => {
+        const text = h('span', { class: 'grow' }, (q.lvl === '45' ? '★' : '') + (q.n ? q.n + '. ' : ''), inlineText(str(q.text)));
+        return max ? h('button', { class: 'pq one', 'aria-expanded': 'false', onclick: (ev) => ev.currentTarget.setAttribute('aria-expanded', String(ev.currentTarget.getAttribute('aria-expanded') !== 'true')) }, text)
+          : h('a', { class: 'pq', href: '#topic-' + e.x.id }, text);
+      })),
       more ? h('small', { class: 'pg-more' }, 'и ещё ' + more) : null);
   });
 }
