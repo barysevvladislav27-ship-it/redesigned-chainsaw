@@ -1,12 +1,14 @@
-const VERSION = '82326fb562c4';
+const VERSION = '70305ea31cd0';
 const SHELL = 'study-shell-' + VERSION, FILES = 'study-files-v1', LIBS = 'study-libs-v1';
-const CORE = ['./', 'index.html', 'config.js', 'cloud.js', 'manifest.webmanifest', 'fonts/fonts.css', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+const CORE = ['./', 'index.html', 'config.js', 'cloud.js', 'manifest.webmanifest'];
+const ASSETS = ['fonts/fonts.css', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'vendor/supabase.js'];
 const LIB_HOSTS = ['cdn.jsdelivr.net', 'unpkg.com'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const shell = await caches.open(SHELL), files = await caches.open(FILES);
     await Promise.all(CORE.map((u) => shell.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+    await Promise.all(ASSETS.map((u) => files.add(new Request(u, { cache: 'reload' })).catch(() => {})));
     try {
       const css = await (await fetch('fonts/fonts.css', { cache: 'reload' })).text();
       const fonts = Array.from(css.matchAll(/url\(([^)]+)\)/g), (m) => 'fonts/' + m[1].replace(/['"]/g, ''));
@@ -44,7 +46,7 @@ async function networkFirst(req, name) {
 }
 async function staleWhileRevalidate(req) {
   const c = await caches.open(FILES);
-  const hit = await c.match(req);
+  const hit = (await c.match(req)) || (await caches.match(req));
   const net = fetch(req).then((res) => { if (res && res.ok) c.put(req, res.clone()); return res; });
   if (hit) { net.catch(() => {}); return hit; }
   return net;

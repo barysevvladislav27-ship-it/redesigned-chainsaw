@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WrgSlUTJa2+PBivfEm3hn+YjGuFSkOosmkOBeaE3r04='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://obtbqlkbywtkkcdnjbvh.supabase.co; font-src 'self'; connect-src 'self' https://obtbqlkbywtkkcdnjbvh.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-toEyoMCARCvWlh4isX1SHR6XbJJDs4ojmUPxOqOHKPY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://obtbqlkbywtkkcdnjbvh.supabase.co; font-src 'self'; connect-src 'self' https://obtbqlkbywtkkcdnjbvh.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FF8A0A">
@@ -3111,7 +3111,7 @@ const MapView = (function () {
     examList().forEach((x) => examQs(x).forEach((q) => (Array.isArray(q.topics) ? q.topics : []).forEach((id) => {
       const c = exQ.get(id) || { n: 0, got: 0, due: 0 };
       c.n++; if (q.learned === true) c.got++;
-      if (repState(q, near.get(x.id)) === 'due') c.due++;
+      if (!x.passed && repState(q, near.get(x.id)) === 'due') c.due++;
       exQ.set(id, c);
     })));
     return { exQ: exQ, near: near };
@@ -6665,7 +6665,7 @@ function defAnswer(d, sec) {
 function topicPool(t) {
   const pool = [];
   itemsOf(t.id, 'def').filter((d) => str(d.text).trim() || str(d.sym).trim()).forEach((d) => pool.push({ tid: t.id, id: d.id, label: (defExact(t, d) ? 'Определение дословно' : 'Определение') + (d.red ? ' · выделено красным' : ''), prompt: str(d.term) || 'Определение', answer: defAnswer(d, t.section), hint: str(d.sym).trim() && byTeacher(t) ? 'Можно ответить словами или символами.' : defExact(t, d) ? '' : 'Своими словами: главное — смысл.', learned: d.learned === true }));
-  examQsFor(t.id).forEach((e) => pool.push({ tid: e.x.id, id: e.q.id, label: 'Вопрос: ' + exWord(e.x).toLowerCase() + (e.q.n ? ' №' + e.q.n : '') + (e.q.lvl === '45' ? ' · на 4–5' : ''), prompt: str(e.q.text), answer: str(e.q.answer), art: e.q.art, figkey: e.q.figkey, hint: str(e.q.answer) ? '' : 'Ответ ищи в «Главном» и в конспекте этой темы.', learned: e.q.learned === true }));
+  examQsFor(t.id).filter((e) => !e.x.passed).forEach((e) => pool.push({ tid: e.x.id, id: e.q.id, label: 'Вопрос: ' + exWord(e.x).toLowerCase() + (e.q.n ? ' №' + e.q.n : '') + (e.q.lvl === '45' ? ' · на 4–5' : ''), prompt: str(e.q.text), answer: str(e.q.answer), art: e.q.art, figkey: e.q.figkey, hint: str(e.q.answer) ? '' : 'Ответ ищи в «Главном» и в конспекте этой темы.', learned: e.q.learned === true }));
   itemsOf(t.id, 'question').forEach((q) => pool.push({ tid: t.id, id: q.id, label: 'Вопрос по теме', prompt: str(q.text), answer: str(q.answer), learned: q.learned === true }));
   return pool;
 }
@@ -7612,10 +7612,11 @@ function drawTicket(x) {
   const defs = [];
   ts.forEach((t) => itemsOf(t.id, 'def').forEach((d) => { if (str(d.text).trim() || str(d.sym).trim()) defs.push({ tid: t.id, id: d.id, kind: 'def' }); }));
   const nDef = defs.length ? 1 : 0, n45 = hard.length ? 1 : 0;
+  const hardMix = pickSome(hard, hard.length), star = hardMix.slice(0, n45);
   let picked = pickSome(easy, TK_SIZE - nDef - n45);
-  if (picked.length < TK_SIZE - nDef - n45) picked = picked.concat(pickSome(hard.slice(n45), TK_SIZE - nDef - n45 - picked.length));
+  if (picked.length < TK_SIZE - nDef - n45) picked = picked.concat(hardMix.slice(n45, n45 + TK_SIZE - nDef - n45 - picked.length));
   const items = picked.sort((a, b) => num(a.n) - num(b.n)).map((q) => ({ tid: x.id, id: q.id, kind: 'q' }));
-  pickSome(hard, n45).forEach((q) => items.push({ tid: x.id, id: q.id, kind: 'q' }));
+  star.forEach((q) => items.push({ tid: x.id, id: q.id, kind: 'q' }));
   pickSome(defs, nDef).forEach((d) => items.push(d));
   const probs = [];
   ts.forEach((t) => itemsOf(t.id, 'breakdown').forEach((p) => { if (isProblem(p)) probs.push(Object.assign({ tid: t.id }, p)); }));
@@ -7672,8 +7673,8 @@ function viewTicket(arg) {
   if (x) document.body.dataset.sec = x.section;
   if (!x) { a.push(emptyBox('Пока не из чего тянуть билет', 'Добавь вопросы к экзамену или коллоквиуму, и здесь можно будет потренироваться.')); return page(); }
   const set = (patch) => { Object.assign(st, patch); saveTicket(); render(); window.scrollTo(0, 0); };
-  const lines = st.items.map(tkLine);
-  if (st.step !== 'pick' && lines.some((l) => !l)) { set({ step: 'pick', items: [], marks: {} }); return page(); }
+  let lines = st.items.map(tkLine);
+  if (st.step !== 'pick' && lines.some((l) => !l)) { Object.assign(st, { step: 'pick', items: [], marks: {} }); saveTicket(); lines = []; }
   const paper = (withSub) => h('div', { class: 'tk' },
     h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, plural(lines.filter((l) => !l.task).length, 'вопрос', 'вопроса', 'вопросов') + (lines.some((l) => l.task) ? ' и задача' : '') + ', ' + st.mins + ' мин')),
     h('ol', null, lines.map((l, i) => h('li', { class: l.hard ? 'hard' : null }, h('span', { class: 'tk-n' }, String(i + 1)), h('span', null, inlineText(l.text), withSub ? h('small', null, (l.hard ? '★ ' : '') + l.sub) : null)))));
@@ -9923,7 +9924,7 @@ function backupData() {
   all.forEach((t) => { content[t.id] = S.content.get(t.id) || {}; });
   return {
     app: 'moya-ucheba', version: 1, saved: new Date().toISOString(),
-    topics: all.map((t) => ({ id: t.id, kind: t.kind === 'exam' ? 'exam' : undefined, etype: t.etype || undefined, date: t.date || undefined, course: t.sem, section: t.section, title: t.title, about: t.about, slot: t.slot, pos: (t.kind === 'exam' ? t.pos : savedPos(t)) || undefined, links: t.links, steps: t.steps, created: t.created })),
+    topics: all.map((t) => ({ id: t.id, kind: t.kind === 'exam' ? 'exam' : undefined, etype: t.etype || undefined, date: t.date || undefined, course: t.sem, section: t.section, title: t.title, about: t.about, slot: t.slot, pos: (t.kind === 'exam' ? t.pos : savedPos(t)) || undefined, links: t.links, steps: t.steps, chapter: t.chapter || undefined, passed: t.passed || undefined, created: t.created })),
     content: content
   };
 }
@@ -9978,6 +9979,7 @@ function readBackup(textValue) {
     if (t.kind === 'exam') topic.kind = 'exam';
     if (t.etype) topic.etype = t.etype;
     if (t.date) topic.date = t.date;
+    if (t.passed) topic.passed = t.passed;
     return {
       id: r.id,
       topic: topic,
@@ -9990,7 +9992,8 @@ async function restore(list, progress) {
   for (const r of list) {
     const ok = await attempt(async () => {
       await ref('content/' + r.id).set({ items: r.items });
-      await ref('topics/' + r.id).set(r.topic);
+      const old = S.topics.get(r.id);
+      await ref('topics/' + r.id).set(old && old.passed && !r.topic.passed ? Object.assign({}, r.topic, { passed: old.passed }) : r.topic);
     });
     if (!ok) return n;
     progress(++n);

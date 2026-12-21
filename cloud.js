@@ -7,6 +7,7 @@ const address = String(cfg.url || '').trim().replace(/\/+$/, '');
 const key = String(cfg.key || '').trim();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const copy = (v) => JSON.parse(JSON.stringify(v));
+let leaving = false;
 const goodId = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(id);
 function limit(p, ms) {
   return new Promise((res, rej) => {
@@ -201,6 +202,7 @@ function makeStore(client, userId, keptMode) {
   const signed = new Map();
   let seq = 0, loaded = false, running = null, again = false, retry = 0;
   const KEEP = 'cache:' + userId, OUTP = 'out:' + userId + ':';
+  const writing = new Set();
   let outbox = [], offline = false, said = '', keepTimer = 0, synced = false, idbOk = false;
   const NEVER = ['too_large', 'invalid_argument', 'not_found'];
   const queued = (path) => outbox.some((o) => o.path === path);
@@ -213,7 +215,8 @@ function makeStore(client, userId, keptMode) {
   }
   function keep(now) {
     clearTimeout(keepTimer);
-    keepTimer = setTimeout(() => IDB.set(KEEP, Array.from(cache, ([path, v]) => ({ path: path, data: v.data, rev: v.rev }))), now ? 0 : 300);
+    if (leaving) return;
+    keepTimer = setTimeout(() => { if (!leaving) IDB.set(KEEP, Array.from(cache, ([path, v]) => ({ path: path, data: v.data, rev: v.rev }))); }, now ? 0 : 300);
   }
   const goodOp = (o) => o && typeof o.key === 'string' && typeof o.path === 'string' && /^(set|update|delete)$/.test(o.kind);
   function local(op) {
@@ -280,7 +283,13 @@ function makeStore(client, userId, keptMode) {
     return op.kind === 'update' ? res.data[0] : res.data;
   }
   async function flushNow() {
-    if (idbOk) { const ops = await IDB.range(OUTP); if (ops) outbox = ops.filter(goodOp); }
+    if (idbOk) {
+      const ops = await IDB.range(OUTP);
+      if (ops) {
+        const have = new Set(ops.map((o) => o && o.key));
+        outbox = ops.filter(goodOp).concat(outbox.filter((o) => writing.has(o.key) && !have.has(o.key))).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+      }
+    }
     while (outbox.length) {
       const op = outbox[0];
       try { await send(op); } catch (e) {
@@ -365,8 +374,10 @@ function makeStore(client, userId, keptMode) {
       }
     }
     op.key = OUTP + String(Date.now()).padStart(15, '0') + '-' + Math.random().toString(36).slice(2, 8);
+    writing.add(op.key);
     outbox.push(op);
     await IDB.set(op.key, op);
+    writing.delete(op.key);
     local(op);
     await apply(op.path, cache.has(op.path) ? { data: cache.get(op.path).data, updated_at: 'local' } : null, true);
     net();
@@ -510,12 +521,16 @@ window.studyCloud = {
     try {
       Object.keys(localStorage).filter((k) => k.indexOf('study:draft:') === 0).forEach((k) => localStorage.removeItem(k));
     } catch (e) { /* черновиков нет */ }
-    if (userNow) {
+    leaving = true;
+    const wipe = async () => {
+      if (!userNow) return;
       await IDB.del('cache:' + userNow);
       const ops = await IDB.range('out:' + userNow + ':');
       for (const o of ops || []) await IDB.del(o.key);
-    }
+    };
+    await wipe();
     if (client) await client.auth.signOut({ scope: 'local' });
+    await wipe();
     location.reload();
   }
 };
