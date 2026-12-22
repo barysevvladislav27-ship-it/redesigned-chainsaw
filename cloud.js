@@ -41,6 +41,33 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localh
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* без него сайт работает как раньше */ }); });
 }
 
+const BUILD = ((document.querySelector('meta[name=build]') || {}).content || '').trim();
+let freshAt = 0, freshBar = null;
+async function freshCheck() {
+  if (!BUILD || freshBar || document.visibilityState !== 'visible' || Date.now() - freshAt < 20000) return;
+  freshAt = Date.now();
+  try {
+    const r = await fetch('sw.js', { cache: 'no-store' });
+    const m = r.ok && /VERSION = '([0-9a-f]{12})'/.exec(await r.text());
+    if (m && m[1] !== BUILD && !freshBar) freshShow();
+  } catch (e) { /* нет сети — проверим в другой раз */ }
+}
+function freshShow() {
+  freshBar = el('div', { id: 'fresh', role: 'status', style: 'position:fixed;z-index:190;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 8px 8px 18px;border-radius:999px;background:#2A1608;color:#FBEFDC;border:1px solid rgba(255,138,10,.55);box-shadow:0 8px 30px rgba(0,0,0,.6);font:600 15px/1.25 var(--body,system-ui,sans-serif)' });
+  const b = el('button', { type: 'button', style: 'flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#FF8A0A;color:#1F0C00;font:inherit;font-weight:700;cursor:pointer' }, 'Обновить');
+  b.addEventListener('click', async () => {
+    b.disabled = true; b.textContent = 'Обновляю…';
+    await limit(Promise.all(['./', 'config.js', 'cloud.js'].map((u) => fetch(u, { cache: 'reload' }))), 8000).catch(() => {});
+    location.reload();
+  });
+  freshBar.append(el('span', null, 'Сайт обновился'), b);
+  document.body.appendChild(freshBar);
+}
+document.addEventListener('visibilitychange', freshCheck);
+window.addEventListener('pageshow', (e) => { if (e.persisted) freshCheck(); });
+setInterval(freshCheck, 300000);
+if ('serviceWorker' in navigator && navigator.serviceWorker.controller) setTimeout(freshCheck, 12000);
+
 const IDB = (() => {
   let dbp = null;
   const open = () => dbp || (dbp = limit(new Promise((res, rej) => {
