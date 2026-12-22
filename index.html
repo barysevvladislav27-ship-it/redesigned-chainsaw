@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G2ypIWtrRfUssHD4gtFCQ6cLlac9+HrKHGVzHH7WBxQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://obtbqlkbywtkkcdnjbvh.supabase.co; font-src 'self'; connect-src 'self' https://obtbqlkbywtkkcdnjbvh.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VSq7+bftwxPUiKCWjW4h7FCWZxsQEbVgosBiZtvJNJM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://obtbqlkbywtkkcdnjbvh.supabase.co; font-src 'self'; connect-src 'self' https://obtbqlkbywtkkcdnjbvh.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FF8A0A">
@@ -182,7 +182,7 @@ h1,h2,h3{text-wrap:balance;overflow-wrap:anywhere}
 .nbody .pre{margin:0}
 .nbody.fold{max-height:240px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
 .li{position:relative;padding-left:calc(18px + var(--l) * 18px);overflow-wrap:anywhere;white-space:pre-wrap}
-.li::before{content:'•';position:absolute;left:calc(var(--l) * 18px + 2px);font-weight:700;color:var(--red)}
+.li::before{content:'•';display:inline-block;width:14px;margin-left:-16px;margin-right:2px;font-weight:700;color:var(--red)}
 .li[style*="--l:1"]::before,.li[style*="--l:2"]::before,.li[style*="--l:3"]::before{content:'–';color:var(--muted)}
 .sumcard{display:flex;flex-direction:column;gap:10px;padding:16px;border:2.5px solid var(--ink);border-radius:10px 20px 12px 22px;background:#FFF8EA;box-shadow:5px 6px 0 var(--ink)}
 .sumcard h3,.qh{margin:0;font:400 20px/1.2 var(--head)}
@@ -1322,6 +1322,30 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
   .solo .nsolo{display:flex;flex-direction:column;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
   .solo .rep-bar{bottom:0;margin:auto -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-width:1px 0 0;border-radius:0}
 }
+.mvh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mfr{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;max-width:100%;margin:.12em .16em;font-size:.93em;line-height:1.22;text-align:center;position:relative;top:-.04em}
+.mfr .mnu{padding:0 .28em .1em;border-bottom:.075em solid currentColor}
+.mfr .mde{padding:.14em .28em 0}
+.mfr .mfr{font-size:.88em;margin:.06em .1em}
+.mrt{display:inline-flex;align-items:stretch;vertical-align:middle;max-width:100%;margin:0 .08em;position:relative;top:-.02em;line-height:1.2}
+.mrs{flex:none;width:.62em;margin-right:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 40' preserveAspectRatio='none'%3E%3Cpath d='M1 24 L5 21.5 L10.5 38 L19.6 1.2' fill='none' stroke='%23000' stroke-width='1.6' vector-effect='non-scaling-stroke' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 40' preserveAspectRatio='none'%3E%3Cpath d='M1 24 L5 21.5 L10.5 38 L19.6 1.2' fill='none' stroke='%23000' stroke-width='1.6' vector-effect='non-scaling-stroke' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.mrx{min-width:0;padding:.12em .14em 0 .08em;border-top:.075em solid currentColor;margin-top:.03em}
+.mri{align-self:flex-start;font-size:.62em;line-height:1;margin:.1em -.5em 0 0}
+.mpa{display:inline-block;vertical-align:middle;max-width:100%;position:relative;top:-.04em;padding:0 .34em;margin:0 .04em}
+.mpa::before,.mpa::after{content:"";position:absolute;top:.04em;bottom:.04em;width:.26em;border:0 solid currentColor}
+.mpa::before{left:.03em;border-left-width:.085em;border-radius:100% 0 0 100%/50% 0 0 50%}
+.mpa::after{right:.03em;border-right-width:.085em;border-radius:0 100% 100% 0/0 50% 50% 0}
+.mpa.sq::before,.mpa.sq::after{width:.2em;border-radius:0;border-top-width:.085em;border-bottom-width:.085em}
+.msu,.msb{font-size:.74em;line-height:0;vertical-align:baseline;position:relative}
+.msu{top:-.5em}.msb{top:.28em}
+.msu .msb,.msb .msu,.msu .msu,.msb .msb{font-size:.86em}
+.mop{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .22em 0 .1em;line-height:1.05;position:relative;top:.24em}
+.mop .mlo{font-size:.68em;line-height:1.15;white-space:nowrap}
+.mbig{top:0}.mbig .mob{font-size:1.3em;line-height:.95}
+.mhi{order:-1}
+.mint{display:inline-flex;align-items:center;vertical-align:middle;margin-right:.12em}
+.mint .mob{font-size:1.45em;line-height:1}
+.mlm{display:inline-flex;flex-direction:column;justify-content:space-between;align-self:stretch;font-size:.66em;line-height:1.05;margin-left:.08em}
 </style>
 <style>
 #map{position:fixed;inset:0;z-index:2;overflow:hidden;color:var(--cream)}
@@ -2775,7 +2799,7 @@ function questionRow(tid, q) {
   return h('div', { class: 'item' },
     h('button', { class: 'tick', 'aria-pressed': String(learned), 'aria-label': learned ? 'Выучено. Снять отметку' : 'Отметить как выученный', onclick: () => patchItem(tid, q.id, { learned: !learned }) }, h('i', null, learned ? '✓' : '')),
     h('div', { class: 'grow col', style: 'gap:4px' },
-      h('p', { class: 'item-title pre' }, str(q.text)),
+      h('p', { class: 'item-title pre' }, mathText(str(q.text))),
       h('p', { class: 'row', style: 'gap:8px' },
         q.verbatim === true ? h('span', { class: 'tag' }, '! дословно') : null),
       open ? h('div', { class: 'nbody qans' }, noteBody({ text: q.answer, art: q.art, figkey: q.figkey })) : null,
@@ -6572,6 +6596,247 @@ const Stage3D = (() => {
   function leave() { active = false; want = null; }
   return { show: show, leave: leave, glow: setGlow, kinds: () => Object.keys(B) };
 })();
+const MT_SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱᵃᵇᶜᵈᵉᶠᵍʰʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻᵝᵞᵟᵠᵡ', MT_SUP0 = '0123456789+−=()niabcdefghjklmoprstuvwxyzβγδφχ';
+const MT_SUB = '₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₕₖₗₘₙₚₛₜᵢⱼᵣᵤᵥᵦᵧᵨᵩᵪ', MT_SUB0 = '0123456789+−=()aeoxhklmnpstijruvβγρφχ';
+const mtSup = (c) => !!c && MT_SUP.indexOf(c) >= 0, mtSub = (c) => !!c && MT_SUB.indexOf(c) >= 0;
+const mtDown = (s) => Array.from(s).map((c) => (mtSup(c) ? MT_SUP0[MT_SUP.indexOf(c)] : mtSub(c) ? MT_SUB0[MT_SUB.indexOf(c)] : c)).join('');
+const mtCyr = (c) => /[А-Яа-яЁё]/.test(c || ''), mtDig = (c) => /[0-9]/.test(c || '');
+const mtLet = (c) => !!c && !mtCyr(c) && !mtSup(c) && !mtSub(c) && (/[\p{L}\p{M}]/u.test(c) || '∂∇∞ℰℏ½¼¾′″\'°*!'.indexOf(c) >= 0);
+const MT_FN = /(?:^|[^A-Za-zА-Яа-яЁё])((?:arc)?(?:sin|cos|tg|ctg|tan)|ln|lg|log|exp|sh|ch|th)[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ₀-₉ₐ]*$/;
+const MT_FN0 = /^((?:arc)?(?:sin|cos|tg|ctg|tan)|ln|lg|log|exp|sh|ch|th|det|rang|rg)[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ₀-₉ₐ]* /;
+const MT_WORD = /^(ПР|ЭДС|КПД|КЧ)/;
+const MT_EL = '(?:H|He|Li|Be|B|C|N|O|F|Ne|Na|Mg|Al|Si|P|S|Cl|Ar|K|Ca|Sc|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Ag|Cd|Sn|Sb|I|Xe|Cs|Ba|Pt|Au|Hg|Tl|Pb|Bi|Pd|Rh|Ru|La|Ce)';
+const MT_CHEM = new RegExp('^\\[?(?:' + MT_EL + '|[()\\[\\]₀-₉])+(?:[²³⁴⁵⁶⁷]?[⁺⁻])?$');
+const mtChem = (s) => MT_CHEM.test(s) && (/[⁺⁻]$/.test(s) || /[a-z₀-₉]/.test(s) || /[A-Z]{2}/.test(s));
+function mtPair(s, i, open, close, step) {
+  let n = 0;
+  for (let k = i; k >= 0 && k < s.length && s[k] !== '\n'; k += step) {
+    if (s[k] === (step > 0 ? open : close)) n++;
+    else if (s[k] === (step > 0 ? close : open) && --n === 0) return k;
+  }
+  return -1;
+}
+function mtNum(s, slash, from) {
+  let k = slash;
+  while (k > from) {
+    const c = s[k - 1];
+    if (c === ')' || c === ']') { const o = mtPair(s, k - 1, c === ')' ? '(' : '[', c, -1); if (o < from) break; k = o; continue; }
+    if (c === '|') { const o = s.lastIndexOf('|', k - 2); if (o < from || k - o > 24 || /[\n=]/.test(s.slice(o, k - 1)) || !s.slice(o + 1, k - 1).trim() || k === slash - 0 && /\s/.test(s[k - 2])) break; k = o; continue; }
+    if (mtDig(c) || mtLet(c) || mtSup(c) || mtSub(c) || c === '√' || c === '∛') { k--; continue; }
+    if ((c === '·' || c === '⋅') && k - 1 > from && k < slash && !/\s/.test(s[k - 2])) {
+      if (s[k - 2] === ')') { const o = mtPair(s, k - 2, '(', ')', -1); if (o >= from && s.slice(o, k - 2).indexOf('/') > 0) break; }
+      if (/^[d∂Δ][²³ⁿ]?[^·]*$/.test(s.slice(k, slash)) && /^[d∂Δ]/.test(s[slash + 1] || '')) break;
+      k--; continue;
+    }
+    if (c === '…' && s[k] === '·' && s[k - 2] === '·') { k--; continue; }
+    if (c === ',' && mtDig(s[k]) && mtDig(s[k - 2])) { k--; continue; }
+    if ((c === '^' || c === '_') && k - 1 > from && !/\s/.test(s[k - 2])) { k--; continue; }
+    if (c === '−' && s[k - 2] === '^') { k--; continue; }
+    if (mtCyr(c)) {
+      let j = k - 1;
+      while (j > from && mtCyr(s[j - 1])) j--;
+      const w = s.slice(j, k), p = s[j - 1];
+      if (j > from && (p === '_' || (w === w.toLowerCase() && (mtLet(p) || mtSub(p)) && p !== '°'))) { k = j; continue; }
+      if (MT_WORD.test(w) && MT_WORD.exec(w)[0] === w && !mtCyr(p)) { k = j; continue; }
+      return -1;
+    }
+    if (c === ' ' && k < slash) { const m = MT_FN.exec(s.slice(from, k - 1)); if (m && !/^\/ ?\d+(?![\d,]*[A-Za-zα-ωΑ-Ω(])/.test(s.slice(slash))) { k = k - 1 - (m[0].length - m[0].indexOf(m[1])); continue; } }
+    break;
+  }
+  return k;
+}
+function mtAtom(s, i, to) {
+  let k = i;
+  const fn = MT_FN0.exec(s.slice(i, i + 14));
+  if (fn) { const e = mtAtom(s, i + fn[0].length, to); return e < 0 ? -1 : e; }
+  if (s[k] === '√' || s[k] === '∛') return mtRootEnd(s, k, to);
+  if (s[k] === '|') { const e = s.indexOf('|', k + 1); return e > 0 && e < to && e - k < 24 && !/[\n=]/.test(s.slice(k, e)) ? e + 1 : -1; }
+  if (s[k] === '(' || s[k] === '[') {
+    do { const e = mtPair(s, k, s[k], s[k] === '(' ? ')' : ']', 1); if (e < 0 || e >= to) return -1; k = e + 1; while (k < to && (mtSup(s[k]) || mtSub(s[k]))) k++; } while (s[i] === '[' && s[k] === '[');
+    return mtPow(s, k, to);
+  }
+  while (k < to) {
+    const c = s[k];
+    if (mtLet(c) || mtSub(c) || mtSup(c)) { k++; continue; }
+    if (mtDig(c)) { if (k > i && mtLet(s[k - 1]) && 0) break; k++; continue; }
+    if (c === ',' && mtDig(s[k - 1]) && mtDig(s[k + 1])) { k++; continue; }
+    if (c === '_') { const e = mtSubEnd(s, k, to); if (e < 0) break; k = e; continue; }
+    if (c === '^') { const e = mtPow(s, k, to); if (e === k) break; k = e; continue; }
+    if (c === '(' && k > i && !(s[i - 1] === '/' && /(^|[^\p{L}])[d∂]$/u.test(s.slice(0, i - 1)) && /^[d∂]/.test(s[i])) && (mtLet(s[k - 1]) || mtSub(s[k - 1]) || mtSup(s[k - 1]) || mtCyr(s[k - 1]))) { const e = mtPair(s, k, '(', ')', 1); if (e < 0 || e >= to) break; k = e + 1; continue; }
+    if (mtCyr(c)) {
+      let j = k;
+      while (j < to && mtCyr(s[j])) j++;
+      const w = s.slice(k, j), p = s[k - 1];
+      if (k > i && w === w.toLowerCase() && (mtLet(p) || mtSub(p))) { k = j; continue; }
+      if (k === i && MT_WORD.test(w) && MT_WORD.exec(w)[0] === w) { k = j; continue; }
+      return -1;
+    }
+    break;
+  }
+  return k > i ? k : -1;
+}
+function mtPow(s, k, to) {
+  if (s[k] !== '^') return k;
+  let j = k + 1;
+  if (s[j] === '(') { const e = mtPair(s, j, '(', ')', 1); return e < 0 || e >= to ? k : e + 1; }
+  if (s[j] === '−' || s[j] === '-' || s[j] === '+') j++;
+  const b = j;
+  while (j < to && (mtLet(s[j]) || mtDig(s[j]) || mtSub(s[j]) || mtSup(s[j]))) j++;
+  if (j > b && /[−+]/.test(s[j] || '') && !/[\wА-Яа-я(√\s]/.test(s[j + 1] || '') ) j++;
+  else if (j > b && s[j] === '(' && s[j + 2] === ')' && mtLet(s[j + 1])) j += 3;
+  else if (j > b && /[δ]/.test(s[j - 1]) && /[−+]/.test(s[j] || '')) j++;
+  return j > b ? j : k;
+}
+function mtSubEnd(s, k, to) {
+  let j = k + 1;
+  const orb = s[k - 1] === 'd' ? /^(x²[−-]y²|z²)/.exec(s.slice(j, j + 5)) : /^[а-я]{1,3}\.[а-я]{2,}/.exec(s.slice(j, j + 14));
+  if (orb && j + orb[0].length <= to) return j + orb[0].length;
+  if (k === 0 || !(mtLet(s[k - 1]) || mtDig(s[k - 1]) || mtSub(s[k - 1]) || mtSup(s[k - 1]) || ')]Σ∫∮'.indexOf(s[k - 1]) >= 0 || mtCyr(s[k - 1]))) return -1;
+  if (s[j] === '[' || s[j] === '(') { const e = mtPair(s, j, s[j], s[j] === '[' ? ']' : ')', 1); if (e < 0 || e >= to || e - j > 22) return -1; j = e + 1; }
+  else {
+    const pair = /[EЕ]°?$/.test(s.slice(Math.max(0, k - 2), k)) && /^[A-Za-z0-9₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ⁺⁻()\[\]]+\/[A-Za-z0-9₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ⁺⁻\[\]]+/.exec(s.slice(j, to));
+    if (pair) return j + pair[0].length;
+    while (j < to && !(j > k + 1 && /[A-Z]/.test(s[j]) && (s[j + 1] === '_' || mtCyr(s[j - 1]) || mtSub(s[j - 1]) && mtCyr(s[k + 1]))) && (mtCyr(s[j]) || mtDig(s[j]) || mtSub(s[j]) || (mtLet(s[j]) && "′″'°*!".indexOf(s[j]) < 0))) j++;
+    if (j === k + 1) return -1;
+  }
+  const ch = /^[²³⁴⁵⁶⁷]?[⁺⁻](?![⁰¹²³⁴⁵⁶⁷⁸⁹])/.exec(s.slice(j, to));
+  if (ch) j += ch[0].length;
+  return j;
+}
+function mtRootEnd(s, k, to) {
+  let j = k + 1;
+  if (s[j] === '(') { const e = mtPair(s, j, '(', ')', 1); return e < 0 || e >= to ? -1 : e + 1; }
+  const b = j;
+  if (s[j] === '−') j++;
+  while (j < to && (mtDig(s[j]) || (s[j] === ',' && mtDig(s[j - 1]) && mtDig(s[j + 1])))) j++;
+  while (j < to && mtLet(s[j])) { j++; }
+  while (j < to && (mtSub(s[j]) || mtSup(s[j]) || (s[j] === '_' && mtSubEnd(s, j, to) > 0))) j = s[j] === '_' ? mtSubEnd(s, j, to) : j + 1;
+  return j > b ? j : -1;
+}
+function mtIsFrac(s, a, i, e) {
+  const n = s.slice(a, i), d = s.slice(i + 1, e), L = s[a - 1] || ' ', R = s[e] || ' ';
+  if (!n || !d || mtCyr(L) || mtCyr(R) || R === '/' || L === '/' || /[A-Za-z0-9\-]/.test(R) && !/[)\]|]$/.test(d)) return false;
+  if (/^[\p{M}′″'°*!⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+$/u.test(n) || /°$/.test(d) && /^\d/.test(d)) return false;
+  if (!/[^⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/.test(d) || /[а-яё]\/[а-яё]/.test(n) || /^(fac|mer|цис|транс)$/.test(n)) return false;
+  if (mtChem(n.replace(/^\d+/, '')) && mtChem(d.replace(/^\d+/, ''))) return false;
+  if (/^Π[₀-₉]/.test(n) && /^Π[₀-₉]/.test(d) || /^d_[xyz]/.test(n) && /^d_[xyz]/.test(d)) return false;
+  if (/[⁺⁻]$/.test(n) && !/[)\]]/.test(n) && !/[_^]/.test(n) && /^\[?[A-Z]/.test(n)) return false;
+  if (/^[A-Za-z]{1,3}$/.test(n) && /^[A-Za-z]{1,3}$/.test(d)) {
+    const l = s.slice(0, a).trimEnd().slice(-1), r = s.slice(e).trimStart().slice(0, 1);
+    const low = /[a-z]/.test(n + d) && !/^(Ox|Red|pH|[spdf])$/.test(n) && !/^(Ox|Red|pH|[spdf])$/.test(d);
+    const box = l === '(' && r === ')' && (/[·′²³ⁿ^=]/.test(s[e + 1] || '') || /[\p{L}√]/u.test(s[a - 2] || ''));
+    if (!low && !box && !/[=≈<>≤≥+−·×→⇒∝~∫√]/.test(l || '') && !/[=≈<>≤≥+−·×→]/.test(r || '')) return false;
+  }
+  return true;
+}
+const mtStrip = (s, a, b) => (s[a] === '(' && mtPair(s, a, '(', ')', 1) === b - 1 ? [a + 1, b - 1] : [a, b]);
+function mathTree(s, from, to, line) {
+  const out = [], put = (a, b, node) => out.push({ a: a, b: b, node: node });
+  const sub = (a, b, ln) => mathTree(s, a, b, ln === undefined ? line : ln);
+  const pop = (a) => { while (out.length && out[out.length - 1].a >= a) out.pop(); const t = out[out.length - 1]; if (t && t.b > a) t.b = a; };
+  let i = from, t0 = from;
+  const flush = (e) => { if (e > t0) put(t0, e, null); };
+  while (i < to) {
+    const c = s[i];
+    if (c === '/' && !line) {
+      const wide = s[i - 1] === ' ' && s[i + 1] === ' ', p = wide ? i - 1 : i, q = wide ? i + 2 : i + 1;
+      let a = mtNum(s, p, Math.max(from, s.lastIndexOf('\n', i) + 1));
+      const cut = out.find((o) => o.node && (o.node.k === 'big' || o.node.k === 'lim') && o.a < a && a < o.b);
+      if (cut) a = cut.b;
+      const e = a < 0 || a >= p ? -1 : mtAtom(s, q, to);
+      const ok = e > 0 && (wide ? /[=≈(]\s*[−-]?$/.test(s.slice(from, a)) && !/^ \/ /.test(s.slice(e, e + 3)) && !mtCyr(s[e]) && !/^[−\d∞, ]+$/.test(s.slice(a, p)) && !/^[A-Z][a-z]?$|[⁺⁻]$/.test(s.slice(a, p)) && !/^\(—/.test(s.slice(q, e)) : mtIsFrac(s, a, i, e));
+      if (ok) {
+        flush(i); pop(a);
+        const n = mtStrip(s, a, p), d = mtStrip(s, q, e);
+        put(a, e, { k: 'frac', n: sub(n[0], n[1]), d: sub(d[0], d[1]), pn: n[0] !== a, pd: d[0] !== q });
+        i = t0 = e; continue;
+      }
+    }
+    if ((c === '(' || c === '[') && !line) {
+      const e = mtPair(s, i, c, c === '(' ? ')' : ']', 1), body = e > 0 && e < to ? s.slice(i + 1, e) : '';
+      if (body && body.length <= 60 && body.indexOf('/') > 0 && !/[а-яё]{3}|;/i.test(body)) {
+        const x = sub(i + 1, e);
+        if (x.some((n) => n.k === 'frac')) {
+          const L = s[i - 1] || ' ', R = s[e + 1] || ' ';
+          const bare = c === '(' && x.length === 1 && !(mtLet(L) || mtSub(L) || mtSup(L) || L === '√' || mtDig(L) || L === '|') && !(mtSup(R) || mtLet(R) || mtSub(R) || R === '^' || R === '(' || R === '√' || R === '/' || s.slice(e + 1, e + 3) === ' /');
+          flush(i); put(i, e + 1, { k: 'par', c: c, bare: bare, x: x }); i = t0 = e + 1; continue;
+        }
+      }
+    }
+    if (c === '√' || c === '∛') {
+      const e = mtRootEnd(s, i, to);
+      if (e > 0) {
+        let a = i;
+        while (a > from && mtSup(s[a - 1])) a--;
+        if (a < i && a > from && (mtLet(s[a - 1]) || mtDig(s[a - 1]) || mtSub(s[a - 1]) || ')]'.indexOf(s[a - 1]) >= 0)) a = i;
+        flush(a); pop(a);
+        const r = mtStrip(s, i + 1, e);
+        put(a, e, { k: 'root', x: sub(r[0], r[1]), i: c === '∛' ? '3' : mtDown(s.slice(a, i)), p: r[0] !== i + 1 });
+        i = t0 = e; continue;
+      }
+    }
+    if (c === '^' && i > from) {
+      const e = mtPow(s, i, to);
+      if (e > i) { flush(i); const r = mtStrip(s, i + 1, e); put(i, e, { k: 'sup', x: sub(r[0], r[1], true), p: r[0] !== i + 1 }); i = t0 = e; continue; }
+    }
+    if (c === '_' && i > from) {
+      const e = mtSubEnd(s, i, to);
+      if (e > 0) { flush(i); const r = mtStrip(s, i + 1, e); put(i, e, { k: 'sub', x: sub(r[0], r[1], true), p: r[0] !== i + 1 }); i = t0 = e; continue; }
+    }
+    if (c === 'l' && !line && s.startsWith('lim', i) && !/[A-Za-z]/.test(s[i - 1] || '')) {
+      const m = /^lim\s*\(([^()\n]*(?:\([^()\n]*\)[^()\n]*)*→(?:[^()\n]|\([^()\n]*\))*)\)/.exec(s.slice(i, to));
+      if (m) { flush(i); const o = i + m[0].length - 1 - m[1].length; put(i, i + m[0].length, { k: 'lim', x: sub(o, o + m[1].length, true) }); i = t0 = i + m[0].length; continue; }
+    }
+    if ('Σ∫∮Π'.indexOf(c) >= 0 && !line) {
+      let j = i + 1, lo = '', hi = '';
+      const ar = c === '∫' ? /^\(([^()→\n]{1,8})→([^()→\n]{1,8})\)/.exec(s.slice(j, to)) : null;
+      if (ar) { lo = ar[1]; hi = ar[2]; j += ar[0].length; }
+      else {
+        while (j < to && mtSub(s[j])) lo += s[j++];
+        while (j < to && mtSup(s[j])) hi += s[j++];
+        if (lo && s[j] === '^') { const e = mtPow(s, j, to); if (e > j) { const r = mtStrip(s, j + 1, e); hi = s.slice(r[0], r[1]); j = e; } }
+      }
+      if (lo && hi || (c === 'Σ' && lo.length > 2)) { flush(i); put(i, j, { k: 'big', c: c, lo: mtDown(lo), hi: mtDown(hi) }); i = t0 = j; continue; }
+    }
+    i++;
+  }
+  flush(to);
+  return out.map((o) => o.node || { k: 't', a: o.a, b: o.b });
+}
+
+function mathText(raw) {
+  const parts = String(raw).split(/\*\*([^*\n]+)\*\*/), fat = [];
+  let s = '';
+  parts.forEach((p, i) => { if (i % 2) fat.push([s.length, s.length + p.length]); s += p; });
+  if (!/[/√∛^_ΣΠ∫∮]|lim/.test(s)) return mtPlain(s, fat, 0, s.length);
+  const draw = (list) => { const out = []; list.forEach((n) => out.push.apply(out, n.k === 't' ? mtPlain(s, fat, n.a, n.b) : [mtNode(n, draw)])); return out; };
+  return draw(mathTree(s, 0, s.length, false));
+}
+function mtPlain(s, fat, a, b) {
+  const out = [];
+  let i = a;
+  fat.forEach((f) => {
+    const x = Math.max(a, f[0]), y = Math.min(b, f[1]);
+    if (x >= y) return;
+    if (x > i) out.push(s.slice(i, x));
+    out.push(h('b', null, s.slice(x, y)));
+    i = y;
+  });
+  if (b > i) out.push(s.slice(i, b));
+  return out;
+}
+const mtHid = (t) => h('span', { class: 'mvh' }, t);
+function mtNode(n, draw) {
+  if (n.k === 'frac') return h('span', { class: 'mfr' }, h('span', { class: 'mnu' }, n.pn ? mtHid('(') : null, draw(n.n), n.pn ? mtHid(')') : null), mtHid('/'), h('span', { class: 'mde' }, n.pd ? mtHid('(') : null, draw(n.d), n.pd ? mtHid(')') : null));
+  if (n.k === 'root') return h('span', { class: 'mrt' }, n.i ? h('sup', { class: 'mri' }, n.i) : null, mtHid('√'), h('span', { class: 'mrs', 'aria-hidden': 'true' }), h('span', { class: 'mrx' }, n.p ? mtHid('(') : null, draw(n.x), n.p ? mtHid(')') : null));
+  if (n.k === 'par') return n.bare ? h('span', null, mtHid('('), draw(n.x), mtHid(')'))
+    : h('span', { class: 'mpa' + (n.c === '[' ? ' sq' : '') }, mtHid(n.c), h('span', { class: 'mpx' }, draw(n.x)), mtHid(n.c === '(' ? ')' : ']'));
+  if (n.k === 'sup') return h('sup', { class: 'msu' }, mtHid(n.p ? '^(' : '^'), draw(n.x), n.p ? mtHid(')') : null);
+  if (n.k === 'sub') return h('sub', { class: 'msb' }, n.p ? mtHid('(') : null, draw(n.x), n.p ? mtHid(')') : null);
+  if (n.k === 'lim') return h('span', { class: 'mop' }, h('span', { class: 'mob' }, 'lim'), h('span', { class: 'mlo' }, mtHid('('), draw(n.x), mtHid(')')));
+  if (n.c === '∫' || n.c === '∮') return h('span', { class: 'mint' }, h('span', { class: 'mob' }, n.c), h('span', { class: 'mlm' }, h('span', null, n.lo), h('span', { class: 'mhi' }, n.hi)));
+  return h('span', { class: 'mop mbig' }, h('span', { class: 'mob' }, n.c), h('span', { class: 'mlo' }, n.lo), n.hi ? h('span', { class: 'mlo mhi' }, n.hi) : null);
+}
 
 function scrollToId(id) {
   const el = document.getElementById(id);
@@ -6814,7 +7079,7 @@ function topicDefs(t) {
       defs.map((d) => {
         const hidden = !!S.ui.shown['h:' + d.id], words = str(d.text).trim(), sym = str(d.sym).trim(), text = words || sym, learned = d.learned === true;
         return h('div', { class: 'def' + (d.red ? ' red' : ''), 'data-k': 'd:' + d.id },
-          h('b', null, str(d.term)),
+          h('b', null, mathText(str(d.term))),
           d.red ? h('span', { class: 'redtag' }, 'выделено красным в тетради') : null,
           t.section === 'chem' && d.exact === true ? h('span', { class: 'exacttag' }, 'дословно') : null,
           !text ? h('p', { class: 'def-text none' }, teacher ? 'Ещё не записано. Нажми «Изменить» и впиши слова преподавателя.' : 'Ещё не записано. Нажми «Изменить» и впиши определение.')
@@ -6871,9 +7136,6 @@ function whenNear(el, job) {
   nearJobs.set(el, job);
   nearObs.observe(el);
 }
-function boldText(s) {
-  return s.split(/\*\*([^*\n]+)\*\*/).map((p, i) => (i % 2 ? h('b', null, p) : p)).filter((p) => p !== '');
-}
 const MX_POS = { '⎛': 0, '⎜': 1, '⎝': 2, '⎧': 0, '⎨': 1, '⎪': 1, '⎩': 2 };
 const MX_HINT = /[⎛⎜⎝⎧⎨⎪⎩]|\n\s*\|/;
 function mxCells(inner) {
@@ -6883,7 +7145,7 @@ function mxCells(inner) {
 function mxGrid(rows, kind, inline) {
   const n = Math.max(1, ...rows.map((r) => r.length));
   const g = h('span', { class: 'mxg', style: 'grid-template-columns:repeat(' + n + ',auto)' });
-  rows.forEach((r) => { for (let c = 0; c < n; c++) g.appendChild(r[c] === '|' ? h('span', { class: 'mxbar' }) : h('span', null, boldText(r[c] || ''))); });
+  rows.forEach((r) => { for (let c = 0; c < n; c++) g.appendChild(r[c] === '|' ? h('span', { class: 'mxbar' }) : h('span', null, mathText(r[c] || ''))); });
   return h('span', { class: 'mx ' + kind + (inline ? ' in' : '') }, g);
 }
 function inlineText(s) {
@@ -6892,11 +7154,11 @@ function inlineText(s) {
   while ((m = re.exec(s))) {
     const rows = (m[1] || m[2]).split(';').map(mxCells);
     if (m[2] && rows.some((r) => r.length < 2 || r.length !== rows[0].length)) { re.lastIndex = m.index + 1; continue; }
-    out.push.apply(out, boldText(s.slice(last, m.index)));
+    out.push.apply(out, mathText(s.slice(last, m.index)));
     out.push(mxGrid(rows, m[1] ? 'par' : 'det', true));
     last = m.index + m[0].length;
   }
-  out.push.apply(out, boldText(s.slice(last)));
+  out.push.apply(out, mathText(s.slice(last)));
   return out;
 }
 const mxInside = (ps, i) => ps.some((p) => i >= p.a && i < p.b);
@@ -7024,7 +7286,7 @@ function defTextNode(s, marked) {
   return h('p', { class: 'def-text pre' }, marked ? h('mark', null, inlineText(s)) : inlineText(s));
 }
 function noteFigure(n, kind, id, caption) {
-  const cap = caption ? h('figcaption', null, caption) : null;
+  const cap = caption ? h('figcaption', null, mathText(caption)) : null;
   const missing = (why) => h('figure', { class: 'nfig missing' }, h('span', null, why), cap);
   if (kind === 'art') {
     const svg = n.art && typeof n.art[id] === 'string' ? n.art[id] : '';
@@ -7908,7 +8170,7 @@ function pairsBox(t) {
   };
   const btn = (id, side) => {
     const d = byId(id);
-    const b = h('button', { class: 'pr ' + (side === 'l' ? 'term' : 'what') + (s.done.indexOf(id) >= 0 ? ' done' : ''), onclick: () => tap(b) }, side === 'l' ? str(d.term) : short(maskTerm(str(d.text), d.term)));
+    const b = h('button', { class: 'pr ' + (side === 'l' ? 'term' : 'what') + (s.done.indexOf(id) >= 0 ? ' done' : ''), onclick: () => tap(b) }, mathText(side === 'l' ? str(d.term) : short(maskTerm(str(d.text), d.term))));
     b.dataset.id = id; b.dataset.side = side;
     return b;
   };
@@ -7949,7 +8211,7 @@ function clozeBox(t) {
   return h('div', { class: 'quiz' },
     h('div', { class: 'qcard' },
       h('span', { class: 'meta' }, 'Вставь пропущенное слово'),
-      h('h3', null, str(d.term)),
+      h('h3', null, mathText(str(d.term))),
       h('p', { class: 'cloze' }, inlineText(text.slice(0, s.at)), gap, inlineText(text.slice(s.at + s.w.length)))),
     h('div', { class: 'opts' }, s.opts.map((o) => h('button', {
       class: s.pick === o ? (o === s.w.toLowerCase() ? 'ok' : 'no') : '', disabled: right,
@@ -7982,11 +8244,11 @@ function symBox(t) {
   return h('div', { class: 'quiz' },
     d.red === true ? h('span', { class: 'tag', style: 'align-self:flex-start' }, 'выделено красным') : null,
     canRev ? h('div', { class: 'row', style: 'gap:8px' }, h('span', { class: 'sub' }, 'Показать:'), h('button', { class: 'chip', onclick: () => { fresh(!s.rev); render(); } }, s.rev ? 'слова → символы' : 'символы → слова')) : null,
-    h('div', { class: s.rev ? 'symq words' : 'symq' }, s.rev ? str(d.term) : symText(str(d.sym))),
+    h('div', { class: s.rev ? 'symq words' : 'symq' }, s.rev ? mathText(str(d.term)) : symText(str(d.sym))),
     h('p', { class: 'sub' }, s.rev ? 'Какая запись подходит?' : 'Что это за определение?'),
     h('div', { class: 'opts' + (s.rev ? ' symopts' : '') }, s.opts.map((k) => {
       const o = byKey(k);
-      return o ? h('button', { class: s.pick === k ? (k === dk ? 'ok' : 'no') : '', disabled: right, onclick: () => { const first = !s.pick; s.pick = k; if (first) quizResult(t.id, d.id, k === dk); render(); } }, s.rev ? (str(o.sym) ? symText(str(o.sym)) : str(o.term)) : str(o.term)) : null;
+      return o ? h('button', { class: s.pick === k ? (k === dk ? 'ok' : 'no') : '', disabled: right, onclick: () => { const first = !s.pick; s.pick = k; if (first) quizResult(t.id, d.id, k === dk); render(); } }, s.rev && str(o.sym) ? symText(str(o.sym)) : mathText(str(o.term))) : null;
     })),
     h('p', { class: 'sub', 'aria-live': 'polite' }, right ? 'Верно. Символами можно отвечать и на экзамене.' : s.pick ? 'Не то. Попробуй ещё.' : ''),
     right ? h('button', { class: 'btn wide', onclick: () => { fresh(s.rev); render(); } }, 'Дальше') : null);
@@ -8392,7 +8654,7 @@ function viewSheet(xid) {
       h('h5', null, g.t.title),
       f.map(sheetLine),
       m.map(sheetLine),
-      d.length ? h('div', { class: 'sh-d' }, d.map((x) => h('p', null, h('b', null, x.term), ' — ', inlineText(x.text)))) : null);
+      d.length ? h('div', { class: 'sh-d' }, d.map((x) => h('p', null, h('b', null, mathText(x.term)), ' — ', inlineText(x.text)))) : null);
   }).filter(Boolean);
   const pages = Math.max(1, Math.ceil(chars / SHEET_CHARS));
   a.push(h('div', { class: 'tglass' },
@@ -9319,7 +9581,7 @@ function fxQueue(pool, m) {
   return fresh.concat(miss);
 }
 function fxTopicName(id) { const t = S.topics.get(id); return t ? t.title : ''; }
-function fxFormula(s, cls) { return h('div', { class: cls }, boldText(s)); }
+function fxFormula(s, cls) { return h('div', { class: cls }, mathText(s)); }
 function fxCard(f, ui, pool) {
   const m = fxMarks(), n = pool.indexOf(f) + 1, tname = fxTopicName(f.t);
   const head = h('small', { class: 'fx-head' }, h('span', null, tname || FX_PARTS.find((x) => x[0] === f.part)[1]), h('span', null, n + ' из ' + pool.length));
@@ -9333,8 +9595,8 @@ function fxCard(f, ui, pool) {
   return h('section', { class: 'tglass fx-card open', 'data-fx': f.id },
     head, fxFormula(f.f, 'fx-mid'),
     h('b', { class: 'fx-name' }, f.name),
-    h('div', { class: 'fx-rows' }, f.rows.map((r) => h('div', { class: 'fx-row' }, h('b', null, boldText(r[0])), h('span', null, boldText(r[1])), h('span', { class: 'fx-u' }, r[2])))),
-    f.note ? h('p', { class: 'fx-note' }, boldText(f.note)) : null,
+    h('div', { class: 'fx-rows' }, f.rows.map((r) => h('div', { class: 'fx-row' }, h('b', null, mathText(r[0])), h('span', null, mathText(r[1])), h('span', { class: 'fx-u' }, r[2])))),
+    f.note ? h('p', { class: 'fx-note' }, mathText(f.note)) : null,
     h('div', { class: 'fx-acts' },
       h('button', { class: 'btn line', 'data-key': '1', onclick: () => next(false) }, 'Не помню'),
       h('button', { class: 'btn', 'data-key': '2', onclick: () => next(true) }, fxKnown(m, f.id) ? 'Помню, дальше' : 'Помню')),
@@ -9361,7 +9623,7 @@ function viewFormulas() {
       const st = !m[f.id] ? '' : fxKnown(m, f.id) ? 'ok' : 'miss';
       return h('button', { class: 'fx-li ' + st + (cur && cur.id === f.id ? ' cur' : ''), onclick: () => { ui.pick = f.id; ui.open = true; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } },
         h('i', { class: 'dot', 'aria-hidden': 'true' }),
-        h('span', { class: 'fx-lf' }, boldText(f.f)), h('small', null, f.name),
+        h('span', { class: 'fx-lf' }, mathText(f.f)), h('small', null, f.name),
         h('span', { class: 'fx-st' }, st === 'ok' ? '✓' : st === 'miss' ? 'не помню' : ''));
     }));
   return h('div', { class: 'page npage tpage fx-page' }, npCols(null, a, [list]));
@@ -9565,7 +9827,7 @@ function signLegend(id, text) {
   const open = !!S.ui.open['sg:' + id];
   return h('div', { class: 'sg-legend' },
     h('button', { class: 'linkbtn', 'aria-expanded': String(open), onclick: () => { S.ui.open['sg:' + id] = !open; render(); } }, open ? 'Скрыть значки' : 'Что значат значки'),
-    open ? h('dl', { class: 'sg-mini' }, hits.map((sg) => [h('dt', null, sg.s), h('dd', null, sg.n)])) : null,
+    open ? h('dl', { class: 'sg-mini' }, hits.map((sg) => [h('dt', null, mathText(sg.s)), h('dd', null, sg.n)])) : null,
     open ? h('a', { class: 'linkbtn', href: '#symbols' }, 'Все символы') : null);
 }
 function signRow(sg) {
@@ -9573,10 +9835,10 @@ function signRow(sg) {
   const ts = open ? signTopics(sg) : [];
   return h('div', { class: 'sg-row' + (open ? ' open' : '') },
     h('button', { class: 'sg-head', 'aria-expanded': String(open), onclick: () => { S.ui.open[k] = !open; render(); } },
-      h('span', { class: 'sg-s' }, sg.s),
-      h('span', { class: 'grow' }, h('b', null, sg.n), h('small', null, sg.d))),
+      h('span', { class: 'sg-s' }, mathText(sg.s)),
+      h('span', { class: 'grow' }, h('b', null, sg.n), h('small', null, mathText(sg.d)))),
     open ? h('div', { class: 'sg-more' },
-      sg.ex ? h('p', { class: 'sg-ex' }, h('span', { class: 'sub' }, 'Пример: '), sg.ex) : null,
+      sg.ex ? h('p', { class: 'sg-ex' }, h('span', { class: 'sub' }, 'Пример: '), mathText(sg.ex)) : null,
       ts.length ? h('div', { class: 'chips' }, h('span', { class: 'sub' }, 'Встречается в темах:'), ts.slice(0, 10).map((t) => h('a', { class: 'chip', href: '#topic-' + t.id }, t.title)))
         : h('p', { class: 'sub' }, 'В твоих темах пока не встречается.')) : null);
 }
