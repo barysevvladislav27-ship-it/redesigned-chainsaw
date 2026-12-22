@@ -1,4 +1,4 @@
-const VERSION = '667a666f8a0f';
+const VERSION = '2b297fb10850';
 const SHELL = 'study-shell-' + VERSION, FILES = 'study-files-v1', LIBS = 'study-libs-v1';
 const CORE = ['./', 'index.html', 'config.js', 'cloud.js', 'manifest.webmanifest'];
 const ASSETS = ['fonts/fonts.css', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'vendor/supabase.js'];

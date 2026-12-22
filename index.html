@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7pRdtUEPH9YkqI9H6tF+aNQwvWZEL4t2gIfX5MH20jE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://obtbqlkbywtkkcdnjbvh.supabase.co; font-src 'self'; connect-src 'self' https://obtbqlkbywtkkcdnjbvh.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cExKANPojntGhmSsQdJ0nRefweGJaGmoEBxwisYSEc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://obtbqlkbywtkkcdnjbvh.supabase.co; font-src 'self'; connect-src 'self' https://obtbqlkbywtkkcdnjbvh.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FF8A0A">
@@ -7995,8 +7995,8 @@ const tkGraph = (x) => x.section === 'graph' && examProblems(x).some((g) => TK_G
 function drawTicketGraph(x) {
   const q = pickSome(examQs(x).filter((e) => str(e.text).trim()), 1).map((e) => ({ tid: x.id, id: e.id, kind: 'q' }));
   const tasks = pickSome(examProblems(x).filter((g) => TK_GRAPH.test(g.t.id)), 2).map((g) => {
-    const left = g.ps.filter((p) => p.solved !== true);
-    return { tid: g.t.id, id: pickSome(left.length ? left : g.ps, 1)[0].id, kind: 'task' };
+    const main = g.ps.filter((p) => p.extra !== true), all = main.length ? main : g.ps, left = all.filter((p) => p.solved !== true);
+    return { tid: g.t.id, id: pickSome(left.length ? left : all, 1)[0].id, kind: 'task' };
   });
   return q.concat(tasks);
 }
