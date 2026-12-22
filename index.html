@@ -2,10 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cExKANPojntGhmSsQdJ0nRefweGJaGmoEBxwisYSEc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://obtbqlkbywtkkcdnjbvh.supabase.co; font-src 'self'; connect-src 'self' https://obtbqlkbywtkkcdnjbvh.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-a/vHdPDf/vS80NTEOP5FgNUH1AV37QGrRU2TbpBjgMw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://obtbqlkbywtkkcdnjbvh.supabase.co; font-src 'self'; connect-src 'self' https://obtbqlkbywtkkcdnjbvh.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="build" content="967a55d1e6f2">
+<meta name="build" content="cd3b2daee2b8">
 <meta name="theme-color" content="#FF8A0A">
 <meta name="color-scheme" content="only light">
 <meta name="darkreader-lock">
@@ -1018,6 +1018,9 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
 .pg-head[href]{color:inherit;text-decoration:none;min-height:40px}
 .pgroup .pq.one{width:100%;min-height:44px;background:none;border:0;border-top:1px solid var(--ln);font:inherit;font-size:14px;line-height:1.35;text-align:left}
 .pq.one[aria-expanded=false] .grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pq.ptask{width:100%;min-height:44px;background:none;border:0;border-top:1px solid var(--ln);font:inherit;font-size:14px;line-height:1.35;font-weight:600;text-align:left;cursor:pointer}
+.pgroup .pq.ptask .dot{display:none}
+.pvar{display:flex;flex-direction:column;gap:8px;min-width:0}
 .pg-more{padding-left:17px;color:var(--tx2);font-size:13px}
 .pchips{display:flex;flex-wrap:wrap;gap:6px}
 .pchip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 12px;border-radius:999px;background:var(--s1);border:1px solid var(--ln);color:var(--tx);font-size:13px;text-decoration:none}
@@ -7568,6 +7571,7 @@ function examRow(x, q) {
 function examProblems(x) {
   return examTopicStats(x).map((s) => ({ t: s.t, ps: itemsOf(s.t.id, 'breakdown').filter(isProblem) })).filter((g) => g.ps.length);
 }
+const solvedPatch = (on) => (on ? { solved: true, rep: { first: today() } } : { solved: false });
 const taskLine = (p) => str(p.task).replace(FIG_RE, '').replace(/\s*\n\s*/g, ' ').trim();
 const probVars = (ps) => Array.from(new Set(ps.map((p) => num(p.variant)).filter((v) => v > 0))).sort((a, b) => a - b);
 function probVar(vars) {
@@ -7579,16 +7583,16 @@ function setProbVar(v) {
   try { localStorage.setItem('study:probvar', String(v)); } catch (e) { /* без хранилища выбор живёт до перезагрузки */ }
   render();
 }
-function varPick(vars, pv, sec) {
+function varPick(vars, pv, sec, hint) {
   if (!vars.length) return null;
   const list = [[0, 'Все']].concat(pv ? [[pv, String(pv)]] : [], vars.filter((v) => v !== pv).map((v) => [v, String(v)]));
-  return h('div', { class: 'col', style: 'gap:8px;min-width:0' }, h('span', { class: 'sub' }, pv ? 'Вариант ' + pv : 'Выбери свой вариант — останутся только его задачи'),
+  return h('div', { class: 'col', style: 'gap:8px;min-width:0' }, h('span', { class: 'sub' }, pv ? 'Вариант ' + pv : hint || 'Выбери свой вариант — останутся только его задачи'),
     h('div', { class: 'tk-pick probvars', style: '--c:' + SEC[sec].color, role: 'group', 'aria-label': 'Вариант задач' }, list.map((o) => h('button', { 'aria-pressed': String(o[0] === pv), onclick: () => setProbVar(o[0]) }, o[1]))));
 }
 function probRow(t, p) {
   const solved = p.solved === true, task = taskLine(p);
   return h('article', { class: 'exq prob' + (solved ? ' ok' : '') },
-    h('button', { class: 'tick', 'aria-pressed': String(solved), 'aria-label': solved ? 'Решена. Снять отметку' : 'Отметить решённой', onclick: () => patchItem(t.id, p.id, { solved: !solved }) }, h('i', null, solved ? '✓' : '')),
+    h('button', { class: 'tick', 'aria-pressed': String(solved), 'aria-label': solved ? 'Решена. Снять отметку' : 'Отметить решённой', onclick: () => patchItem(t.id, p.id, solvedPatch(!solved)) }, h('i', null, solved ? '✓' : '')),
     h('button', { class: 'grow col exq-body prob-open', onclick: () => openReader(t.id, p.id) },
       h('span', { class: 'extext' }, h('b', null, str(p.title)), ' ', levelTag(p)),
       h('span', { class: 'prob-task' }, inlineText(task))));
@@ -8127,7 +8131,7 @@ function viewTicket(arg) {
     for (let i = 0; i < st.items.length; i++) {
       const m = st.marks[i];
       if (m < 2) miss++;
-      if (st.items[i].kind === 'task') await patchItem(st.items[i].tid, st.items[i].id, { solved: m === 2 });
+      if (st.items[i].kind === 'task') await patchItem(st.items[i].tid, st.items[i].id, solvedPatch(m === 2));
       else await rateItem(st.items[i].tid, st.items[i].id, m === 2 ? 2 : m === 1 ? 1 : 0, 't');
     }
     Object.keys(S.ui.open).forEach((k) => { if (k.indexOf('tk:') === 0) delete S.ui.open[k]; });
@@ -8393,7 +8397,7 @@ function ptAdviceLine(pts, ps) {
   const a = ptAdvice(pts, ps);
   return h('p', { class: 'sub', style: 'text-align:center', 'aria-live': 'polite' }, (a.n ? 'Забыл ' + a.n + ' из ' + pts.list.length : 'Забытых пунктов нет') + ' — предлагаю «' + ['Не помню', 'С трудом', 'Помню'][a.r] + '»');
 }
-const PLAN_MIN = 9, PLAN_TIGHT = 13;
+const PLAN_MIN = 9, PLAN_TIGHT = 13, PLAN_TASK = 2;
 const WEEK_RU = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 const weekDay = (iso) => (new Date(iso + 'T12:00:00').getDay() + 6) % 7;
 function planCfg() {
@@ -8411,15 +8415,23 @@ function isPlanRest(d, cfg, exams) {
   return (cfg.hol && /-(12-31|01-01)$/.test(d)) || (cfg.sun && weekDay(d) === 6);
 }
 const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
+function planTasks(x) {
+  if (x.section !== 'graph') return { vars: [], pv: 0, list: [] };
+  const all = [].concat.apply([], examProblems(x).map((g) => g.ps.map((p) => ({ tid: g.t.id, p: p })))), vars = probVars(all.map((r) => r.p)), pv = probVar(vars);
+  return { vars: vars, pv: pv, list: pv ? all.filter((r) => num(r.p.variant) === pv && r.p.extra !== true).sort((a, b) => num(a.p.created) - num(b.p.created)) : [] };
+}
+const planWord = (n, k) => [n - k || !k ? qWord(n - k) : '', k ? plural(k, 'задача', 'задачи', 'задач') : ''].filter(Boolean).join(' и ');
 function sessionPlan() {
   const t = today(), cfg = planCfg(), skip = cfg.skip === t;
   const exams = examsByDate().filter((x) => !x.passed && isoDay(x.date) && x.date >= t).map((x) => {
     const qs = examQs(x).filter((q) => str(q.text).trim());
     const span = daysBetween(t, x.date), reserve = span >= 10 ? 3 : 1;
-    return { x: x, span: span, reserve: reserve, until: addDays(x.date, -reserve - 1), total: qs.length,
+    const tk = planTasks(x), solvedToday = tk.list.filter((r) => r.p.solved === true && obj(r.p.rep).first === t).length;
+    return { x: x, span: span, reserve: reserve, until: addDays(x.date, -reserve - 1), total: qs.length, vars: tk.vars, pv: tk.pv,
+      tasks: tk.list.length, tasksLeft: tk.list.filter((r) => r.p.solved !== true), solvedToday: solvedToday, taskLoad: new Map(),
       left: qs.filter((q) => q.learned !== true), doneToday: qs.filter((q) => q.learned === true && obj(q.rep).first === t).length, load: new Map() };
   }).filter((e) => e.total);
-  const marks = new Map(), load = new Map();
+  const marks = new Map(), load = new Map(), tasks = new Map();
   exams.forEach((e) => {
     for (let i = 0; i <= e.reserve; i++) {
       const d = addDays(e.x.date, -i);
@@ -8427,31 +8439,39 @@ function sessionPlan() {
     }
   });
   const sum = (d) => { let n = 0; (load.get(d) || new Map()).forEach((v) => { n += v; }); return n; };
+  const weight = (d) => sum(d) + (PLAN_TASK - 1) * (tasks.get(d) || 0);
   exams.forEach((e) => {
     const days = [];
     for (let d = t; d <= e.until; d = addDays(d, 1)) {
       if (!marks.has(d) && !isPlanRest(d, cfg, exams) && !(skip && d === t)) days.push(d);
     }
     if (!days.length && e.span > 0 && !skip && (!marks.has(t) || marks.get(t).xid === e.x.id)) days.push(t);
-    const pool = days.length ? e.left.length + (skip ? 0 : e.doneToday) : 0;
-    e.unplaced = days.length || skip ? 0 : e.left.length;
+    const nt = days.length ? e.tasksLeft.length + (skip ? 0 : e.solvedToday) : 0;
+    const pool = nt + (days.length ? e.left.length + (skip ? 0 : e.doneToday) : 0);
+    e.unplacedTasks = days.length || skip ? 0 : e.tasksLeft.length;
+    e.unplaced = days.length || skip ? 0 : e.left.length + e.unplacedTasks;
     for (let i = 0; i < pool; i++) {
       let best = days[0];
-      days.forEach((d) => { if (sum(d) < sum(best)) best = d; });
+      days.forEach((d) => { if (weight(d) < weight(best)) best = d; });
+      if (i < nt) { tasks.set(best, (tasks.get(best) || 0) + 1); e.taskLoad.set(best, (e.taskLoad.get(best) || 0) + 1); }
       if (!load.has(best)) load.set(best, new Map());
       load.get(best).set(e.x.id, (load.get(best).get(e.x.id) || 0) + 1);
       e.load.set(best, (e.load.get(best) || 0) + 1);
     }
+    const tq = e.taskLoad.get(t) || 0;
     e.quota = e.load.get(t) || 0;
-    e.todayLeft = Math.max(0, e.quota - e.doneToday);
-    e.todayList = e.left.slice(0, e.todayLeft);
+    e.todayList = e.left.slice(0, Math.max(0, e.quota - tq - e.doneToday));
+    e.todayTasks = e.tasksLeft.slice(0, Math.max(0, tq - e.solvedToday));
+    e.todayLeft = e.todayList.length + e.todayTasks.length;
   });
   let hi = 0;
-  load.forEach((m, d) => { hi = Math.max(hi, sum(d)); });
-  return { cfg: cfg, skip: skip, today: t, exams: exams, load: load, marks: marks, sum: sum,
+  load.forEach((m, d) => { hi = Math.max(hi, weight(d)); });
+  const total = (f) => exams.reduce((n, e) => n + f(e), 0);
+  return { cfg: cfg, skip: skip, today: t, exams: exams, load: load, marks: marks, sum: sum, weight: weight, tasksOn: (d) => tasks.get(d) || 0,
+    todayTasks: total((e) => e.todayTasks.length), tasksLeft: total((e) => e.tasksLeft.length), tasks: total((e) => e.tasks),
     last: exams.length ? exams[exams.length - 1].x.date : null,
-    todayN: exams.reduce((n, e) => n + e.quota, 0), todayLeft: exams.reduce((n, e) => n + e.todayLeft, 0),
-    left: exams.reduce((n, e) => n + e.left.length, 0), hi: hi, tight: hi > PLAN_TIGHT, unplaced: exams.filter((e) => e.unplaced) };
+    todayN: total((e) => e.quota), todayLeft: total((e) => e.todayLeft),
+    left: total((e) => e.left.length + e.tasksLeft.length), hi: hi, tight: hi > PLAN_TIGHT, unplaced: exams.filter((e) => e.unplaced) };
 }
 function planOf(x, sp) {
   sp = sp || sessionPlan();
@@ -8460,7 +8480,8 @@ function planOf(x, sp) {
   const counts = Array.from(e.load.values()).filter((n) => n > 0);
   return { sp: sp, span: e.span, reserve: e.reserve, until: e.until, cfg: sp.cfg, skip: sp.skip, total: e.total, left: e.left, doneToday: e.doneToday,
     load: e.load, lo: counts.length ? Math.min.apply(null, counts) : 0, hi: counts.length ? Math.max.apply(null, counts) : 0,
-    quota: e.quota, todayLeft: e.todayLeft, todayList: e.todayList, tight: sp.tight };
+    vars: e.vars, pv: e.pv, tasks: e.tasks, tasksLeft: e.tasksLeft, solvedToday: e.solvedToday, taskLoad: e.taskLoad, todayTasks: e.todayTasks,
+    all: e.left.length + e.tasksLeft.length, quota: e.quota, todayLeft: e.todayLeft, todayList: e.todayList, tight: sp.tight };
 }
 function planPerDay(p) {
   return p.lo === p.hi ? String(p.hi) : p.lo + '–' + p.hi;
@@ -8480,7 +8501,7 @@ function planCal(x, p) {
     let cls = 'pcell', txt = String(day), label = shortDate(d);
     if (d < t || d > x.date) cls += ' past';
     else if (d === x.date) { cls += ' exam ssn-' + seasonOf(x); txt = '★'; label += ': ' + exWord(x).toLowerCase(); }
-    else if (n) { cls += ' n'; txt = String(n); label += ': ' + plural(n, 'вопрос', 'вопроса', 'вопросов'); }
+    else if (n) { cls += ' n'; txt = String(n); label += ': ' + planWord(n, p.taskLoad.get(d) || 0); }
     else if (d > p.until) { cls += ' rep'; txt = '↻'; label += ': повтор всего'; }
     else if (d === t && p.skip) { cls += ' miss'; label += ': пропуск'; }
     else if (p.sp.sum(d) || p.sp.marks.has(d)) { cls += ' oth'; txt = '·'; label += ': другие предметы'; }
@@ -8496,48 +8517,54 @@ function planBlock(x) {
   if (!x.date) return h('section', { class: 'tblock', id: 'ex-plan' }, head, emptyBox('Нужна дата', 'Укажи дату ' + exOf(x) + ' на карточке, и сайт разложит вопросы по дням.'));
   if (!examQs(x).some((q) => str(q.text).trim())) return h('section', { class: 'tblock', id: 'ex-plan' }, head, emptyBox('Вопросов пока нет', 'Добавь вопросы на вкладке «Вопросы», и здесь появится план.'));
   if (!p) return h('section', { class: 'tblock', id: 'ex-plan' }, head, emptyBox('Дата уже прошла', 'Если ' + exWord(x).toLowerCase() + ' перенесли, поменяй дату на карточке.'));
-  const sentence = !p.left.length
-    ? 'Все ' + plural(p.total, 'вопрос', 'вопроса', 'вопросов') + ' выучены. До ' + exOf(x) + ' просто повторяй по «Сегодня повторить».'
-    : 'До ' + longDate(x.date) + ' ' + plural(p.span, 'день', 'дня', 'дней') + '. Осталось ' + plural(p.left.length, 'вопрос', 'вопроса', 'вопросов') + ', по ' + planPerDay(p) + ' в день, ' + (p.reserve > 1 ? 'последние ' + p.reserve + ' дня на повтор всего.' : 'последний день на повтор всего.');
+  const sentence = !p.all
+    ? 'Все ' + plural(p.total, 'вопрос', 'вопроса', 'вопросов') + ' выучены' + (p.tasks ? ', задачи решены' : '') + '. До ' + exOf(x) + ' просто повторяй по «Сегодня повторить».'
+    : 'До ' + longDate(x.date) + ' ' + plural(p.span, 'день', 'дня', 'дней') + '. Осталось ' + planWord(p.all, p.tasksLeft.length) + ', по ' + planPerDay(p) + ' в день, ' + (p.reserve > 1 ? 'последние ' + p.reserve + ' дня на повтор всего.' : 'последний день на повтор всего.');
   let todayBox;
-  if (!p.left.length) todayBox = null;
+  if (!p.all) todayBox = null;
   else if (p.skip) {
     todayBox = h('div', { class: 'pglass' }, h('b', null, 'Сегодня пропускаешь'), h('p', { class: 'sub' }, 'Ничего страшного: сегодняшние вопросы разложены на остальные дни.'));
   } else if (p.todayLeft) {
     todayBox = h('div', { class: 'pglass' },
-      h('b', null, 'Сегодня: ' + plural(p.todayLeft, 'новый вопрос', 'новых вопроса', 'новых вопросов') + ', около ' + plural(p.todayLeft * PLAN_MIN, 'минуты', 'минут', 'минут')),
-      p.doneToday ? h('p', { class: 'sub' }, 'Уже выучено сегодня: ' + p.doneToday + '.') : null,
+      h('b', null, 'Сегодня: ' + (p.todayTasks.length ? planWord(p.todayLeft, p.todayTasks.length) : plural(p.todayLeft, 'новый вопрос', 'новых вопроса', 'новых вопросов')) + ', около ' + plural(planMin(p), 'минуты', 'минут', 'минут')),
+      p.doneToday || p.solvedToday ? h('p', { class: 'sub' }, planDone(p)) : null,
       h('div', { class: 'plist' }, p.todayList.map((q) => h('a', { class: 'pq', href: '#topic-' + x.id, onclick: (e) => { e.preventDefault(); S.ui.examTab = 'q'; S.ui.examFilter = 'all'; render(); setTimeout(() => scrollToId('q-' + q.id), 60); } },
         h('i', { class: 'dot', 'aria-hidden': 'true' }),
-        h('span', { class: 'grow' }, h('b', null, (q.lvl === '45' ? '★' : '') + (q.n ? q.n + '. ' : ''), inlineText(str(q.text))), h('small', null, COVER_NAME[qCover(q)]))))),
-      h('button', { class: 'btn', onclick: () => startQuestions(p.todayList.map((q) => ({ tid: x.id, id: q.id }))) }, 'Учить сегодняшние'));
+        h('span', { class: 'grow' }, h('b', null, (q.lvl === '45' ? '★' : '') + (q.n ? q.n + '. ' : ''), inlineText(str(q.text))), h('small', null, COVER_NAME[qCover(q)])))),
+        p.todayTasks.map(planTaskRow)),
+      p.todayList.length ? h('button', { class: 'btn', onclick: () => startQuestions(p.todayList.map((q) => ({ tid: x.id, id: q.id }))) }, 'Учить сегодняшние') : null);
   } else {
     const next = Array.from(p.load.keys()).sort().find((d) => d > today() && p.load.get(d));
     todayBox = h('div', { class: 'pglass' }, h('b', null, p.quota ? 'План на сегодня выполнен' : 'Сегодня отдых'),
-      h('p', { class: 'sub' }, (p.quota ? 'Выучено сегодня: ' + p.doneToday + '. ' : '') + (next ? 'Дальше: ' + shortDate(next) + ', ' + plural(p.load.get(next), 'вопрос', 'вопроса', 'вопросов') + '.' : '')));
+      h('p', { class: 'sub' }, (p.quota ? planDone(p) + ' ' : '') + (next ? 'Дальше: ' + shortDate(next) + ', ' + planWord(p.load.get(next), p.taskLoad.get(next) || 0) + '.' : '')));
   }
   return h('section', { class: 'tblock', id: 'ex-plan' }, head,
     h('p', { class: 'lead' }, sentence),
     planNoRoom(p.sp.unplaced.filter((e) => e.x.id === x.id)),
-    p.tight && p.left.length ? h('p', { class: 'pwarn' }, 'Выходит тесно: в какие-то дни около ' + plural(p.sp.hi * PLAN_MIN, 'минуты', 'минут', 'минут') + ' новых вопросов в день. Начни с вопросов, к которым есть конспект.') : null,
+    p.tight && p.all ? h('p', { class: 'pwarn' }, 'Выходит тесно: в какие-то дни около ' + plural(p.sp.hi * PLAN_MIN, 'минуты', 'минут', 'минут') + ' новых вопросов в день. Начни с вопросов, к которым есть конспект.') : null,
+    planVar(p, x.section),
     planCal(x, p),
-    h('div', { class: 'plegend' }, h('span', null, h('em', { class: 'n' }), 'новые вопросы'), h('span', null, h('em', { class: 'rep' }), 'повтор всего'), h('span', null, h('em', { class: 'oth' }), 'другие предметы'), h('span', null, h('em', { class: 'off' }), 'отдых')),
+    h('div', { class: 'plegend' }, h('span', null, h('em', { class: 'n' }), p.tasks ? 'вопросы и задачи' : 'новые вопросы'), h('span', null, h('em', { class: 'rep' }), 'повтор всего'), h('span', null, h('em', { class: 'oth' }), 'другие предметы'), h('span', null, h('em', { class: 'off' }), 'отдых')),
     h('a', { class: 'tg-link', href: '#plan' }, 'Весь план сессии →'),
     todayBox,
     p.span >= 10 ? h('label', { class: 'pswitch' }, h('span', null, 'Отдыхать по воскресеньям'),
       h('input', { type: 'checkbox', role: 'switch', checked: p.cfg.sun, onchange: (e) => setPlanCfg({ sun: e.target.checked }) })) : null,
-    p.left.length && p.span > 0 ? h('button', { class: 'btn line', onclick: () => setPlanCfg({ skip: p.skip ? '' : today() }) }, p.skip ? 'Нет, сегодня учу' : 'Сегодня пропускаю') : null);
+    p.all && p.span > 0 ? h('button', { class: 'btn line', onclick: () => setPlanCfg({ skip: p.skip ? '' : today() }) }, p.skip ? 'Нет, сегодня учу' : 'Сегодня пропускаю') : null);
 }
 
-const planNoRoom = (list) => list.map((e) => h('p', { class: 'pwarn' }, 'Не влезли в план: ' + qWord(e.unplaced) + ', ' + e.x.title + '. До ' + exOf(e.x) + ' нет свободных дней, учи их в дни повтора.'));
+const planMin = (p) => (p.todayLeft + (PLAN_TASK - 1) * (Array.isArray(p.todayTasks) ? p.todayTasks.length : p.todayTasks)) * PLAN_MIN;
+const planDone = (p) => [p.doneToday || !p.solvedToday ? 'Выучено сегодня: ' + p.doneToday + '.' : '', p.solvedToday ? 'Решено задач: ' + p.solvedToday + '.' : ''].filter(Boolean).join(' ');
+const planTaskRow = (r) => h('button', { class: 'pq ptask', onclick: () => openReader(r.tid, r.p.id) }, h('i', { class: 'dot', 'aria-hidden': 'true' }), h('span', { class: 'grow' }, 'Задача ' + str(r.p.title)));
+const planVar = (p, sec) => p.vars.length && !p.pv ? h('div', { class: 'pvar' }, h('b', null, 'Задачи в план'), varPick(p.vars, 0, sec, 'Выбери свой вариант — его задачи встанут в план')) : null;
+const planNoRoom = (list) => list.map((e) => h('p', { class: 'pwarn' }, 'Не влезли в план: ' + planWord(e.unplaced, e.unplacedTasks) + ', ' + e.x.title + '. До ' + exOf(e.x) + ' нет свободных дней, учи их в дни повтора.'));
 const qWord = (n) => plural(n, 'вопрос', 'вопроса', 'вопросов');
 const minWord = (n) => plural(n, 'минута', 'минуты', 'минут');
 function sessionLead(sp) {
   const t = sp.today, m = sp.marks.get(t), next = Array.from(sp.load.keys()).sort().find((d) => d > t && sp.sum(d));
-  const nextLine = next ? 'Дальше: ' + shortDate(next) + ', ' + qWord(sp.sum(next)) + '.' : '';
-  if (!sp.left) return ['Все вопросы выучены', 'До экзаменов просто повторяй по «Сегодня повторить».'];
+  const nextLine = next ? 'Дальше: ' + shortDate(next) + ', ' + planWord(sp.sum(next), sp.tasksOn(next)) + '.' : '';
+  if (!sp.left) return ['Все вопросы выучены' + (sp.tasks ? ', задачи решены' : ''), 'До экзаменов просто повторяй по «Сегодня повторить».'];
   if (sp.skip) return ['Сегодня пропускаешь', 'Сегодняшние вопросы разложены на остальные дни.'];
-  if (sp.todayLeft) return ['Сегодня: ' + qWord(sp.todayLeft) + ', около ' + minWord(sp.todayLeft * PLAN_MIN), ''];
+  if (sp.todayLeft) return ['Сегодня: ' + planWord(sp.todayLeft, sp.todayTasks) + ', около ' + minWord(planMin(sp)), ''];
   if (sp.todayN) return ['План на сегодня выполнен', nextLine];
   if (m) { const x = S.topics.get(m.xid); return [m.kind === 'exam' ? 'Сегодня ' + exWord(x).toLowerCase() + ': ' + x.title : 'Сегодня повтор всего: ' + x.title, nextLine]; }
   return ['Сегодня отдых по плану', nextLine];
@@ -8550,7 +8577,7 @@ function planDayCell(sp, d) {
     const x = S.topics.get(m.xid);
     c = SEC[x.section].color;
     if (m.kind === 'exam') { cls += ' exam'; txt = '★'; label += ': ' + x.title; } else { cls += ' rep'; txt = '↻'; label += ': повтор всего, ' + x.title; }
-  } else if (n) { cls += ' n'; txt = String(n); label += ': ' + qWord(n); }
+  } else if (n) { cls += ' n'; txt = String(n); label += ': ' + planWord(n, sp.tasksOn(d)); }
   else if (d === t && sp.skip) { cls += ' miss'; label += ': пропуск'; }
   else if (d <= sp.last) { cls += ' off'; label += ': отдых'; }
   if (d === t) cls += ' today';
@@ -8566,14 +8593,14 @@ function sessionCal(sp) {
 }
 function planGroups(sp, max) {
   return sp.exams.filter((e) => e.todayLeft).map((e) => {
-    const shown = max ? e.todayList.slice(0, max) : e.todayList, more = e.todayList.length - shown.length;
+    const shown = max ? e.todayList.slice(0, Math.max(0, max - e.todayTasks.length)) : e.todayList, more = e.todayList.length - shown.length;
     return h('div', { class: 'pgroup', style: '--c:' + SEC[e.x.section].color },
       h(max ? 'a' : 'div', { class: 'pg-head', href: max ? '#topic-' + e.x.id : null }, h('i', { class: 'dot', 'aria-hidden': 'true' }), h('b', null, e.x.title), h('small', null, e.todayLeft + ' · ' + shortDate(e.x.date))),
       h('div', { class: 'plist' }, shown.map((q) => {
         const text = h('span', { class: 'grow' }, (q.lvl === '45' ? '★' : '') + (q.n ? q.n + '. ' : ''), inlineText(str(q.text)));
         return max ? h('button', { class: 'pq one', 'aria-expanded': 'false', onclick: (ev) => ev.currentTarget.setAttribute('aria-expanded', String(ev.currentTarget.getAttribute('aria-expanded') !== 'true')) }, text)
           : h('a', { class: 'pq', href: '#topic-' + e.x.id }, text);
-      })),
+      }), e.todayTasks.map(planTaskRow)),
       more ? h('small', { class: 'pg-more' }, 'и ещё ' + more) : null);
   });
 }
@@ -8589,7 +8616,8 @@ function homePlan() {
     lead[1] ? h('p', { class: 'sub' }, lead[1]) : null,
     h('div', { class: 'pcal scal pweek', role: 'img', 'aria-label': 'Неделя по плану' }, week),
     planGroups(sp, 3),
-    sp.todayLeft ? h('button', { class: 'btn', onclick: () => startQuestions(planToday(sp)) }, 'Учить сегодняшние') : null);
+    sp.exams.some((e) => e.vars.length && !e.pv) ? h('a', { class: 'hp-all', href: '#plan' }, 'Выбери вариант задач по графике, и они тоже встанут в план →') : null,
+    sp.todayLeft > sp.todayTasks ? h('button', { class: 'btn', onclick: () => startQuestions(planToday(sp)) }, 'Учить сегодняшние') : null);
 }
 function viewPlan() {
   const a = [npTop('home', 'Назад на главную'), h('h1', { class: 'ptitle' }, 'План', h('br'), 'сессии'), statusBanner()];
@@ -8599,19 +8627,21 @@ function viewPlan() {
     a.push(emptyBox('Экзаменов с датой пока нет', 'Когда у экзамена, зачёта или коллоквиума будут дата и вопросы, здесь появится план на все сразу.'));
     return h('div', { class: 'page npage tpage' }, npCols(null, a, []));
   }
-  const counts = Array.from(sp.load.keys()).map((d) => sp.sum(d)).filter((n) => n > 0);
+  const counts = Array.from(sp.load.keys()).map((d) => sp.sum(d)).filter((n) => n > 0), wts = Array.from(sp.load.keys()).map((d) => sp.weight(d)).filter((n) => n > 0);
+  if (!wts.length) wts.push(0);
   const lo = counts.length ? Math.min.apply(null, counts) : 0, hi = counts.length ? Math.max.apply(null, counts) : 0;
-  a.push(h('p', { class: 'lead' }, plural(sp.exams.length, 'экзамен', 'экзамена', 'экзаменов') + ', ' + plural(sp.left, 'невыученный вопрос', 'невыученных вопроса', 'невыученных вопросов') + '.'
-      + (sp.left ? ' Обычно по ' + (lo === hi ? hi : lo + '–' + hi) + ' в день, около ' + minWord(Math.round((lo + hi) / 2) * PLAN_MIN) + ', плюс повтор. Перед каждым экзаменом дни только на повтор.' : '')),
+  a.push(h('p', { class: 'lead' }, plural(sp.exams.length, 'экзамен', 'экзамена', 'экзаменов') + ', ' + (sp.left - sp.tasksLeft || !sp.tasksLeft ? plural(sp.left - sp.tasksLeft, 'невыученный вопрос', 'невыученных вопроса', 'невыученных вопросов') : '') + (sp.tasksLeft ? (sp.left - sp.tasksLeft ? ' и ' : '') + plural(sp.tasksLeft, 'нерешённая задача', 'нерешённые задачи', 'нерешённых задач') : '') + '.'
+      + (sp.left ? ' Обычно по ' + (lo === hi ? hi : lo + '–' + hi) + ' в день, около ' + minWord(Math.round((Math.min.apply(null, wts) + Math.max.apply(null, wts)) / 2) * PLAN_MIN) + ', плюс повтор. Перед каждым экзаменом дни только на повтор.' : '')),
     h('div', { class: 'pchips' }, sp.exams.map((e) => h('a', { class: 'pchip', href: '#topic-' + e.x.id, style: '--c:' + SEC[e.x.section].color },
       h('i', { class: 'dot', 'aria-hidden': 'true' }), e.x.title, h('small', null, shortDate(e.x.date))))),
     planNoRoom(sp.unplaced),
+    sp.exams.map((e) => planVar(e, e.x.section)),
     sp.tight ? h('p', { class: 'pwarn' }, 'Выходит тесно: в какие-то дни около ' + minWord(sp.hi * PLAN_MIN) + ' новых вопросов. Начни с вопросов, к которым есть конспект.') : null,
     sessionCal(sp),
-    h('div', { class: 'plegend' }, h('span', null, 'цифра — новых вопросов'), h('span', null, 'точки — предметы'), h('span', null, '↻ — повтор всего'), h('span', null, '★ — экзамен'), h('span', null, h('em', { class: 'off' }), 'отдых')));
+    h('div', { class: 'plegend' }, h('span', null, sp.tasks ? 'цифра — вопросов и задач' : 'цифра — новых вопросов'), h('span', null, 'точки — предметы'), h('span', null, '↻ — повтор всего'), h('span', null, '★ — экзамен'), h('span', null, h('em', { class: 'off' }), 'отдых')));
   const lead = sessionLead(sp);
   const b = [h('div', { class: 'tglass ptoday' }, h('b', { class: 'hp-lead' }, lead[0]), lead[1] ? h('p', { class: 'sub' }, lead[1]) : null, planGroups(sp, 0),
-      sp.todayLeft ? h('button', { class: 'btn', onclick: () => startQuestions(planToday(sp)) }, 'Учить сегодняшние') : null),
+      sp.todayLeft > sp.todayTasks ? h('button', { class: 'btn', onclick: () => startQuestions(planToday(sp)) }, 'Учить сегодняшние') : null),
     h('label', { class: 'pswitch' }, h('span', null, 'Отдыхать по воскресеньям'), h('input', { type: 'checkbox', role: 'switch', checked: sp.cfg.sun, onchange: (e) => setPlanCfg({ sun: e.target.checked }) })),
     h('label', { class: 'pswitch' }, h('span', null, 'Отдыхать в праздники: 31 декабря и 1 января'), h('input', { type: 'checkbox', role: 'switch', checked: sp.cfg.hol, onchange: (e) => setPlanCfg({ hol: e.target.checked }) })),
     h('p', { class: 'sub' }, 'Если от дня до какого-нибудь экзамена меньше 10 дней, отдыха в этот день нет.'),
@@ -10338,7 +10368,7 @@ function openReader(tid, iid) {
       thumbs(photoIds(it)),
       url ? h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Открыть видео') : null,
       h('div', { class: 'row', style: 'gap:8px' },
-        prob ? h('button', { class: 'btn small ' + (solved ? 'yellow' : 'line'), 'aria-pressed': String(solved), onclick: () => patchItem(tid, iid, { solved: !solved }).then((ok) => { if (ok) { it.solved = !solved; draw(); render(); } }) }, solved ? 'Решил ✓' : 'Решил') : null,
+        prob ? h('button', { class: 'btn small ' + (solved ? 'yellow' : 'line'), 'aria-pressed': String(solved), onclick: () => patchItem(tid, iid, solvedPatch(!solved)).then((ok) => { if (ok) { it.solved = !solved; draw(); render(); } }) }, solved ? 'Решил ✓' : 'Решил') : null,
         h('button', { class: 'btn line small', onclick: () => { layer.close(); openItemForm(tid, 'breakdown', iid); } }, 'Изменить'))
     ].filter(Boolean));
   };
