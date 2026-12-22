@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GPKBgcvFBgW/Lvi0RvjR6WlV7KZuVrPiT/PSplGUkLE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://obtbqlkbywtkkcdnjbvh.supabase.co; font-src 'self'; connect-src 'self' https://obtbqlkbywtkkcdnjbvh.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7pRdtUEPH9YkqI9H6tF+aNQwvWZEL4t2gIfX5MH20jE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://obtbqlkbywtkkcdnjbvh.supabase.co; font-src 'self'; connect-src 'self' https://obtbqlkbywtkkcdnjbvh.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FF8A0A">
@@ -907,6 +907,12 @@ body:not(.on-wave) .nav a[aria-current=page]{background:var(--bone);color:#0F080
 .rd-hint,.rd-ans{padding:10px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--accl);line-height:1.5}
 .rd-ans{border-left:3px solid var(--acc)}
 .rd-sol{padding:12px 12px 4px;border-radius:12px;background:var(--bg);border:1px solid var(--ln)}
+.rd-hint > .nbody,.rd-ans > .nbody{margin-top:6px}
+.probvars{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:2px 4px}
+.probvars button{flex:none;min-width:46px;min-height:44px;padding:0 10px;border-radius:99px;border-width:1px}
+@media (max-width:999px){.probvars{padding-right:44px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}}
+@media (min-width:1000px){.probvars{flex-wrap:wrap}}
+.tk-fig{margin-top:10px;font-weight:400}
 .prob-open{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .prob-task{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.4;color:var(--tx2)}
 .tomap .tm-i{display:none}
@@ -7401,10 +7407,13 @@ async function toggleSeen(t, c) {
   if (ok && seen && t.steps.video !== true && itemsOf(t.id, 'video').every((v) => v.seen === true)) updateTopic(t.id, { steps: { video: true } });
 }
 function mediaList(t, kind) {
-  const video = kind === 'video', cards = itemsOf(t.id, kind);
+  const video = kind === 'video', all = itemsOf(t.id, kind);
+  const vars = video ? [] : probVars(all), pv = probVar(vars);
+  const cards = pv ? all.filter((c) => !num(c.variant) || num(c.variant) === pv) : all;
   const seenN = video ? cards.filter((c) => c.seen === true).length : 0;
   const next = video && seenN < cards.length && cards.length > 1 ? cards.find((c) => c.seen !== true) : null;
   return h('div', { class: 'col tmedia', id: video ? 'm-media' : 'm-break' },
+    varPick(vars, pv, t.section),
     video && cards.length ? h('div', { class: 'vprog' }, h('span', null, seenN + ' из ' + cards.length + ' посмотрено'),
       h('span', { class: 'hbar', role: 'img', 'aria-label': 'Посмотрено ' + seenN + ' из ' + cards.length }, h('i', { style: 'width:' + (seenN / cards.length * 100) + '%' }))) : null,
     cards.map((c) => {
@@ -7412,7 +7421,7 @@ function mediaList(t, kind) {
       const inner = [
         h('span', { class: 'play', 'aria-hidden': 'true' }, video ? art(ICON.play) : '№'),
         h('span', { class: 'grow' }, c === next ? h('em', { class: 'vnext' }, 'Дальше') : null,
-          h('b', null, str(c.title), video ? null : [' ', levelTag(c), c.solved === true ? h('span', { class: 'lvtag ok' }, '✓') : null]), h('small', null, video ? (str(c.comment) || (url ? new URL(url).hostname : 'ссылка не добавлена')) : (str(c.task) || str(c.text))))
+          h('b', null, str(c.title), video ? null : [' ', levelTag(c), c.solved === true ? h('span', { class: 'lvtag ok' }, '✓') : null]), h('small', null, video ? (str(c.comment) || (url ? new URL(url).hostname : 'ссылка не добавлена')) : (taskLine(c) || str(c.text))))
       ];
       const open = video && url
         ? h('a', { class: 'open', href: url, target: '_blank', rel: 'noopener noreferrer' }, inner)
@@ -7558,8 +7567,25 @@ function examRow(x, q) {
 function examProblems(x) {
   return examTopicStats(x).map((s) => ({ t: s.t, ps: itemsOf(s.t.id, 'breakdown').filter(isProblem) })).filter((g) => g.ps.length);
 }
+const taskLine = (p) => str(p.task).replace(FIG_RE, '').replace(/\s*\n\s*/g, ' ').trim();
+const probVars = (ps) => Array.from(new Set(ps.map((p) => num(p.variant)).filter((v) => v > 0))).sort((a, b) => a - b);
+function probVar(vars) {
+  if (S.ui.probVar === undefined) { try { S.ui.probVar = num(Number(localStorage.getItem('study:probvar'))); } catch (e) { S.ui.probVar = 0; } }
+  return vars.includes(S.ui.probVar) ? S.ui.probVar : 0;
+}
+function setProbVar(v) {
+  S.ui.probVar = v;
+  try { localStorage.setItem('study:probvar', String(v)); } catch (e) { /* без хранилища выбор живёт до перезагрузки */ }
+  render();
+}
+function varPick(vars, pv, sec) {
+  if (!vars.length) return null;
+  const list = [[0, 'Все']].concat(pv ? [[pv, String(pv)]] : [], vars.filter((v) => v !== pv).map((v) => [v, String(v)]));
+  return h('div', { class: 'col', style: 'gap:8px;min-width:0' }, h('span', { class: 'sub' }, pv ? 'Вариант ' + pv : 'Выбери свой вариант — останутся только его задачи'),
+    h('div', { class: 'tk-pick probvars', style: '--c:' + SEC[sec].color, role: 'group', 'aria-label': 'Вариант задач' }, list.map((o) => h('button', { 'aria-pressed': String(o[0] === pv), onclick: () => setProbVar(o[0]) }, o[1]))));
+}
 function probRow(t, p) {
-  const solved = p.solved === true, task = str(p.task).replace(/\s*\n\s*/g, ' ');
+  const solved = p.solved === true, task = taskLine(p);
   return h('article', { class: 'exq prob' + (solved ? ' ok' : '') },
     h('button', { class: 'tick', 'aria-pressed': String(solved), 'aria-label': solved ? 'Решена. Снять отметку' : 'Отметить решённой', onclick: () => patchItem(t.id, p.id, { solved: !solved }) }, h('i', null, solved ? '✓' : '')),
     h('button', { class: 'grow col exq-body prob-open', onclick: () => openReader(t.id, p.id) },
@@ -7567,12 +7593,15 @@ function probRow(t, p) {
       h('span', { class: 'prob-task' }, inlineText(task))));
 }
 function examProblemsBlock(x, probs) {
+  const vars = probVars([].concat.apply([], probs.map((g) => g.ps))), pv = probVar(vars);
+  if (pv) probs = probs.map((g) => ({ t: g.t, ps: g.ps.filter((p) => num(p.variant) === pv) })).filter((g) => g.ps.length);
   const pf = S.ui.probFilter || 'all', all = [].concat.apply([], probs.map((g) => g.ps));
   const nSolved = all.filter((p) => p.solved === true).length, nHard = all.filter((p) => p.level === 'hard').length;
   const pass = (p) => pf === 'all' || (pf === 'hard' ? p.level === 'hard' : p.solved !== true);
   const groups = probs.map((g) => ({ t: g.t, ps: g.ps.filter(pass) })).filter((g) => g.ps.length);
   return h('section', { class: 'tblock', id: 'ex-probs' },
-    h('div', null, h('h2', { class: 'th2' }, 'Задачи'), h('p', { class: 'sub' }, 'После вопросов преподаватель даёт задачи. Сначала реши сам на листке, потом открой подсказку, ответ или разбор.')),
+    h('div', null, h('h2', { class: 'th2' }, 'Задачи'), h('p', { class: 'sub' }, vars.length ? 'Задачи из альбома кафедры: пять номеров, способ в каждом один, меняются только фигуры. Сначала реши сам на листке, потом сверь по шагам.' : 'После вопросов преподаватель даёт задачи. Сначала реши сам на листке, потом открой подсказку, ответ или разбор.')),
+    varPick(vars, pv, x.section),
     h('p', { class: 'sub' }, 'Решено ', h('b', null, nSolved + ' из ' + all.length), nHard ? ' · сложных: ' + nHard : ''),
     h('div', { class: 'qmodes' }, segmented([['all', 'Все']].concat(nHard ? [['hard', 'Сложные']] : [], [['left', 'Не решены']]), pf, (v) => { S.ui.probFilter = v; render(); }, 'Какие задачи показать')),
     groups.length ? groups.map((g) => [h('p', { class: 'xgrp' }, g.t.title), h('div', { class: 'xqs' }, g.ps.map((p) => probRow(g.t, p)))]) : h('p', { class: 'sub' }, 'Таких задач нет.'));
@@ -7961,7 +7990,18 @@ function pickSome(arr, n) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
   return a.slice(0, n);
 }
+const TK_GRAPH = /^g1(plane|cross|surf)$/;
+const tkGraph = (x) => x.section === 'graph' && examProblems(x).some((g) => TK_GRAPH.test(g.t.id));
+function drawTicketGraph(x) {
+  const q = pickSome(examQs(x).filter((e) => str(e.text).trim()), 1).map((e) => ({ tid: x.id, id: e.id, kind: 'q' }));
+  const tasks = pickSome(examProblems(x).filter((g) => TK_GRAPH.test(g.t.id)), 2).map((g) => {
+    const left = g.ps.filter((p) => p.solved !== true);
+    return { tid: g.t.id, id: pickSome(left.length ? left : g.ps, 1)[0].id, kind: 'task' };
+  });
+  return q.concat(tasks);
+}
 function drawTicket(x) {
+  if (tkGraph(x)) return drawTicketGraph(x);
   const qs = examQs(x).filter((q) => str(q.text).trim());
   const hard = qs.filter((q) => q.lvl === '45'), easy = qs.filter((q) => q.lvl !== '45');
   const tids = new Set();
@@ -7991,7 +8031,7 @@ const tkHasTask = (x) => examProblems(x).length > 0;
 function tkLine(k) {
   const it = itemOf(k.tid, k.id);
   if (!it) return null;
-  if (it.kind === 'breakdown') return { text: str(it.task).replace(/\s*\n\s*/g, ' '), sub: 'задача' + (LEVEL_NAME[it.level] ? ', ' + LEVEL_NAME[it.level] : ''), it: it, task: true,
+  if (it.kind === 'breakdown') return { text: (num(it.variant) ? str(it.title) + '. ' : '') + taskLine(it), figs: str(it.task).match(FIG_RE), art: it.art, figkey: it.figkey, sub: 'задача' + (LEVEL_NAME[it.level] ? ', ' + LEVEL_NAME[it.level] : ''), it: it, task: true,
     answer: '**Ответ:** ' + str(it.answer) + (str(it.text) ? '\n\n' + str(it.text) : ''), hard: it.level === 'hard' };
   return it.kind === 'def'
     ? { text: str(it.term) || 'Определение', sub: S.topics.get(k.tid) && defExact(S.topics.get(k.tid), it) ? 'определение дословно' : 'определение', it: it, answer: defAnswer(it, S.topics.get(k.tid) && S.topics.get(k.tid).section) }
@@ -8014,6 +8054,8 @@ setInterval(() => {
   const ring = document.getElementById('tk-ring');
   if (ring) { ring.setAttribute('stroke-dashoffset', String(213.6 * Math.min(1, Math.max(0, 1 - left / total)))); ring.classList.toggle('late', left < 180); }
 }, 1000);
+const tkTasks = (n) => !n ? '' : n === 1 ? ' и задача' : ' и ' + plural(n, 'задача', 'задачи', 'задач');
+const tkFigs = (l) => l.figs ? h('div', { class: 'nbody tk-fig' }, noteBody({ text: l.figs.join('\n'), art: l.art, figkey: l.figkey })) : null;
 function viewTicket(arg) {
   const st = ticketState(), xs = ticketExams();
   const title = h('h1', { class: 'ptitle' }, 'Пробный', h('br'), 'билет');
@@ -8035,8 +8077,8 @@ function viewTicket(arg) {
   let lines = st.items.map(tkLine);
   if (st.step !== 'pick' && lines.some((l) => !l)) { Object.assign(st, { step: 'pick', items: [], marks: {} }); saveTicket(); lines = []; }
   const paper = (withSub) => h('div', { class: 'tk' },
-    h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, plural(lines.filter((l) => !l.task).length, 'вопрос', 'вопроса', 'вопросов') + (lines.some((l) => l.task) ? ' и задача' : '') + ', ' + st.mins + ' мин')),
-    h('ol', null, lines.map((l, i) => h('li', { class: l.hard ? 'hard' : null }, h('span', { class: 'tk-n' }, String(i + 1)), h('span', null, inlineText(l.text), withSub ? h('small', null, (l.hard ? '★ ' : '') + l.sub) : null)))));
+    h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, plural(lines.filter((l) => !l.task).length, 'вопрос', 'вопроса', 'вопросов') + tkTasks(lines.filter((l) => l.task).length) + ', ' + st.mins + ' мин')),
+    h('ol', null, lines.map((l, i) => h('li', { class: l.hard ? 'hard' : null }, h('span', { class: 'tk-n' }, String(i + 1)), h('span', null, inlineText(l.text), withSub ? h('small', null, (l.hard ? '★ ' : '') + l.sub) : null, tkFigs(l))))));
 
   if (st.step === 'pick') {
     if (st.last) a.push(h('div', { class: 'grade' }, h('strong', null, String(st.last.g)), h('div', null, h('b', null, 'Прошлый билет: «' + GRADE_NAME[st.last.g] + '»'), h('small', null, st.last.miss ? 'Что не получилось (' + st.last.miss + '), уже в «Сегодня повторить».' : 'Всё ответил, так держать.'))));
@@ -8046,13 +8088,13 @@ function viewTicket(arg) {
       segmented([[20, '20 мин'], [30, '30 мин'], [45, '45 мин']], st.mins, (v) => set({ mins: v }), 'Сколько минут', 'tk-mins')));
     const qn = examQs(x).filter((q) => str(q.text).trim()).length;
     t.push(h('button', { class: 'btn wide', onclick: () => set({ step: 'drawn', items: drawTicket(x), marks: {}, start: 0 }) }, 'Тянуть билет'));
-    const pv = drawTicket(x), nQ = pv.filter((i) => i.kind === 'q').length, nD = pv.filter((i) => i.kind === 'def').length, tot = nQ + nD;
+    const pv = drawTicket(x), nQ = pv.filter((i) => i.kind === 'q').length, nD = pv.filter((i) => i.kind === 'def').length, tot = nQ + nD, nT = pv.length - tot, gr = tkGraph(x);
     const what = qn > nQ ? plural(tot, 'вопрос', 'вопроса', 'вопросов') + ' из ' + qn + ': обычные, один «на 4–5», если такие есть' + (nD ? ', и одно определение по темам ' + exOf(x) : '')
       : qn ? (qn === 1 ? 'единственный пока вопрос ' + exOf(x) : 'все ' + plural(qn, 'вопрос', 'вопроса', 'вопросов') + ' ' + exOf(x) + ', больше пока нет') + (nD ? ' и одно определение по его темам' : '')
       : nD ? 'одно определение: вопросов у ' + exOf(x) + ' пока нет' : 'пока ничего: у ' + exOf(x) + ' нет вопросов';
     b.push(h('div', { class: 'tk tk-blank' },
-      h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, plural(tot, 'вопрос', 'вопроса', 'вопросов') + (tkHasTask(x) ? ' и задача' : ''))),
-      h('p', null, 'В билете ' + what + '.' + (tkHasTask(x) ? (tot === 1 ? ' После него' : ' После вопросов') + ' — задача, как любит преподаватель: решай на листке.' : '')),
+      h('div', { class: 'tk-h' }, h('b', null, 'Билет'), h('span', null, plural(tot, 'вопрос', 'вопроса', 'вопросов') + tkTasks(nT))),
+      gr ? h('p', null, 'Как на экзамене: один теоретический вопрос из ' + qn + ' (к нему начерти 3 примера) и две задачи с плоскостями.') : h('p', null, 'В билете ' + what + '.' + (tkHasTask(x) ? (tot === 1 ? ' После него' : ' После вопросов') + ' — задача, как любит преподаватель: решай на листке.' : '')),
       h('p', { class: 'sub' }, 'Потом сам оценишь каждый ответ: ответил, частично или не смог. Что не вышло, попадёт в повтор.')));
     return page();
   }
@@ -8096,6 +8138,7 @@ function viewTicket(arg) {
     const open = !!S.ui.open['tk:' + i], isCur = i === curQ;
     b.push(h('div', { class: 'selfq', 'data-k': 'tk-' + i, 'data-cur': isCur ? '' : null },
       h('p', null, h('span', { class: 'tk-n' }, String(i + 1)), h('span', null, inlineText(l.text), h('small', null, (l.hard ? '★ ' : '') + l.sub))),
+      tkFigs(l),
       h('button', { class: 'linkbtn', 'aria-expanded': String(open), 'data-key': isCur && !open ? 'space' : null, onclick: () => { S.ui.open['tk:' + i] = !open; render(); } }, open ? 'Скрыть ответ' : 'Показать ответ'),
       open ? (l.answer ? h('div', { class: 'nbody qans' }, noteBody({ text: l.answer, art: l.art, figkey: l.figkey })) : h('p', { class: 'sub' }, 'Ответа пока нет.')) : null,
       h('div', { class: 'chips3', role: 'group', 'aria-label': 'Как ответил' },
@@ -10270,6 +10313,7 @@ function openLinkForm(tid) {
 const LEVEL_NAME = { base: 'простая', mid: 'средняя', hard: 'сложная' };
 const levelTag = (b) => (LEVEL_NAME[b.level] ? h('span', { class: 'lvtag ' + b.level }, LEVEL_NAME[b.level]) : null);
 const isProblem = (b) => !!str(b.answer).trim();
+const taskRich = (it, s) => /\n|\[\[/.test(s) ? h('div', { class: 'nbody' }, noteBody({ text: s, art: it.art, figkey: it.figkey })) : inlineText(s);
 function openReader(tid, iid) {
   const b = itemOf(tid, iid);
   if (!b) return;
@@ -10282,10 +10326,10 @@ function openReader(tid, iid) {
     const tog = (k, label) => h('button', { class: 'btn line small', 'aria-expanded': 'false', onclick: () => { st[k] = true; draw(); } }, label);
     box.replaceChildren.apply(box, [
       prob ? h('div', { class: 'row', style: 'gap:8px' }, levelTag(it), solved ? h('span', { class: 'lvtag ok' }, 'решена ✓') : null) : null,
-      str(it.task) ? h('div', { class: 'note' }, h('b', null, 'Условие'), h('div', { class: 'nbody' }, noteBody({ text: str(it.task) }))) : null,
-      str(it.hint) ? (st.hint ? h('div', { class: 'rd-hint' }, h('b', null, 'Подсказка. '), inlineText(str(it.hint))) : null) : null,
-      prob && st.ans ? h('div', { class: 'rd-ans' }, h('b', null, 'Ответ: '), inlineText(str(it.answer))) : null,
-      str(it.text) && st.sol ? h('div', { class: 'col', style: 'gap:6px' }, h('b', null, 'Решение'), h('div', { class: 'nbody rd-sol' }, noteBody({ text: str(it.text) }))) : null,
+      str(it.task) ? h('div', { class: 'note' }, h('b', null, 'Условие'), h('div', { class: 'nbody' }, noteBody({ text: str(it.task), art: it.art, figkey: it.figkey }))) : null,
+      str(it.hint) ? (st.hint ? h('div', { class: 'rd-hint' }, h('b', null, 'Подсказка. '), taskRich(it, str(it.hint))) : null) : null,
+      prob && st.ans ? h('div', { class: 'rd-ans' }, h('b', null, 'Ответ: '), taskRich(it, str(it.answer))) : null,
+      str(it.text) && st.sol ? h('div', { class: 'col', style: 'gap:6px' }, h('b', null, 'Решение'), h('div', { class: 'nbody rd-sol' }, noteBody({ text: str(it.text), art: it.art, figkey: it.figkey }))) : null,
       prob && (!st.hint && str(it.hint) || !st.ans || !st.sol) ? h('div', { class: 'row', style: 'gap:8px' },
         str(it.hint) && !st.hint ? tog('hint', 'Подсказка') : null,
         !st.ans ? tog('ans', 'Ответ') : null,
